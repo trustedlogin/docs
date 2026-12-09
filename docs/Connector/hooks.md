@@ -41,7 +41,7 @@ Boolean gate on per-IP rate limits for the Secrets endpoints. Return `false` to 
 | Parameter | Type | Description | Default | Since |
 | --- | --- | --- | --- | --- |
 | `$enabled` | `bool` | Whether to apply rate limiting to the current request. | `true` | `1.4` |
-| `$action` | `string` | The rate-limit bucket: `'fetch'` or `'verify'`. | — | `1.4` |
+| `$action` | `string` | The rate-limit bucket: `'fetch'` or `'verify'` for sent secrets; `'req_open'`, `'req_reply'` or `'req_miss'` for request links. | — | `1.4` |
 | `$ip` | `string` | The requester's IP (after `trusted-proxies` resolution). | — | `1.4` |
 
 Only intended for controlled environments (e2e stacks, internal load tests). **Must remain `true` in production** — it's the primary brute-force defense on passphrase-protected secrets.
