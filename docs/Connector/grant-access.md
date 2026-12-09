@@ -272,7 +272,9 @@ To handle this, the element opens the popup at the address the customer typed an
 
 :::note
 
-This does not work when the site blocks its REST API for visitors who are not logged in, as some security plugins do. The popup then shows the site's "Page not found" page. When the customer closes it, the element asks them to enter their WordPress dashboard address instead (it ends in `/wp-admin/`). The element cuts that back to the WordPress folder, so `https://example.com/wp/wp-admin/` works.
+This does not work when the site blocks its REST API for visitors who are not logged in, as some security plugins do. The popup then shows the site's "Page not found" page. When the customer closes it, the element asks them to open their WordPress dashboard and paste its address from the browser's address bar. The element cuts a dashboard address (anything from `/wp-admin` on) back to the WordPress folder, so `https://example.com/wp/wp-admin/index.php` opens `https://example.com/wp/wp-login.php`.
+
+This cut needs `/wp-admin` in the address. On a site where a security plugin renamed the admin folder, the pasted address keeps the renamed path and the grant window shows "Page not found" again. The customer then needs to type the address of the folder WordPress is in, such as `https://example.com/wp`. Sites that hide `wp-login.php` itself (for example with WPS Hide Login) cannot use the grant window at all, whatever address is typed.
 
 :::
 
