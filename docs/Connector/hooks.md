@@ -50,6 +50,21 @@ Only intended for controlled environments (e2e stacks, internal load tests). **M
 add_filter( 'trustedlogin/connector/secrets/rate-limit/enabled', '__return_false' );
 ```
 
+### Email when secret request replies can't be opened<br/>`trustedlogin/connector/secret-requests/notify-on-key-change` {#secret-requests-notify-on-key-change}
+
+Whether to email the site admin when the key for secret requests can no longer be opened, usually because `AUTH_KEY` changed. Return `false` to stop the email. See [Keep AUTH_KEY the Same](./secret-requests.md#auth-key).
+
+**Default:** `true`.
+
+| Parameter | Type | Description | Default | Since |
+| --- | --- | --- | --- | --- |
+| `$send` | `bool` | Whether to send the email. | `true` | `2.1.0` |
+| `$unreadable` | `int` | Stored replies that can't be opened until the old `AUTH_KEY` is put back. | — | `2.1.0` |
+
+```php
+add_filter( 'trustedlogin/connector/secret-requests/notify-on-key-change', '__return_false' );
+```
+
 ### Override the debug constant<br/>`trustedlogin/connector/debug-constant` {#debug-constant}
 
 Overrides the effective value of the `TRUSTEDLOGIN_DEBUG` constant at runtime. Useful for forcing debug logging on or off in environments where the constant has already been defined and cannot be modified.

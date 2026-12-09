@@ -70,6 +70,8 @@ Below the creation form, you'll see a table of your recent secrets with their st
 - **Expired** — the secret expired before anyone opened it.
 - **Burned** — you (or the system) destroyed it before it was viewed.
 
+Requests you sent to customers are listed here too, with their own statuses. See [Request Statuses](./secret-requests.md#request-statuses).
+
 ## Running Behind a Proxy or CDN
 
 If your site is behind Cloudflare, a reverse proxy, or a load balancer, tell TrustedLogin which proxies to trust so rate-limit buckets and the audit log can show the real client IP instead of the edge.
@@ -105,6 +107,8 @@ php -r "echo bin2hex(random_bytes(32));"
 ```
 
 This ensures that even a full database breach can't tamper with your secrets. Without this, TrustedLogin derives the key from your existing WordPress secret keys — still secure against most attacks, but this is an extra layer.
+
+Replies to secret requests use a different key. To protect them, see [Keep AUTH_KEY the Same](./secret-requests.md#auth-key).
 
 ## FAQ
 
