@@ -148,7 +148,7 @@ If you send the form with `fetch` instead of a normal post, read the value from 
 | `form` | | ID of a form the hidden input belongs to, when the element is outside it. |
 | `disabled` | | Turns off the inputs and buttons. `disabled="false"` counts as off. |
 | `revoke-timeout` | `15000` | Milliseconds to wait for the customer's site to confirm a revoke. |
-| `debug` | | Logs dropped messages to the console. `debug="false"` counts as off. |
+| `debug` | | Logs dropped messages and the WordPress folder lookup (what it found, or why it failed, and where the popup moved) to the console. It never logs the access key. `debug="false"` counts as off. |
 | `text-*` | English | Any label. See [Labels and translation](#labels-and-translation). |
 | `state` | | Set by the element: `idle`, `granting`, `granted` or `revoking`. Use it in CSS. |
 
@@ -272,7 +272,7 @@ To handle this, the element opens the popup at the address the customer typed an
 
 :::note
 
-This does not work when the site blocks its REST API for visitors who are not logged in, as some security plugins do. The popup then shows the site's "Page not found" page. When the customer closes it, the element asks them to enter the address of the WordPress folder (the part before `/wp-login.php`). Typing that address, for example `https://example.com/wp`, works.
+This does not work when the site blocks its REST API for visitors who are not logged in, as some security plugins do. The popup then shows the site's "Page not found" page. When the customer closes it, the element asks them to enter their WordPress dashboard address instead (it ends in `/wp-admin/`). The element cuts that back to the WordPress folder, so `https://example.com/wp/wp-admin/` works.
 
 :::
 
