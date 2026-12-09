@@ -6,6 +6,8 @@ title: One-Time Secrets
 
 Need to send an API key, password, or other sensitive info to a customer — or receive one from them? TrustedLogin's built-in secret sharing lets you do it without relying on third-party services like onetimesecret.com.
 
+This page covers sending a secret. To ask a customer to send one to you, see [Requesting a Secret](./secret-requests.md).
+
 ## Why Use This Instead of Pasting in a Ticket
 
 When you paste a password into a Help Scout reply, it lives in that ticket forever — in your mailbox, in backups, in any integration that syncs your conversations. If someone gains access to your help desk months later, every secret you ever shared is sitting right there.
@@ -67,6 +69,8 @@ Below the creation form, you'll see a table of your recent secrets with their st
 - **Expired** — the secret expired before anyone opened it.
 - **Burned** — you (or the system) destroyed it before it was viewed.
 
+Requests you sent to customers are listed here too, with their own statuses. See [Request Statuses](./secret-requests.md#request-statuses).
+
 ## Running Behind a Proxy or CDN
 
 If your site is behind Cloudflare, a reverse proxy, or a load balancer, tell TrustedLogin which proxies to trust so rate-limit buckets and the audit log can show the real client IP instead of the edge.
@@ -103,6 +107,8 @@ php -r "echo bin2hex(random_bytes(32));"
 
 This ensures that even a full database breach can't tamper with your secrets. Without this, TrustedLogin derives the key from your existing WordPress secret keys — still secure against most attacks, but this is an extra layer.
 
+Replies to secret requests use a different key. To protect them, see [Keep AUTH_KEY the Same](./secret-requests.md#auth-key).
+
 ## FAQ
 
 ### Can I view my own secret?
@@ -115,10 +121,10 @@ The most common reason is that someone (or a bot) already opened it. Ask the cus
 
 ### Why does the link open my home page, or a "Page not found" error?
 
-A secret link looks like `https://example.com/trustedlogin/s/<token>#<key>`. WordPress shows the secret page at that address only when TrustedLogin Connector is running and the address is in your site's saved permalink rules. Check these three things:
+A secret link looks like `https://example.com/trustedlogin/s/<token>#<key>`, or `https://example.com/?tl_secret_token=<token>#<key>` on sites with Plain permalinks. WordPress shows the secret page at a `/trustedlogin/s/` address only when TrustedLogin Connector is running and the address is in your site's saved permalink rules. Check these three things:
 
 1. **Something stops TrustedLogin Connector from loading for visitors.** Some speed plugins, and some custom code, turn plugins off on public pages so that pages load faster. When TrustedLogin Connector is off for a logged-out visitor, WordPress doesn't recognize the secret address and shows the home page instead. Keep TrustedLogin Connector loaded on public pages, or at least on addresses that start with `/trustedlogin/s/`.
-2. **Permalinks are set to Plain, or your web server does not send the address to WordPress.** WordPress ignores addresses like `/trustedlogin/s/` when **Settings > Permalinks** is set to **Plain**. Choose any other setting. If your post addresses contain `index.php` (such as `https://example.com/index.php/sample-post/`), your web server does not send addresses like `/trustedlogin/s/` to WordPress either. Ask your host to turn on URL rewriting.
+2. **The link was made by an older version of TrustedLogin Connector, or before your permalinks changed.** WordPress ignores addresses like `/trustedlogin/s/` when **Settings > Permalinks** is set to **Plain**, or when your post addresses contain `index.php` (such as `https://example.com/index.php/sample-post/`). Current versions of TrustedLogin Connector make `?tl_secret_token=` links on those sites instead. Update TrustedLogin Connector, then create a new secret.
 3. **Your site's permalink rules are out of date.** TrustedLogin Connector saves its address to the permalink rules when it is activated, and after an update the next time an administrator opens the WordPress dashboard. If another plugin rebuilds the rules while TrustedLogin Connector isn't loaded, the address is lost. Go to **Settings > Permalinks** and click **Save Changes**. You don't need to change anything.
 
 To test a fix, create a new test secret and open it in a private browser window, so you see the page as a logged-out visitor does. Then send the customer a new link, because their browser may remember the redirect to the home page for the old one.

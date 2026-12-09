@@ -41,5 +41,6 @@ Every page on this site is also served as raw Markdown by appending `.md` to the
 - [Help Scout App](https://docs.trustedlogin.com/Connector/help-scout.md)
 - [WordPress Hooks](https://docs.trustedlogin.com/Connector/hooks.md)
 - [Running behind a reverse proxy or CDN](https://docs.trustedlogin.com/Connector/running-behind-a-proxy.md)
+- [Requesting a Secret](https://docs.trustedlogin.com/Connector/secret-requests.md)
 - [One-Time Secrets](https://docs.trustedlogin.com/Connector/secrets.md)
 - [Troubleshooting](https://docs.trustedlogin.com/Connector/troubleshooting.md)
