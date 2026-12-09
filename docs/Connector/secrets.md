@@ -7,6 +7,8 @@ sidebar_position: 6
 
 Need to send an API key, password, or other sensitive info to a customer — or receive one from them? TrustedLogin's built-in secret sharing lets you do it without relying on third-party services like onetimesecret.com.
 
+This page covers sending a secret. To ask a customer to send one to you, see [Requesting a Secret](./secret-requests.md).
+
 ## Why Use This Instead of Pasting in a Ticket
 
 When you paste a password into a Help Scout reply, it lives in that ticket forever — in your mailbox, in backups, in any integration that syncs your conversations. If someone gains access to your help desk months later, every secret you ever shared is sitting right there.
