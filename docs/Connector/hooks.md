@@ -41,13 +41,28 @@ Boolean gate on per-IP rate limits for the Secrets endpoints. Return `false` to 
 | Parameter | Type | Description | Default | Since |
 | --- | --- | --- | --- | --- |
 | `$enabled` | `bool` | Whether to apply rate limiting to the current request. | `true` | `1.4` |
-| `$action` | `string` | The rate-limit bucket: `'fetch'` or `'verify'`. | — | `1.4` |
+| `$action` | `string` | The rate-limit bucket: `'fetch'` or `'verify'` for sent secrets; `'req_open'`, `'req_reply'` or `'req_miss'` for request links. | — | `1.4` |
 | `$ip` | `string` | The requester's IP (after `trusted-proxies` resolution). | — | `1.4` |
 
 Only intended for controlled environments (e2e stacks, internal load tests). **Must remain `true` in production** — it's the primary brute-force defense on passphrase-protected secrets.
 
 ```php
 add_filter( 'trustedlogin/connector/secrets/rate-limit/enabled', '__return_false' );
+```
+
+### Email when secret request replies can't be opened<br/>`trustedlogin/connector/secret-requests/notify-on-key-change` {#secret-requests-notify-on-key-change}
+
+Whether to email the site admin when the key for secret requests can no longer be opened, usually because `AUTH_KEY` changed. Return `false` to stop the email. See [Keep AUTH_KEY the Same](./secret-requests.md#auth-key).
+
+**Default:** `true`.
+
+| Parameter | Type | Description | Default | Since |
+| --- | --- | --- | --- | --- |
+| `$send` | `bool` | Whether to send the email. | `true` | `2.1.0` |
+| `$unreadable` | `int` | Stored replies that can't be opened until the old `AUTH_KEY` is put back. | — | `2.1.0` |
+
+```php
+add_filter( 'trustedlogin/connector/secret-requests/notify-on-key-change', '__return_false' );
 ```
 
 ### Override the debug constant<br/>`trustedlogin/connector/debug-constant` {#debug-constant}
