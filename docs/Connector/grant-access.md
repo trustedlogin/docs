@@ -160,7 +160,7 @@ If you send the form with `fetch` instead of a normal post, read the value from 
 |---|---|
 | `value` | The stored value (get), or restore one without firing events (set). |
 | `siteUrl` | The site URL of the current grant. Read only. |
-| `accessKey` | The access key, or an empty string. Read only. |
+| `grantKey` | The access key, or an empty string. Read only. (Not `accessKey`: that is the browser's keyboard shortcut property on every element.) |
 | `state` | `idle`, `granting`, `granted` or `revoking`. Read only. |
 | `strings` | An object of label overrides. Wins over `text-*` attributes. |
 | `disabled`, `debug` | Booleans. Setting one sets or removes the attribute. |
@@ -306,7 +306,7 @@ document.querySelector( 'trustedlogin-grant' ).strings = {
 };
 ```
 
-The attribute for a key is `text-` plus the key in lowercase with dashes: `popupClosedEarly` is `text-popup-closed-early`. The keys are `siteUrlLabel`, `placeholder`, `grantAccess`, `granting`, `revokeAccess`, `revoking`, `hasAccessToSite`, `vendorName`, `accessRevoked`, `invalidUrl`, `popupBlocked`, `openManually`, `popupClosedEarly`, `keyMissing`, `grantFailed`, `revokeFailed`, `revokeTimeout`, `manualKeyLabel`, `manualKeyHint`, `manualKeySubmit` and `manualKeyMissing`. The package README lists each default.
+The attribute for a key is `text-` plus the key in lowercase with dashes: `popupClosedEarly` is `text-popup-closed-early`. The keys are `siteUrlLabel`, `placeholder`, `grantAccess`, `granting`, `revokeAccess`, `revoking`, `hasAccessToSite`, `vendorName`, `accessRevoked`, `invalidUrl`, `popupBlocked`, `openManually`, `popupBlockedRevoke`, `openManuallyRevoke`, `popupClosedEarly`, `keyMissing`, `grantFailed`, `revokeFailed`, `revokeTimeout`, `manualKeyLabel`, `manualKeyHint`, `manualKeySubmit` and `manualKeyMissing`. The package README lists each default.
 
 ## Styling {#styling}
 
