@@ -77,10 +77,11 @@ Svelte passes attributes and events to custom elements as they are.
     name="trustedlogin"
     disabled={false}
     ongranted={() => ( granted = true )}
+    onrevoked={() => ( granted = false )}
     ongrant-error={( event ) => console.warn( event.detail.code )}
   ></trustedlogin-grant>
 
-  <!-- Svelte 4: on:granted={...} and on:grant-error={...} instead -->
+  <!-- Svelte 4: on:granted={...}, on:revoked={...} and on:grant-error={...} instead -->
 
   <button type="submit" disabled={!granted}>Send</button>
 </form>
@@ -113,7 +114,8 @@ export function SupportForm() {
 import { useEffect, useRef, useState } from 'react';
 import '@trustedlogin/grant-access';
 
-export function SupportForm() {
+// send() is your own function that posts the form data to your help desk.
+export function SupportForm( { send } ) {
   const ref = useRef( null );
   const [ value, setValue ] = useState( '' );
 
@@ -274,7 +276,7 @@ To handle this, the element opens the popup at the address the customer typed an
 
 This does not work when the site blocks its REST API for visitors who are not logged in, as some security plugins do. The popup then shows the site's "Page not found" page. When the customer closes it, the element asks them to open their WordPress dashboard and paste its address from the browser's address bar. The element cuts a dashboard address (anything from `/wp-admin` on) back to the WordPress folder, so `https://example.com/wp/wp-admin/index.php` opens `https://example.com/wp/wp-login.php`.
 
-This cut needs `/wp-admin` in the address. On a site where a security plugin renamed the admin folder, the pasted address keeps the renamed path and the grant window shows "Page not found" again. The customer then needs to type the address of the folder WordPress is in, such as `https://example.com/wp`. Sites that hide `wp-login.php` itself (for example with WPS Hide Login) cannot use the grant window at all, whatever address is typed.
+This cut needs `/wp-admin` in the address. On a site where a security plugin renamed the admin folder, the pasted address keeps the renamed path and the grant window shows "Page not found" again. The customer then needs to type the address of the folder WordPress is in, such as `https://example.com/wp`. Sites that hide `wp-login.php` itself (WPS Hide Login, or the "Rename login page" setting in All In One WP Security) show the grant screen only when the vendor's plugin bundles a TrustedLogin client SDK released after 1.11.0, the customer is already logged in to their site in the same browser, and the element runs on the vendor's website (the host set as `vendor/website` in the SDK). Otherwise the grant window shows "Page not found", whatever address is typed.
 
 :::
 
