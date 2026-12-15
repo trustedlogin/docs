@@ -18,9 +18,9 @@
  *
  * Hidden sections:
  *
- *   docs/Guides/ is mirrored to static/ but excluded from llms.txt and
- *   llms-full.txt — those files surface only what's actually in the
- *   navigation. To re-include, remove the HIDDEN_TOP_LEVEL_DIRS check.
+ *   Pages in HIDDEN_PAGES are mirrored to static/ but excluded from
+ *   llms.txt and llms-full.txt — those files surface only what's actually
+ *   in the navigation.
  *
  * Wired into package.json's `prestart` and `prebuild`. The mirrored output
  * is gitignored (auto-generated; tracking would just create noise on every
@@ -44,7 +44,12 @@ try {
 	// best-effort; llms.txt URLs may be relative if config can't be read
 }
 
-const HIDDEN_TOP_LEVEL_DIRS = new Set( [ 'Guides' ] );
+// Keep in step with the App sidebar in sidebars.js, which leaves these out.
+const HIDDEN_PAGES = new Set( [
+	'Guides/auto-reload.md',
+	'Guides/buy-credits.md',
+	'Guides/change-plan.md',
+] );
 
 const DOCUSAURUS_KEYS = new Set( [
 	'sidebar', 'sidebar_label', 'sidebar_position', 'sidebar_class_name', 'sidebar_custom_props',
@@ -139,8 +144,7 @@ function walk( dir ) {
 		fs.writeFileSync( out, transformed );
 		copied++;
 
-		const topLevel = rel.split( path.sep )[ 0 ];
-		if ( HIDDEN_TOP_LEVEL_DIRS.has( topLevel ) ) continue;
+		if ( HIDDEN_PAGES.has( rel.split( path.sep ).join( '/' ) ) ) continue;
 
 		const slug = '/' + rel.replace( /\.mdx?$/, '.md' ).split( path.sep ).join( '/' );
 		const htmlPath = '/' + urlForRel( rel ).split( path.sep ).join( '/' );
@@ -201,7 +205,7 @@ walk( SRC );
 		( groups[ groupKey ] = groups[ groupKey ] || [] ).push( p );
 	}
 
-	const groupOrder = [ 'Overview', 'Client', 'Connector', 'SaaS' ];
+	const groupOrder = [ 'Overview', 'Guides', 'Client', 'Connector', 'SaaS' ];
 	const orderedGroups = groupOrder.filter( ( g ) => groups[ g ] ).concat(
 		Object.keys( groups ).filter( ( g ) => ! groupOrder.includes( g ) )
 	);
