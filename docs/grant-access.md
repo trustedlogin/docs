@@ -7,6 +7,8 @@ description: Add a Grant Access button to any support form, so customers can giv
 
 `@trustedlogin/grant-access` adds a **Grant Access** button to any support form. Your customer types their WordPress site address and clicks the button. A popup opens on their own site, they approve access there, and your form gets the access key. Your support team can then log in to the customer's site without asking for a password.
 
+The button is an optional addition to the [Client SDK](/Client/intro). The SDK goes in your plugin or theme, on the customer's site. The button goes on your own site, wherever customers ask for help.
+
 ![A support form with an email field, a message box, and a site URL field with a Grant Access button](/img/connector/grant-access/support-form.png)
 
 A complete page with this form is in the package repository: [`examples/support-form.html`](https://github.com/trustedlogin/grant-access/blob/main/examples/support-form.html).

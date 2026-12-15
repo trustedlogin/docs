@@ -145,11 +145,6 @@ const config = {
             label: 'Connector Plugin',
             docId: 'Connector/intro',
           },
-          {
-            type: 'doc',
-            label: 'Grant Access Button',
-            docId: 'grant-access',
-          },
         ],
       },
       footer: {
