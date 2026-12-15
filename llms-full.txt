@@ -3745,6 +3745,589 @@ Debug logs may contain sensitive request data. Turn the setting off (or remove t
 
 ---
 
+# Using the TrustedLogin app
+
+Source: https://docs.trustedlogin.com/Guides/index  
+Markdown: https://docs.trustedlogin.com/Guides/index.md
+
+# Using the TrustedLogin app
+
+The TrustedLogin app is where you manage your team, your API keys, and your account. Sign in at [app.trustedlogin.com](https://app.trustedlogin.com).
+
+## Getting set up
+
+- [Sign up and reach your first dashboard](signup.md)
+- [Install the Connector and connect your team](install-connector.md)
+
+## Settings
+
+- [Team settings](team-settings.md): what each setting does
+- [Get Slack notifications for support access](slack-notifications.md)
+- [Rotate your API keys](regenerate-api-keys.md)
+
+## Customer sites
+
+- [Log in to a customer site](log-in-to-site.md)
+
+## Your team and account
+
+- [Invite a teammate](invite-teammate.md)
+- [Switch between teams](switch-team.md)
+- [Reset two-factor authentication](reset-2fa.md)
+
+---
+
+# Install the Connector and connect your team
+
+Source: https://docs.trustedlogin.com/Guides/install-connector  
+Markdown: https://docs.trustedlogin.com/Guides/install-connector.md
+
+# Install the Connector and connect your team
+
+The Connector is a WordPress plugin you install on **your** site — not your customers' sites. It's the bridge between TrustedLogin and the WordPress installations your support team works from. This guide walks through both halves of the setup: copying your API keys from TrustedLogin, then pasting them into the Connector plugin on your own site.
+
+## 1. Open your team settings on TrustedLogin
+
+Sign in at [app.trustedlogin.com](https://app.trustedlogin.com) and click **Settings** in the sidebar. Every value the Connector needs is on this one page. [Team settings](team-settings.md) explains the rest of it.
+
+![The Settings page on TrustedLogin, with the Team identity and API credentials sections.](/img/guides/install-connector/01-open-team-settings.png)
+
+## 2. Fill in your team identity
+
+Three fields live in the **Team identity** card:
+
+- **Name** — what your customers see when they grant you access. Pick something they'll recognize (usually your product's name).
+- **REST API endpoint** — the URL of the WordPress site where the Connector plugin runs, with `/wp-json/` on the end. So if the Connector lives at `https://support.example.com`, enter `https://support.example.com/wp-json/`.
+- **Support URL** — where customers land if they need help after a grant expires. A good choice is your product's help desk or contact page.
+
+![The Team identity card with Name, REST API endpoint, and Support URL fields filled in.](/img/guides/install-connector/02-team-identity.png)
+
+## 3. Copy your API credentials
+
+Scroll down to the **API credentials** card. You need three values to paste into the Connector. Each has a **Copy** button next to it. Leave this tab open — you'll need them in a moment.
+
+![The API credentials card with three numbered callouts on the Team ID, API Key, and Private Key rows.](/img/guides/install-connector/03-api-credentials.png)
+
+1. **Team ID** — a short number that identifies your team.
+2. **API Key** — a string of letters and numbers. It's a public identifier, so it's safe to share.
+3. **Private Key** — another string of letters and numbers. **Treat this like a password** — anyone with it can connect a site on your team's behalf until you rotate it.
+
+## 4. Open TrustedLogin in your WordPress admin
+
+Install the Connector plugin on the WordPress site your support team works from: search for **TrustedLogin Connector** under **Plugins → Add New**, or [download it from WordPress.org](https://wordpress.org/plugins/trustedlogin-connector/) and upload the zip via **Plugins → Add New → Upload**. Activate it once installed.
+
+After activation, **TrustedLogin** appears in your WordPress sidebar. On a fresh install it opens the **Create your first team** onboarding screen — one form covers everything you'll paste from TrustedLogin.
+
+![The Connector's onboarding screen in WordPress admin, headed Create your first team.](/img/guides/install-connector/04-onboarding.png)
+
+## 5. Paste your Account ID, Public Key, and Private Key
+
+The onboarding form asks for the three values you just copied. A link below the form — **Where can I find this info?** — takes you back to the right TrustedLogin page if you've lost the tab.
+
+![The Connector onboarding form with three numbered callouts on Account ID, Public Key, and Private Key, showing the values pasted in.](/img/guides/install-connector/05-paste-credentials.png)
+
+1. **Account ID** — paste the **Team ID** from TrustedLogin here.
+2. **Public Key** — paste the **API Key** from TrustedLogin here.
+3. **Private Key** — paste the **Private Key** as-is.
+
+## 6. Pick the support roles that can use TrustedLogin
+
+The **What Roles Provide Support?** picker controls which WordPress users on this site can click the Log-in button to reach a customer. **Administrators** is a sensible default for a small support team; larger teams often create a dedicated **Support** role and limit access to that.
+
+The **Help Desk** dropdown is optional — pick **Help Scout**, **FreeScout**, or leave it as the default if you don't use a help desk. You can change it later; it's not required to finish onboarding.
+
+![The What Roles Provide Support picker on the onboarding form.](/img/guides/install-connector/06-support-roles.png)
+
+## 7. Click Continue to confirm the connection
+
+Click **Continue**. The Connector contacts TrustedLogin with your keys; if everything matches, the next page lists your team with a **Connected** status.
+
+If you don't see your team listed as connected, the most common cause is a typo or extra whitespace in one of the pasted keys. The second most common is the REST API endpoint on the TrustedLogin side missing the trailing `/wp-json/`. Double-check both before digging further.
+
+![The cursor on the Continue button, ready to confirm the connection.](/img/guides/install-connector/07-click-continue.png)
+
+## 8. You're done — head back to your dashboard
+
+Once your team shows as connected, you're done with setup. Your customers can now grant you secure access, and those grants will show up on your dashboard here.
+
+You still need to add TrustedLogin to the plugin or theme your customers install on their own sites — that's the piece that puts the **Grant Support Access** button in front of them. See [the Client SDK guide](../Client/01-intro.md) for how to wire it in.
+
+## What if the connection fails?
+
+Three things to check, in order:
+
+1. **The REST API endpoint** on your TrustedLogin Settings page must include `/wp-json/` at the end. This is the single most common cause.
+2. **The keys have no leading or trailing whitespace.** A browser-copied Private Key sometimes picks up an invisible character; paste into a plain text editor first if you're unsure.
+3. **The Connector site is reachable from the internet.** TrustedLogin's network needs to hit the REST API endpoint to complete the handshake — a dev install behind a VPN or firewall won't connect. [The Connector troubleshooting guide](../Connector/troubleshooting.md) walks through the less-common failures.
+
+---
+
+# Invite a teammate
+
+Source: https://docs.trustedlogin.com/Guides/invite-teammate  
+Markdown: https://docs.trustedlogin.com/Guides/invite-teammate.md
+
+# Invite a teammate
+
+Give someone on your support team their own TrustedLogin account, so nobody shares a password. Team **owners** and **admins** can invite people.
+
+## 1. Open Team Members
+
+Click **Team Members** in the sidebar to see everyone on your team, their role, and when they were last active. Then click **Invite member**.
+
+![The Team Members page, with a list of people and an Invite member button.](/img/guides/invite-teammate/01-team-members.png)
+
+## 2. Send the invitation
+
+Pick a role and enter your teammate's email address:
+
+- **Member**: can log in to customer sites and see activity. Right for most support staff.
+- **Admin**: can also invite people and change team settings. Right for a support lead.
+
+Click **Create** to send the invitation.
+
+![The Create Invitation page, with Role and Email fields and a Create button.](/img/guides/invite-teammate/02-create-invitation.png)
+
+## 3. Your teammate accepts
+
+Your teammate gets an email with a link to join. If they don't have a TrustedLogin account yet, they create one first. Invitations expire after 7 days.
+
+The [**Invitations**](https://app.trustedlogin.com/admin/invitations) page shows which ones are still pending. Click **Resend** to send one again, or **Cancel** to withdraw it.
+
+![The Invitations page, with a pending invitation and Cancel and Resend actions.](/img/guides/invite-teammate/03-invitations.png)
+
+## Change someone's role
+
+On **Team Members**, click **Edit** next to the person. Pick a new **Role** and click **Save changes**. Only owners can make someone else an owner.
+
+![The Edit Team Member page, with a Role field, a Save changes button, and a Remove from team button.](/img/guides/invite-teammate/04-edit-team-member.png)
+
+## Remove someone from your team
+
+On the same page, click **Remove from team**. They lose access to your team right away.
+
+If yours is the only team they're on, their TrustedLogin account is deleted too. If they're on other teams, they keep their account and those teams.
+
+If they had your Private Key, [rotate your API keys](regenerate-api-keys.md) as well.
+
+## If the invitation doesn't arrive
+
+1. Ask your teammate to check their spam folder.
+2. Check the email address on the **Invitations** page. If it's wrong, cancel the invitation and send a new one.
+3. If the address is right and the invitation is still **Pending**, click **Resend**.
+
+---
+
+# Log in to a customer site
+
+Source: https://docs.trustedlogin.com/Guides/log-in-to-site  
+Markdown: https://docs.trustedlogin.com/Guides/log-in-to-site.md
+
+# Log in to a customer site
+
+When a customer grants your team support access, their site appears in the TrustedLogin app. You can log in to it without a password, and the customer doesn't need to be online.
+
+## Before you start
+
+- [Connect the Connector plugin to your team](install-connector.md). Logins go through it.
+- On the WordPress site where the Connector runs, log in as a user whose role is allowed to provide support.
+
+## 1. Open Sites
+
+Click **Sites** in the sidebar. Each row is a customer's site that has granted your team access. It shows when the site connected and when access expires. Use the search box to find a site by its address.
+
+A site leaves the list when its access ends. If you don't see the one you need, ask the customer to grant access again.
+
+![The Sites page, listing three customer sites with Log in, Copy access key, and Revoke access on each row.](/img/guides/log-in-to-site/01-sites.png)
+
+## 2. Click Log in
+
+Click **Log in** next to the site. The customer's WordPress dashboard opens in a new tab, and you're logged in as a temporary support user.
+
+If you see a dash instead of **Log in**, your team has no REST API endpoint. An owner or admin can add it in [Team settings](team-settings.md#team-identity).
+
+## 3. Revoke access when you're done
+
+Access expires on its own, so you don't have to do this. To end it sooner, click **Revoke access** and confirm.
+
+Nobody on your team can start a new login after that. Anyone already logged in to the site stays logged in, and the support user stays on the site until the access expires or a site administrator revokes it there. The customer can grant access again at any time.
+
+![The confirmation box for revoking access to a site, with Cancel and Revoke access buttons.](/img/guides/log-in-to-site/02-revoke-access.png)
+
+## Use an access key instead
+
+**Copy access key** shows the site's access key. Paste it into the **Access Key Log-In** page of the Connector plugin, on your own WordPress site, to log in from there. Keep the key private.
+
+## If the login doesn't work
+
+[The Connector troubleshooting guide](../Connector/troubleshooting.md) covers the common causes.
+
+---
+
+# Rotate your API keys
+
+Source: https://docs.trustedlogin.com/Guides/regenerate-api-keys  
+Markdown: https://docs.trustedlogin.com/Guides/regenerate-api-keys.md
+
+# Rotate your API keys
+
+Rotating replaces your team's API Key and Private Key with new ones. Do it if a key may have leaked, or when someone who had the keys leaves your team.
+
+:::warning
+The old keys stop working as soon as you rotate. Support access fails until you update every plugin that uses them: the TrustedLogin Connector, and any plugin or theme of yours with the API Key built in. If your API Key ships inside a product, have the update ready to release before you rotate.
+:::
+
+## 1. Open API credentials
+
+Click **Settings** in the sidebar and scroll to [**API credentials**](https://app.trustedlogin.com/admin/team-settings). Team **owners** and **admins** can rotate keys.
+
+![The API credentials section in Settings, with the Rotate keys button below the Private Key.](/img/guides/regenerate-api-keys/01-api-credentials.png)
+
+## 2. Rotate the keys
+
+Click **Rotate keys**. TrustedLogin asks you to confirm. Click **Rotate keys** again to go ahead, or **Keep current keys** to leave them alone.
+
+When the new keys are ready, you'll see "New keys created." The **Team ID** stays the same.
+
+![The confirmation box, titled "Rotate this team's keys?", with Keep current keys and Rotate keys buttons.](/img/guides/regenerate-api-keys/02-confirm-rotation.png)
+
+## 3. Update the Connector plugin
+
+In the WordPress site where the Connector runs, open **TrustedLogin** and click **Edit** next to your team. Paste in the new keys and save:
+
+- **API Key** goes in **Public Key**.
+- **Private Key** goes in **Private Key**.
+
+When the keys are right, the Connector shows **All teams connected**. If it doesn't, check for a space before or after either key.
+
+## 4. Update your plugin or theme
+
+Replace the old API Key in the [Client SDK configuration](../Client/configuration.md) of each plugin or theme that uses this team, then release the update. Never put the Private Key in a plugin or theme you ship.
+
+## 5. Check that access works
+
+Open **Sites** and [log in to a customer site](log-in-to-site.md). Then delete any saved copies of the old keys, so nobody pastes them by mistake.
+
+---
+
+# Reset two-factor authentication
+
+Source: https://docs.trustedlogin.com/Guides/reset-2fa  
+Markdown: https://docs.trustedlogin.com/Guides/reset-2fa.md
+
+# Reset two-factor authentication
+
+Every TrustedLogin account uses two-factor authentication (2FA). Reset it when you move to a new phone or a new authenticator app.
+
+## If you can still sign in
+
+### 1. Open your user settings
+
+Click your email address at the bottom of the sidebar and choose **Your Profile**. Scroll to **Two-factor authentication** and click **Reset two-factor auth**.
+
+![The Two-factor authentication section, with a Reset two-factor auth button.](/img/guides/reset-2fa/01-reset-two-factor-auth.png)
+
+### 2. Confirm your password
+
+Enter your TrustedLogin password and click **Reset 2FA**. Codes from your old authenticator app stop working, and so does your old backup code.
+
+![The same section asking for your password, with Reset 2FA and Cancel buttons.](/img/guides/reset-2fa/02-confirm-your-password.png)
+
+### 3. Scan the new QR code
+
+TrustedLogin shows a new QR code. Scan it with your authenticator app, type the six-digit code into **Token**, and click **Enable 2FA**.
+
+![The two-factor setup page, with a QR code, a Token field, and an Enable 2FA button.](/img/guides/reset-2fa/03-scan-the-new-qr-code.png)
+
+### 4. Save your new backup code
+
+TrustedLogin shows a backup code once. Save it somewhere other than your phone, such as a password manager. It gets you back in if you lose your authenticator app.
+
+## If you lost your authenticator app
+
+Use the backup code you saved when you turned on 2FA:
+
+1. Sign in with your email address and password.
+2. On the page that asks for your one-time password, click **Login with your backup code**.
+3. Enter the backup code and click **Disable 2FA**.
+4. Set up 2FA again with your new app, and save the new backup code. Each backup code works once.
+
+## If you lost your backup code too
+
+Email [support@trustedlogin.com](mailto:support@trustedlogin.com) from the address on your TrustedLogin account. Include the name of your team. We'll confirm it's you before we reset 2FA, and then you can set it up again the next time you sign in.
+
+## Can I turn 2FA off?
+
+No. A TrustedLogin account can open your customers' sites, so a stolen password must not be enough to sign in.
+
+---
+
+# Sign up and reach your first dashboard
+
+Source: https://docs.trustedlogin.com/Guides/signup  
+Markdown: https://docs.trustedlogin.com/Guides/signup.md
+
+# Sign up and reach your first dashboard
+
+Create your TrustedLogin account and turn on two-factor authentication. You don't need a credit card.
+
+## 1. Create your account
+
+Go to [app.trustedlogin.com/register](https://app.trustedlogin.com/register) and enter your name, email address, and a password of at least 16 characters. You sign in with this email address, so use one you check regularly.
+
+Agree to the terms and click **Create account**.
+
+![The sign-up page, with name, email, and password fields and a Create account button.](/img/guides/signup/01-create-your-account.png)
+
+## 2. Verify your email address
+
+We email you a confirmation link. Click it to verify your address.
+
+If it doesn't arrive, check your spam folder, then click **Resend verification email**.
+
+![The page asking you to verify your email address, with a Resend verification email button.](/img/guides/signup/02-verify-your-email-address.png)
+
+## 3. Turn on two-factor authentication
+
+Every TrustedLogin account uses two-factor authentication (2FA): a six-digit code from an app on your phone, on top of your password.
+
+1. Scan the QR code with an authenticator app, such as 1Password, Authy, Google Authenticator, or Microsoft Authenticator.
+2. Type the six-digit code from the app into **Token** and click **Enable 2FA**.
+3. Save the backup code somewhere other than your phone, such as a password manager. TrustedLogin shows it once. It gets you back in if you [lose your authenticator app](reset-2fa.md).
+
+![The two-factor setup page, with a QR code, a Token field, and an Enable 2FA button.](/img/guides/signup/03-enable-two-factor-authentication.png)
+
+## 4. Look around your dashboard
+
+Your account comes with its own team, on the Free plan. The [pricing page](https://www.trustedlogin.com/pricing/) lists what each plan includes.
+
+The dashboard shows your usage and your recent support access. It stays empty until a customer grants you access. To change your name, email, or password, click your email address at the bottom of the sidebar and choose **Your Profile**.
+
+## What to do next
+
+1. [Install the Connector and connect your team](install-connector.md) on the WordPress site your support team works from.
+2. [Add TrustedLogin to your plugin or theme](../Client/01-intro.md) so your customers can grant you access.
+3. [Read how we protect your customers' access](../security.md).
+
+---
+
+# Get Slack notifications for support access
+
+Source: https://docs.trustedlogin.com/Guides/slack-notifications  
+Markdown: https://docs.trustedlogin.com/Guides/slack-notifications.md
+
+# Get Slack notifications for support access
+
+Connect a Slack channel and your team sees support-access activity as it happens — a customer granting access, a teammate logging in, a grant ending — without anyone watching the dashboard.
+
+## 1. Find Slack notifications in Settings
+
+In the TrustedLogin app, click **Settings** in the sidebar and scroll to [**Slack notifications**](https://app.trustedlogin.com/admin/team-settings#slack). Connecting a channel gets you a message when a customer grants support access, the first time your team logs in with a grant, and when access ends.
+
+Only your team's activity is delivered — never anyone else's.
+
+![The Slack notifications section in Settings, before a webhook is connected.](../../static/img/guides/slack-notifications/01-find-slack-notifications-in-team-settings.png)
+
+
+## 2. Create an incoming webhook in Slack
+
+An incoming webhook is an address that lets TrustedLogin post to one channel in your Slack workspace. You create it in Slack:
+
+1. Go to [api.slack.com/apps](https://api.slack.com/apps) and click **Create New App**. Give the app a name, such as "TrustedLogin", and pick your workspace.
+2. In the app's settings, open **Incoming Webhooks** and turn on **Activate Incoming Webhooks**.
+3. Click **Add New Webhook to Workspace**.
+4. Pick the channel for the notifications and click **Authorize**. To use a private channel, you need to be in it already.
+5. Under **Webhook URLs for Your Workspace**, copy the new URL.
+
+Some workspaces only let an admin add apps. If yours does, Slack asks you to request approval first. Slack's [incoming webhooks guide](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/) has more detail.
+
+## 3. Paste your incoming webhook URL
+
+Back in TrustedLogin, paste the URL into **Slack webhook URL** and click **Connect Slack**. It always starts with `https://hooks.slack.com/services/`.
+
+Treat the URL like a password — anyone who has it can post into your channel. TrustedLogin stores it encrypted and never shows it again.
+
+![Paste your incoming webhook URL](../../static/img/guides/slack-notifications/02-paste-your-incoming-webhook-url.png)
+
+
+## 4. Connected — the URL stays secret
+
+Once connected, the section shows only the last few characters of your webhook URL. The full URL is never displayed again, even to you — if you lose it, create a new webhook in Slack and use **Replace webhook**.
+
+![Connected — the URL stays secret](../../static/img/guides/slack-notifications/03-connected-the-url-stays-secret.png)
+
+
+## 5. Delivery status at a glance
+
+After each notification, the section shows when the last one was delivered. If Slack ever stops accepting messages — for example, the webhook was deleted in Slack — the status turns into a warning with the reason.
+
+![Delivery status at a glance](../../static/img/guides/slack-notifications/04-delivery-status-at-a-glance.png)
+
+
+## 6. When Slack says no
+
+**Send test message** posts a real message through your webhook so you can confirm the connection works before relying on it. If Slack rejects it — shown here with a webhook Slack no longer recognizes — you get the reason immediately, and the status line below the connection keeps showing it until a delivery succeeds.
+
+![When Slack says no](../../static/img/guides/slack-notifications/05-when-slack-says-no.png)
+
+
+## 7. The failure reason stays visible
+
+A failed delivery never blocks support access — grants, logins, and revocations continue as normal. The warning is informational: paste a fresh webhook URL or check the channel in Slack, then send another test message.
+
+![The failure reason stays visible](../../static/img/guides/slack-notifications/06-the-failure-reason-stays-visible.png)
+
+
+## 8. Disconnecting
+
+**Remove** disconnects Slack immediately and deletes the stored webhook URL. Notifications stop; nothing else about your team changes. To make sure nothing else can use the URL, delete the webhook in Slack too.
+
+![Disconnecting](../../static/img/guides/slack-notifications/07-disconnecting.png)
+
+
+## FAQ
+
+**Who on my team can set this up?**
+
+Only team **owners** and **admins** see Settings, so only they can connect, test, replace, or remove the Slack webhook. A regular member who follows the settings URL directly is turned away with a "not authorized" page — the webhook URL is never sent to their browser.
+
+## What gets posted
+
+- **Access granted** — a customer created a support grant, with the site and expiry.
+- **Support log-in** — the first time someone on your team logs in with a grant.
+- **Access ended** — a grant was revoked or expired.
+
+Messages contain the customer site URL and nothing sensitive — no credentials, no tokens.
+
+## Security notes
+
+- The webhook URL is stored encrypted and only ever displayed masked.
+- Only URLs on `hooks.slack.com` are accepted.
+- Slack being down or the webhook being revoked never affects support access itself.
+
+---
+
+# Switch between teams
+
+Source: https://docs.trustedlogin.com/Guides/switch-team  
+Markdown: https://docs.trustedlogin.com/Guides/switch-team.md
+
+# Switch between teams
+
+If you're on more than one team — your own product team, a client's team you've been invited to, a team for a side project — switching between them is a one-click action. Your session and sign-in stay the same; only the data you're looking at changes.
+
+## 1. Open your dashboard
+
+Your dashboard opens on whichever team you were last on. The team name shows in the header, and your email with your role on that team sits at the bottom-left of the sidebar. That bottom-left chip is the account pill — it's the entry point to team switching.
+
+
+## 2. Open the team switcher
+
+Clicking the pill expands it into the **TEAMS** list — every team you're a member of, with your current team checked. The menu also has your profile link, theme toggle, and sign-out.
+
+![Open the team switcher](/img/guides/switch-team/02-open-the-team-switcher.png)
+
+## 3. Click the team you want
+
+Click the team you want to switch to. There's no confirm dialog — the app switches you in and reloads the dashboard on the new team.
+
+![Click the team you want](/img/guides/switch-team/03-click-the-team-you-want.png)
+
+## 4. You're now on the new team
+
+The dashboard reloads on the team you picked. The team name in the header is the fastest confirmation. The sidebar also updates to reflect what you can do here — regular members won't see Team Members, Billing, or Settings — and the account pill in the bottom-left shows your role on this team (owner, admin, or member).
+
+![You're now on the new team](/img/guides/switch-team/04-you-re-now-on-the-new-team.png)
+
+## 5. Or press ⌘K to jump
+
+For the keyboard-first folks: press **⌘K** (Ctrl+K on Windows/Linux) from anywhere to open the command palette. Start typing and the palette filters live — pages, settings, your teams, and (for super-admins) customer teams all appear in one list. Pick an entry and press Enter to jump.
+
+![Or press ⌘K to jump](/img/guides/switch-team/05-or-press-k-to-jump.png)
+
+## When to create a second team
+
+Most TrustedLogin accounts only need one team — one product, one set of customer sites, one support flow. Create a second team if you:
+
+- Support **two separate products** with different branding. Each team has its own name, REST endpoint, and plan, so a customer granting access sees the right name.
+- Run a **client services business** where each client gets their own team name and branding. Each client team can have its own billing — useful if clients pay their own subscription costs.
+- Want **separation of duties** between a staging and production support operation, though most teams just use different Connector installs for that.
+
+---
+
+# Team settings
+
+Source: https://docs.trustedlogin.com/Guides/team-settings  
+Markdown: https://docs.trustedlogin.com/Guides/team-settings.md
+
+# Team settings
+
+The **Settings** page holds everything that belongs to your team: its name, its API keys, where notifications go, and whether support access is on.
+
+To open it, sign in and click **Settings** in the sidebar, or go straight to [app.trustedlogin.com/admin/team-settings](https://app.trustedlogin.com/admin/team-settings). Only team **owners** and **admins** can see it.
+
+If you're on more than one team, each team has its own settings. The team name at the top of the page shows which one you're changing. [Switch teams](switch-team.md) if it's the wrong one.
+
+![The Settings page in the TrustedLogin app, with Settings selected in the sidebar and the Team identity section open.](/img/guides/team-settings/01-settings.png)
+
+## Team identity
+
+- **Name**: your team's name. Use one your customers will recognize, usually your product's name.
+- **REST API endpoint**: the REST API address of the WordPress site where you run the TrustedLogin Connector plugin. If that site is `https://support.example.com`, enter `https://support.example.com/wp-json/`.
+- **Support URL**: the address of your support page.
+
+Click **Save identity** when you're done.
+
+![The Team identity section, with Name, REST API endpoint, and Support URL fields and a Save identity button.](/img/guides/team-settings/02-team-identity.png)
+
+## API credentials
+
+These three values connect the Connector plugin to your team. The Connector uses different names for them:
+
+| In the TrustedLogin app | In the Connector plugin |
+| --- | --- |
+| **Team ID** | Account ID |
+| **API Key** | Public Key |
+| **Private Key** | Private Key |
+
+Treat the **Private Key** like a password: anyone who has it can connect sites on your team's behalf. The Team ID and API Key are safe to share.
+
+- [Install the Connector and connect your team](install-connector.md) shows where to paste each value.
+- **Rotate keys** replaces the API Key and Private Key. The old ones stop working right away, so read [Rotate your API keys](regenerate-api-keys.md) first.
+- **Email to my developer** opens an email with setup instructions. It leaves out the Private Key, so your developer needs to sign in to copy it.
+
+![The API credentials section, with the Team ID, API Key, and Private Key, and the Rotate keys and Email to my developer buttons.](/img/guides/team-settings/03-api-credentials.png)
+
+## Webhook URL
+
+Optional. Enter an address here to have TrustedLogin events sent to another service, such as Zapier or your own site. Events are sent when a customer grants, extends, or revokes access, and when your team logs in.
+
+The address must start with `https://`. Click **Save webhook URL** to turn it on. To turn it off, clear the field and save again.
+
+[Webhooks in the Client SDK docs](../Client/configuration.md#webhooks) lists the data each event sends. For messages in Slack, use **Slack notifications** instead.
+
+![The Webhook URL section, with one field and a Save webhook URL button.](/img/guides/team-settings/04-webhook-url.png)
+
+## Slack notifications
+
+Optional. Posts a message in your Slack channel when a customer grants support access, the first time your team logs in with that grant, and when access ends.
+
+[Get Slack notifications for support access](slack-notifications.md) covers the setup, including how to create the webhook in Slack.
+
+## Team status
+
+**Pause team** blocks all support logins for your team until you turn them back on. Your keys, settings, and sites stay as they are. Click **Unpause team** to allow logins again.
+
+![The Team status section, showing the team is active, with a Pause team button.](/img/guides/team-settings/05-team-status.png)
+
+## Danger zone
+
+**Delete team** permanently deletes the team and revokes access to all of its sites. You can't undo it. To stop logins for a while, pause the team instead.
+
+You need at least one team, so the button is off when this is your only one.
+
+---
+
 # Continuity & Failure Modes
 
 Source: https://docs.trustedlogin.com/continuity-and-failure-modes  
@@ -4497,9 +5080,11 @@ Note: Two-Factor Authentication (2FA) is required for all users with access to T
 
 When you register, a starter team is created for you. You can create additional teams for each plugin, theme, or client you are working with.
 
-### Once logged-in to TrustedLogin's admin, click on the "Team Settings" link
+### Once logged-in to TrustedLogin's admin, click on the "Settings" link
 
-![TrustedLogin menu with the Team Settings link highlighted](/img/saas/team-settings-sidebar.png)
+![The Settings page in the TrustedLogin app, with Settings selected in the sidebar](/img/guides/team-settings/01-settings.png)
+
+[Team settings](Guides/team-settings.md) explains everything on this page.
 
 #### Name
 

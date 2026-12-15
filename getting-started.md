@@ -25,9 +25,11 @@ Note: Two-Factor Authentication (2FA) is required for all users with access to T
 
 When you register, a starter team is created for you. You can create additional teams for each plugin, theme, or client you are working with.
 
-### Once logged-in to TrustedLogin's admin, click on the "Team Settings" link
+### Once logged-in to TrustedLogin's admin, click on the "Settings" link
 
-![TrustedLogin menu with the Team Settings link highlighted](/img/saas/team-settings-sidebar.png)
+![The Settings page in the TrustedLogin app, with Settings selected in the sidebar](/img/guides/team-settings/01-settings.png)
+
+[Team settings](Guides/team-settings.md) explains everything on this page.
 
 #### Name
 

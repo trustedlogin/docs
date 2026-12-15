@@ -12,6 +12,19 @@ Every page on this site is also served as raw Markdown by appending `.md` to the
 - [Getting Started](https://docs.trustedlogin.com/getting-started.md)
 - [Security](https://docs.trustedlogin.com/security.md)
 
+## Guides
+
+- [Using the TrustedLogin app](https://docs.trustedlogin.com/Guides/index.md): Set up your team, settings, and account in the TrustedLogin app at app.trustedlogin.com.
+- [Install the Connector and connect your team](https://docs.trustedlogin.com/Guides/install-connector.md)
+- [Invite a teammate](https://docs.trustedlogin.com/Guides/invite-teammate.md): Invite people to your TrustedLogin team, change their role, or remove them.
+- [Log in to a customer site](https://docs.trustedlogin.com/Guides/log-in-to-site.md): Log in to a customer's WordPress site from the TrustedLogin app after they grant support access, and revoke that access when you're done.
+- [Rotate your API keys](https://docs.trustedlogin.com/Guides/regenerate-api-keys.md): Replace your team's API Key and Private Key in the TrustedLogin app, and update the plugins that use them.
+- [Reset two-factor authentication](https://docs.trustedlogin.com/Guides/reset-2fa.md): Move TrustedLogin two-factor authentication to a new phone or authenticator app, or get back in if you lost the old one.
+- [Sign up and reach your first dashboard](https://docs.trustedlogin.com/Guides/signup.md): Create a TrustedLogin account, verify your email address, turn on two-factor authentication, and reach your dashboard.
+- [Get Slack notifications for support access](https://docs.trustedlogin.com/Guides/slack-notifications.md)
+- [Switch between teams](https://docs.trustedlogin.com/Guides/switch-team.md)
+- [Team settings](https://docs.trustedlogin.com/Guides/team-settings.md): What each section of the Settings page in the TrustedLogin app does, from your team's name and API keys to webhooks, Slack, and pausing support access.
+
 ## Client
 
 - [Client SDK Intro](https://docs.trustedlogin.com/Client/01-intro.md)

@@ -1,45 +1,31 @@
 ---
-title: Task guides
-sidebar_label: Task guides
+title: Using the TrustedLogin app
+description: >-
+  Set up your team, settings, and account in the TrustedLogin app at
+  app.trustedlogin.com.
 ---
 
-# Common things you'll do in TrustedLogin
+# Using the TrustedLogin app
 
-Step-by-step walkthroughs of the tasks that make up the TrustedLogin
-account experience, roughly in the order a new customer encounters
-them.
+The TrustedLogin app is where you manage your team, your API keys, and your account. Sign in at [app.trustedlogin.com](https://app.trustedlogin.com).
 
 ## Getting set up
 
 - [Sign up and reach your first dashboard](signup.md)
-- [Install the Connector plugin and connect your team](install-connector.md)
+- [Install the Connector and connect your team](install-connector.md)
 
-## Day-to-day support work
+## Settings
+
+- [Team settings](team-settings.md): what each setting does
+- [Get Slack notifications for support access](slack-notifications.md)
+- [Rotate your API keys](regenerate-api-keys.md)
+
+## Customer sites
 
 - [Log in to a customer site](log-in-to-site.md)
 
-## Teams and teammates
+## Your team and account
 
 - [Invite a teammate](invite-teammate.md)
 - [Switch between teams](switch-team.md)
-- [Get Slack notifications for support access](slack-notifications.md)
-
-## Billing and credits
-
-- [Buy credits (one-time bundle)](buy-credits.md)
-- [Set up auto-reload](auto-reload.md)
-- [Change plan or cancel](change-plan.md)
-
-## Security
-
 - [Reset two-factor authentication](reset-2fa.md)
-- [Regenerate your API keys](regenerate-api-keys.md)
-
----
-
-<!--
-Each page in this folder is auto-generated from a Playwright spec in
-tests/Browser/docs/. Edit the spec to change the doc — direct edits
-here are overwritten on the next run. See tests/Browser/docs/TONE.md
-for the voice guide.
--->
