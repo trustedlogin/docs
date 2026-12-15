@@ -96,7 +96,7 @@ Svelte passes attributes and events to custom elements as they are.
 </script>
 
 <form method="post" action="/support">
-  <!-- Svelte 5. Svelte 4: on:granted={...}, on:revoked={...} and on:grant-error={...} instead. -->
+  <!-- Svelte 5. Svelte 4: declare `let siteUrl = '';` instead of `$state`, and use on:granted={...}, on:revoked={...} and on:grant-error={...}. -->
   <trustedlogin-grant
     namespace="your-namespace"
     name="trustedlogin"
