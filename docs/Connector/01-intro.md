@@ -26,6 +26,10 @@ In this way, the SaaS knows nothing about the customer being supported, only the
 
 The [Permissions](./permissions.md) page sets which WordPress roles can log in to customer sites, see login activity, and send or manage secrets.
 
+## Get access from your support form {#get-access-from-your-support-form}
+
+If your support form uses Gravity Forms, add the [TrustedLogin field](./gravity-forms.md). Customers can then give your team access to their site while they ask for help, and you can log in from the form entry.
+
 ## See developer docs: {#see-developer-docs}
 
 - [Local Development](./development)
