@@ -29,7 +29,7 @@ const config = {
   url: 'https://docs.trustedlogin.com/',
   baseUrl: '/',
   deploymentBranch: 'main',
-  onBrokenLinks: 'ignore',
+  onBrokenLinks: 'throw',
   onBrokenMarkdownLinks: 'warn',
   trailingSlash: false,
   favicon: 'img/favicon.png',
@@ -87,6 +87,26 @@ const config = {
           { from: '/SaaS/elasticsearch',             to: '/security' },
           { from: '/SaaS/webhooks',                  to: '/security' },
           { from: '/SaaS/user-remote-authentication', to: '/security' },
+          // The dashboard guides lived under /Guides until December 2026.
+          { from: '/Guides',                         to: '/Dashboard' },
+          { from: '/Guides/regenerate-api-keys',     to: '/Dashboard/rotate-api-keys' },
+          { from: '/Guides/signup',                  to: '/Dashboard/signup' },
+          { from: '/Guides/install-connector',       to: '/Dashboard/install-connector' },
+          { from: '/Guides/team-settings',           to: '/Dashboard/team-settings' },
+          { from: '/Guides/slack-notifications',     to: '/Dashboard/slack-notifications' },
+          { from: '/Guides/log-in-to-site',          to: '/Dashboard/log-in-to-site' },
+          { from: '/Guides/invite-teammate',         to: '/Dashboard/invite-teammate' },
+          { from: '/Guides/switch-team',             to: '/Dashboard/switch-team' },
+          { from: '/Guides/reset-2fa',               to: '/Dashboard/reset-2fa' },
+          { from: '/Guides/change-plan',             to: '/Dashboard/change-plan' },
+          { from: '/Guides/buy-credits',             to: '/Dashboard/buy-credits' },
+          { from: '/Guides/auto-reload',             to: '/Dashboard/auto-reload' },
+          // The README of @trustedlogin/grant-access on npm links here.
+          { from: '/Connector/grant-access',         to: '/grant-access' },
+          // Our plugins link to these.
+          { from: '/Connector',                      to: '/Connector/intro' },
+          { from: '/Client',                         to: '/Client/intro' },
+          { from: '/Client/css-namespacing',         to: '/Client/namespacing/css-namespacing' },
         ],
       },
     ],
@@ -96,7 +116,6 @@ const config = {
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
       navbar: {
-        title: 'Docs Home',
         logo: {
           alt: 'TrustedLogin Logo',
           src: 'img/TrustedLogin-Horizontal.svg',
@@ -105,9 +124,15 @@ const config = {
         items: [
           {
             type: 'doc',
-            label: 'TrustedLogin App',
+            label: 'Docs Home',
             position: 'left',
-            docId: 'Guides/index',
+            docId: 'getting-started',
+          },
+          {
+            type: 'doc',
+            label: 'TrustedLogin Dashboard',
+            position: 'left',
+            docId: 'Dashboard/index',
           },
           {
             type: 'doc',
@@ -117,8 +142,13 @@ const config = {
           },
           {
             type: 'doc',
-            label: 'Self-Hosted WordPress Plugin',
+            label: 'Connector Plugin',
             docId: 'Connector/intro',
+          },
+          {
+            type: 'doc',
+            label: 'Grant Access Button',
+            docId: 'grant-access',
           },
         ],
       },
@@ -129,8 +159,8 @@ const config = {
             title: 'Docs',
             items: [
               {
-                label: 'TrustedLogin App',
-                to: '/Guides',
+                label: 'TrustedLogin Dashboard',
+                to: '/Dashboard',
               },
               {
                 label: 'Client SDK',
@@ -139,6 +169,10 @@ const config = {
               {
                 label: 'Connector Plugin',
                 to: '/Connector/intro',
+              },
+              {
+                label: 'Grant Access Button',
+                to: '/grant-access',
               },
             ],
           },

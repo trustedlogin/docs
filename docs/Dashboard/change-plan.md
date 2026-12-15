@@ -1,4 +1,5 @@
 ---
+unlisted: true
 sidebar_label: Change plan or cancel
 sidebar_position: 8
 ---

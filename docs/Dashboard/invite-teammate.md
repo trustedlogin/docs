@@ -18,8 +18,8 @@ Click **Team Members** in the sidebar to see everyone on your team, their role, 
 
 Pick a role and enter your teammate's email address:
 
-- **Member**: can log in to customer sites and see activity. Right for most support staff.
-- **Admin**: can also invite people and change team settings. Right for a support lead.
+- **Member** is for support staff. Members can log in to customer sites and see activity.
+- **Admin** is for people who run the team. Admins can also invite people and change team settings.
 
 Click **Create** to send the invitation.
 
@@ -45,7 +45,7 @@ On the same page, click **Remove from team**. They lose access to your team righ
 
 If yours is the only team they're on, their TrustedLogin account is deleted too. If they're on other teams, they keep their account and those teams.
 
-If they had your Private Key, [rotate your API keys](regenerate-api-keys.md) as well.
+If they had your Private Key, [rotate your API keys](rotate-api-keys.md) too.
 
 ## If the invitation doesn't arrive
 
