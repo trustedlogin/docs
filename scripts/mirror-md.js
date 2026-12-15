@@ -44,12 +44,8 @@ try {
 	// best-effort; llms.txt URLs may be relative if config can't be read
 }
 
-// Keep in step with the Dashboard sidebar in sidebars.js, which leaves these out.
-const HIDDEN_PAGES = new Set( [
-	'Dashboard/auto-reload.md',
-	'Dashboard/buy-credits.md',
-	'Dashboard/change-plan.md',
-] );
+// Paths under docs/ for pages that sidebars.js leaves out.
+const HIDDEN_PAGES = new Set( [] );
 
 const DOCUSAURUS_KEYS = new Set( [
 	'sidebar', 'sidebar_label', 'sidebar_position', 'sidebar_class_name', 'sidebar_custom_props',

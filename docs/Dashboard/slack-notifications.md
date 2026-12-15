@@ -14,7 +14,7 @@ Connect a Slack channel, and TrustedLogin posts a message there when:
 
 Each message includes the address of the customer's site. TrustedLogin leaves out access keys and passwords, and only sends messages about your own team.
 
-Team **owners** and **admins** can set this up.
+Team **owners** and **admins** can set this up. Slack notifications come with the Growth, Scale, and Enterprise [plans](change-plan.md#what-each-plan-includes). [Older plans](change-plan.md#if-youre-on-an-older-plan) have them too.
 
 ## 1. Open Slack notifications
 
