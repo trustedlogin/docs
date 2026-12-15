@@ -30,3 +30,4 @@ The [Permissions](./permissions.md) page sets which WordPress roles can log in t
 
 - [Local Development](./development)
 - [WordPress Hooks](./hooks)
+- [Signature checks](./signature-checks.md)
