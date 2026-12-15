@@ -29,7 +29,7 @@ Customer support is a critical part of any business. TrustedLogin makes it easy 
 
 Two paths, same destination:
 
-- **Step-by-step:** Start with the [Installation guide](./02-installation) and walk through each piece (Composer, namespacing, configuration, bootstrap). Best when you want to learn the system as you go.
+- **Step-by-step:** Start with the [Installation guide](./02-installation.md) and walk through each piece (Composer, namespacing, configuration, bootstrap). Best when you want to learn the system as you go.
 - **AI-assisted (or comprehensive checklist):** Paste the [AI Integration Prompt](./integration-prompt) into your AI coding assistant (Claude Code, Cursor, GitHub Copilot Chat, etc.) — it bundles every step into a single self-contained recipe with input collection, host-side conflict detection, and a verification checklist. Distilled from end-to-end testing across real plugins. Also works as the most thorough walkthrough for humans who want the deepest version of the docs.
 
 ---
@@ -264,7 +264,7 @@ $config = [
 | `menu/priority`         | `int`                   | The priority of the `admin_menu` action used by TrustedLogin.                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `100`                                                                                                                                                    |           |
 | `menu/position`         | `int`, `float`, `null`  | The `$position` argument passed to the [`add_submenu_page()` function](https://developer.wordpress.org/reference/functions/add_submenu_page/) function.                                                                                                                                                                                                                                                                                                                                                            | `null`                                                                                                                                                   |           |
 | `logging/enabled`       | `bool`                  | If enabled, logs are stored in `wp-content/uploads/trustedlogin-logs`                                                                                                                                                                                                                                                                                                                                                                                                                                              | `false`                                                                                                                                                  |           |
-| `logging/directory`     | `null`,`string`         | Override the directory where logs are stored. See [Logging](logging/) for more information.                                                                                                                                                                                                                                                                                                                                                                                                                        | `null`                                                                                                                                                   |           |
+| `logging/directory`     | `null`,`string`         | Override the directory where logs are stored. See [Logging](#logging) for more information.                                                                                                                                                                                                                                                                                                                                                                                                                        | `null`                                                                                                                                                   |           |
 | `logging/threshold`     | `string`                | Define what [PSR log level](https://www.php-fig.org/psr/psr-3/#5-psrlogloglevel) should be logged. To log everything, set the threshold to `debug`.                                                                                                                                                                                                                                                                                                                                                                | `notice`                                                                                                                                                 |           |
 | `logging/options`       | `array`                 | Array of [KLogger Additional Options](https://github.com/katzgrau/klogger#additional-options)                                                                                                                                                                                                                                                                                                                                                                                                                      | `['extension' => 'log', 'dateFormat' => 'Y-m-d G:i:s.u', 'filename' => null, 'flushFrequency' => false, 'logFormat' => false, 'appendContext' => true ]` |           |
 | `paths/css`             | `string`                | Where to load CSS assets from. By default, the bundled TrustedLogin CSS file will be used. Must be local to comply with WordPress.org.                                                                                                                                                                                                                                                                                                                                                                             | `{plugin_dir_url() to Config.php}/assets/trustedlogin.css`                                                                                               |           |
@@ -1246,7 +1246,7 @@ A self-contained, end-to-end walkthrough for integrating the TrustedLogin Client
 
 **Or fetch only the prompt itself**, with no preamble or meta sections, at [`/Client/ai-integration-prompt.md`](/Client/ai-integration-prompt.md) — that's the pure body starting with "You are a senior WordPress plugin engineer". Useful for tools that take a prompt URL as input and don't need the human-facing wrapper.
 
-**Without an AI assistant:** Read it top-to-bottom as a more thorough version of [Installation](./02-installation) + [Namespacing with Strauss](./namespacing/strauss) + [Configuration](./configuration) + [Merging into an existing composer.json](./namespacing/merging-into-existing-composer). The prompt was distilled from end-to-end testing across real plugins and captures gotchas the per-step docs don't dwell on.
+**Without an AI assistant:** Read it top-to-bottom as a more thorough version of [Installation](./02-installation.md) + [Namespacing with Strauss](./namespacing/strauss) + [Configuration](./configuration) + [Merging into an existing composer.json](./namespacing/merging-into-existing-composer). The prompt was distilled from end-to-end testing across real plugins and captures gotchas the per-step docs don't dwell on.
 
 The recipe is verified end-to-end by the [integration tests](https://github.com/trustedlogin/docs/tree/main/tests) in this docs repo — if you follow this prompt and the result differs from what the tests assert, the tests are ground truth.
 
@@ -3008,7 +3008,7 @@ Now, switch to your website where you're running the TrustedLogin Connector plug
 
 ## Grab the configuration values from the TrustedLogin plugin {#grab-the-configuration-values-from-the-trustedlogin-plugin}
 
-If you haven't added any teams to the TrustedLogin Connector plugin yet, [do that first!](../01-intro)
+If you haven't added any teams to the TrustedLogin Connector plugin yet, [do that first!](./01-intro.md)
 
 Then, on the TrustedLogin Teams page, click on the Configure Help Desk link.
 
@@ -3745,25 +3745,25 @@ Debug logs may contain sensitive request data. Turn the setting off (or remove t
 
 ---
 
-# Using the TrustedLogin app
+# Using the TrustedLogin Dashboard
 
-Source: https://docs.trustedlogin.com/Guides/index  
-Markdown: https://docs.trustedlogin.com/Guides/index.md
+Source: https://docs.trustedlogin.com/Dashboard/index  
+Markdown: https://docs.trustedlogin.com/Dashboard/index.md
 
-# Using the TrustedLogin app
+# Using the TrustedLogin Dashboard
 
-The TrustedLogin app is where you manage your team, your API keys, and your account. Sign in at [app.trustedlogin.com](https://app.trustedlogin.com).
+You manage your team, your API keys, and your account in the TrustedLogin Dashboard. Sign in at [app.trustedlogin.com](https://app.trustedlogin.com).
 
 ## Getting set up
 
-- [Sign up and reach your first dashboard](signup.md)
+- [Sign up for TrustedLogin](signup.md)
 - [Install the Connector and connect your team](install-connector.md)
 
 ## Settings
 
-- [Team settings](team-settings.md): what each setting does
+- [Learn what each team setting does](team-settings.md)
 - [Get Slack notifications for support access](slack-notifications.md)
-- [Rotate your API keys](regenerate-api-keys.md)
+- [Rotate your API keys](rotate-api-keys.md)
 
 ## Customer sites
 
@@ -3775,97 +3775,101 @@ The TrustedLogin app is where you manage your team, your API keys, and your acco
 - [Switch between teams](switch-team.md)
 - [Reset two-factor authentication](reset-2fa.md)
 
+## Find a page or setting
+
+Press <kbd>Cmd+K</kbd> on a Mac, or <kbd>Ctrl+K</kbd> on Windows and Linux. Type part of the name, then pick the page or setting from the list.
+
 ---
 
 # Install the Connector and connect your team
 
-Source: https://docs.trustedlogin.com/Guides/install-connector  
-Markdown: https://docs.trustedlogin.com/Guides/install-connector.md
+Source: https://docs.trustedlogin.com/Dashboard/install-connector  
+Markdown: https://docs.trustedlogin.com/Dashboard/install-connector.md
 
 # Install the Connector and connect your team
 
-The Connector is a WordPress plugin you install on **your** site — not your customers' sites. It's the bridge between TrustedLogin and the WordPress installations your support team works from. This guide walks through both halves of the setup: copying your API keys from TrustedLogin, then pasting them into the Connector plugin on your own site.
+The Connector is a WordPress plugin for your own site, where your support team works. It connects that site to your TrustedLogin team so your team can log in to customer sites.
 
-## 1. Open your team settings on TrustedLogin
+To set it up, you copy your API keys from the TrustedLogin Dashboard and paste them into the plugin.
 
-Sign in at [app.trustedlogin.com](https://app.trustedlogin.com) and click **Settings** in the sidebar. Every value the Connector needs is on this one page. [Team settings](team-settings.md) explains the rest of it.
+## 1. Open your team settings
 
-![The Settings page on TrustedLogin, with the Team identity and API credentials sections.](/img/guides/install-connector/01-open-team-settings.png)
+Sign in at [app.trustedlogin.com](https://app.trustedlogin.com) and click **Settings** in the sidebar. The [Team settings](team-settings.md) guide explains everything on this page.
+
+![The Settings page in the TrustedLogin Dashboard, with the Team identity and API credentials sections.](/img/guides/install-connector/01-open-team-settings.png)
 
 ## 2. Fill in your team identity
 
-Three fields live in the **Team identity** card:
+- **Name**: what your customers see when they grant you access. Use one they'll recognize, usually your product's name.
+- **REST API endpoint**: the address of the WordPress site where you run the Connector, with `/wp-json/` at the end. If the site is `https://support.example.com`, enter `https://support.example.com/wp-json/`.
+- **Support URL**: the address of your help desk or contact page.
 
-- **Name** — what your customers see when they grant you access. Pick something they'll recognize (usually your product's name).
-- **REST API endpoint** — the URL of the WordPress site where the Connector plugin runs, with `/wp-json/` on the end. So if the Connector lives at `https://support.example.com`, enter `https://support.example.com/wp-json/`.
-- **Support URL** — where customers land if they need help after a grant expires. A good choice is your product's help desk or contact page.
+Click **Save identity**.
 
-![The Team identity card with Name, REST API endpoint, and Support URL fields filled in.](/img/guides/install-connector/02-team-identity.png)
+![The Team identity section with the Name, REST API endpoint, and Support URL fields filled in.](/img/guides/install-connector/02-team-identity.png)
 
-## 3. Copy your API credentials
+## 3. Find your API credentials
 
-Scroll down to the **API credentials** card. You need three values to paste into the Connector. Each has a **Copy** button next to it. Leave this tab open — you'll need them in a moment.
+Scroll down to **API credentials**. You'll paste these values into the Connector, so keep this tab open:
 
-![The API credentials card with three numbered callouts on the Team ID, API Key, and Private Key rows.](/img/guides/install-connector/03-api-credentials.png)
+1. **Team ID**: the number that identifies your team. It's safe to share.
+2. **API Key**: the public key for your team. It's safe to share.
+3. **Private Key**: the secret key for your team. Treat it like a password, because anyone who has it can connect sites on your team's behalf.
 
-1. **Team ID** — a short number that identifies your team.
-2. **API Key** — a string of letters and numbers. It's a public identifier, so it's safe to share.
-3. **Private Key** — another string of letters and numbers. **Treat this like a password** — anyone with it can connect a site on your team's behalf until you rotate it.
+![The API credentials section, with numbers marking the Team ID, API Key, and Private Key.](/img/guides/install-connector/03-api-credentials.png)
 
-## 4. Open TrustedLogin in your WordPress admin
+## 4. Install the Connector plugin
 
-Install the Connector plugin on the WordPress site your support team works from: search for **TrustedLogin Connector** under **Plugins → Add New**, or [download it from WordPress.org](https://wordpress.org/plugins/trustedlogin-connector/) and upload the zip via **Plugins → Add New → Upload**. Activate it once installed.
+1. On the WordPress site where your support team works, search for **TrustedLogin Connector** on the page for adding plugins. You can also [download it from WordPress.org](https://wordpress.org/plugins/trustedlogin-connector/) and upload the zip file.
+2. Install and activate the plugin.
+3. Click **TrustedLogin** in the WordPress sidebar. You'll see a form titled **Create your first team**.
 
-After activation, **TrustedLogin** appears in your WordPress sidebar. On a fresh install it opens the **Create your first team** onboarding screen — one form covers everything you'll paste from TrustedLogin.
+![The Create your first team form in WordPress.](/img/guides/install-connector/04-onboarding.png)
 
-![The Connector's onboarding screen in WordPress admin, headed Create your first team.](/img/guides/install-connector/04-onboarding.png)
+## 5. Paste your API credentials
 
-## 5. Paste your Account ID, Public Key, and Private Key
+The Connector uses different names for two of the values:
 
-The onboarding form asks for the three values you just copied. A link below the form — **Where can I find this info?** — takes you back to the right TrustedLogin page if you've lost the tab.
+1. **Account ID**: paste your **Team ID**.
+2. **Public Key**: paste your **API Key**.
+3. **Private Key**: paste your **Private Key**.
 
-![The Connector onboarding form with three numbered callouts on Account ID, Public Key, and Private Key, showing the values pasted in.](/img/guides/install-connector/05-paste-credentials.png)
+![The Connector form with the Account ID, Public Key, and Private Key filled in.](/img/guides/install-connector/05-paste-credentials.png)
 
-1. **Account ID** — paste the **Team ID** from TrustedLogin here.
-2. **Public Key** — paste the **API Key** from TrustedLogin here.
-3. **Private Key** — paste the **Private Key** as-is.
+## 6. Choose who can provide support
 
-## 6. Pick the support roles that can use TrustedLogin
+Under **What Roles Provide Support?**, pick the WordPress roles that can log in to customer sites. **Administrator** works well for a small team. For a larger team, you can create a separate role for support staff and pick that.
 
-The **What Roles Provide Support?** picker controls which WordPress users on this site can click the Log-in button to reach a customer. **Administrators** is a sensible default for a small support team; larger teams often create a dedicated **Support** role and limit access to that.
+If you use Help Scout or FreeScout, pick it under **Help Desk**. You can skip this and change it later.
 
-The **Help Desk** dropdown is optional — pick **Help Scout**, **FreeScout**, or leave it as the default if you don't use a help desk. You can change it later; it's not required to finish onboarding.
+![The What Roles Provide Support? field in the Connector form.](/img/guides/install-connector/06-support-roles.png)
 
-![The What Roles Provide Support picker on the onboarding form.](/img/guides/install-connector/06-support-roles.png)
+## 7. Connect your team
 
-## 7. Click Continue to confirm the connection
+Click **Continue**. When the keys are right, the Connector shows **All teams connected**.
 
-Click **Continue**. The Connector contacts TrustedLogin with your keys; if everything matches, the next page lists your team with a **Connected** status.
+![The Continue button at the bottom of the Connector form.](/img/guides/install-connector/07-click-continue.png)
 
-If you don't see your team listed as connected, the most common cause is a typo or extra whitespace in one of the pasted keys. The second most common is the REST API endpoint on the TrustedLogin side missing the trailing `/wp-json/`. Double-check both before digging further.
+## 8. Add TrustedLogin to your plugin or theme
 
-![The cursor on the Continue button, ready to confirm the connection.](/img/guides/install-connector/07-click-continue.png)
+Your customers need a **Grant Support Access** button in the plugin or theme they got from you. The [Client SDK guide](../Client/01-intro.md) shows how to add it.
 
-## 8. You're done — head back to your dashboard
+When a customer grants you access, their site appears under **Sites** in the TrustedLogin Dashboard.
 
-Once your team shows as connected, you're done with setup. Your customers can now grant you secure access, and those grants will show up on your dashboard here.
+## If the connection fails
 
-You still need to add TrustedLogin to the plugin or theme your customers install on their own sites — that's the piece that puts the **Grant Support Access** button in front of them. See [the Client SDK guide](../Client/01-intro.md) for how to wire it in.
+1. Check that the **REST API endpoint** in your TrustedLogin settings ends with `/wp-json/`. This is the most common cause.
+2. Check for a space before or after each key you pasted.
+3. Check that TrustedLogin can reach your site from the internet. A site behind a VPN or a firewall won't connect.
 
-## What if the connection fails?
-
-Three things to check, in order:
-
-1. **The REST API endpoint** on your TrustedLogin Settings page must include `/wp-json/` at the end. This is the single most common cause.
-2. **The keys have no leading or trailing whitespace.** A browser-copied Private Key sometimes picks up an invisible character; paste into a plain text editor first if you're unsure.
-3. **The Connector site is reachable from the internet.** TrustedLogin's network needs to hit the REST API endpoint to complete the handshake — a dev install behind a VPN or firewall won't connect. [The Connector troubleshooting guide](../Connector/troubleshooting.md) walks through the less-common failures.
+The [Connector troubleshooting guide](../Connector/troubleshooting.md) covers other causes.
 
 ---
 
 # Invite a teammate
 
-Source: https://docs.trustedlogin.com/Guides/invite-teammate  
-Markdown: https://docs.trustedlogin.com/Guides/invite-teammate.md
+Source: https://docs.trustedlogin.com/Dashboard/invite-teammate  
+Markdown: https://docs.trustedlogin.com/Dashboard/invite-teammate.md
 
 # Invite a teammate
 
@@ -3881,8 +3885,8 @@ Click **Team Members** in the sidebar to see everyone on your team, their role, 
 
 Pick a role and enter your teammate's email address:
 
-- **Member**: can log in to customer sites and see activity. Right for most support staff.
-- **Admin**: can also invite people and change team settings. Right for a support lead.
+- **Member** is for support staff. Members can log in to customer sites and see activity.
+- **Admin** is for people who run the team. Admins can also invite people and change team settings.
 
 Click **Create** to send the invitation.
 
@@ -3908,7 +3912,7 @@ On the same page, click **Remove from team**. They lose access to your team righ
 
 If yours is the only team they're on, their TrustedLogin account is deleted too. If they're on other teams, they keep their account and those teams.
 
-If they had your Private Key, [rotate your API keys](regenerate-api-keys.md) as well.
+If they had your Private Key, [rotate your API keys](rotate-api-keys.md) too.
 
 ## If the invitation doesn't arrive
 
@@ -3920,23 +3924,23 @@ If they had your Private Key, [rotate your API keys](regenerate-api-keys.md) as 
 
 # Log in to a customer site
 
-Source: https://docs.trustedlogin.com/Guides/log-in-to-site  
-Markdown: https://docs.trustedlogin.com/Guides/log-in-to-site.md
+Source: https://docs.trustedlogin.com/Dashboard/log-in-to-site  
+Markdown: https://docs.trustedlogin.com/Dashboard/log-in-to-site.md
 
 # Log in to a customer site
 
-When a customer grants your team support access, their site appears in the TrustedLogin app. You can log in to it without a password, and the customer doesn't need to be online.
+When a customer grants your team support access, you can log in to their site from the TrustedLogin Dashboard. You don't need a password, and the customer doesn't need to be online.
 
 ## Before you start
 
-- [Connect the Connector plugin to your team](install-connector.md). Logins go through it.
-- On the WordPress site where the Connector runs, log in as a user whose role is allowed to provide support.
+- [Install the Connector and connect your team](install-connector.md). You log in to customer sites through it.
+- On the WordPress site where you run the Connector, log in as a user whose role can provide support.
 
 ## 1. Open Sites
 
-Click **Sites** in the sidebar. Each row is a customer's site that has granted your team access. It shows when the site connected and when access expires. Use the search box to find a site by its address.
+Click **Sites** in the sidebar. The list shows each customer site your team has access to, when it connected, and when the access expires. Use the search box to find a site by its address.
 
-A site leaves the list when its access ends. If you don't see the one you need, ask the customer to grant access again.
+Sites are removed from the list when access ends. If you don't see the one you need, ask the customer to grant access again.
 
 ![The Sites page, listing three customer sites with Log in, Copy access key, and Revoke access on each row.](/img/guides/log-in-to-site/01-sites.png)
 
@@ -3948,72 +3952,38 @@ If you see a dash instead of **Log in**, your team has no REST API endpoint. An 
 
 ## 3. Revoke access when you're done
 
-Access expires on its own, so you don't have to do this. To end it sooner, click **Revoke access** and confirm.
+Access expires on its own. To end it sooner, click **Revoke access** and confirm.
 
-Nobody on your team can start a new login after that. Anyone already logged in to the site stays logged in, and the support user stays on the site until the access expires or a site administrator revokes it there. The customer can grant access again at any time.
+After you revoke access:
+
+- Nobody on your team can start a new login.
+- Anyone who is already logged in stays logged in.
+- The support user stays on the customer's site until the access expires or a site administrator revokes it there.
+
+The customer can grant access again at any time.
 
 ![The confirmation box for revoking access to a site, with Cancel and Revoke access buttons.](/img/guides/log-in-to-site/02-revoke-access.png)
 
-## Use an access key instead
+## Log in with an access key
 
-**Copy access key** shows the site's access key. Paste it into the **Access Key Log-In** page of the Connector plugin, on your own WordPress site, to log in from there. Keep the key private.
+You can also log in from your own WordPress site:
+
+1. On the **Sites** page, click **Copy access key** next to the site.
+2. On your WordPress site, open the **Access Key Log-In** page of the Connector plugin.
+3. Paste the key and log in.
+
+Keep the key private.
 
 ## If the login doesn't work
 
-[The Connector troubleshooting guide](../Connector/troubleshooting.md) covers the common causes.
-
----
-
-# Rotate your API keys
-
-Source: https://docs.trustedlogin.com/Guides/regenerate-api-keys  
-Markdown: https://docs.trustedlogin.com/Guides/regenerate-api-keys.md
-
-# Rotate your API keys
-
-Rotating replaces your team's API Key and Private Key with new ones. Do it if a key may have leaked, or when someone who had the keys leaves your team.
-
-:::warning
-The old keys stop working as soon as you rotate. Support access fails until you update every plugin that uses them: the TrustedLogin Connector, and any plugin or theme of yours with the API Key built in. If your API Key ships inside a product, have the update ready to release before you rotate.
-:::
-
-## 1. Open API credentials
-
-Click **Settings** in the sidebar and scroll to [**API credentials**](https://app.trustedlogin.com/admin/team-settings). Team **owners** and **admins** can rotate keys.
-
-![The API credentials section in Settings, with the Rotate keys button below the Private Key.](/img/guides/regenerate-api-keys/01-api-credentials.png)
-
-## 2. Rotate the keys
-
-Click **Rotate keys**. TrustedLogin asks you to confirm. Click **Rotate keys** again to go ahead, or **Keep current keys** to leave them alone.
-
-When the new keys are ready, you'll see "New keys created." The **Team ID** stays the same.
-
-![The confirmation box, titled "Rotate this team's keys?", with Keep current keys and Rotate keys buttons.](/img/guides/regenerate-api-keys/02-confirm-rotation.png)
-
-## 3. Update the Connector plugin
-
-In the WordPress site where the Connector runs, open **TrustedLogin** and click **Edit** next to your team. Paste in the new keys and save:
-
-- **API Key** goes in **Public Key**.
-- **Private Key** goes in **Private Key**.
-
-When the keys are right, the Connector shows **All teams connected**. If it doesn't, check for a space before or after either key.
-
-## 4. Update your plugin or theme
-
-Replace the old API Key in the [Client SDK configuration](../Client/configuration.md) of each plugin or theme that uses this team, then release the update. Never put the Private Key in a plugin or theme you ship.
-
-## 5. Check that access works
-
-Open **Sites** and [log in to a customer site](log-in-to-site.md). Then delete any saved copies of the old keys, so nobody pastes them by mistake.
+See the [Connector troubleshooting guide](../Connector/troubleshooting.md) for common causes.
 
 ---
 
 # Reset two-factor authentication
 
-Source: https://docs.trustedlogin.com/Guides/reset-2fa  
-Markdown: https://docs.trustedlogin.com/Guides/reset-2fa.md
+Source: https://docs.trustedlogin.com/Dashboard/reset-2fa  
+Markdown: https://docs.trustedlogin.com/Dashboard/reset-2fa.md
 
 # Reset two-factor authentication
 
@@ -4062,12 +4032,64 @@ No. A TrustedLogin account can open your customers' sites, so a stolen password 
 
 ---
 
-# Sign up and reach your first dashboard
+# Rotate your API keys
 
-Source: https://docs.trustedlogin.com/Guides/signup  
-Markdown: https://docs.trustedlogin.com/Guides/signup.md
+Source: https://docs.trustedlogin.com/Dashboard/rotate-api-keys  
+Markdown: https://docs.trustedlogin.com/Dashboard/rotate-api-keys.md
 
-# Sign up and reach your first dashboard
+# Rotate your API keys
+
+When you rotate your keys, you replace your team's API Key and Private Key with new ones. Do this if:
+
+- A key may have leaked.
+- Someone who had the keys leaves your team.
+
+:::warning
+The old keys stop working as soon as you rotate them. Your team can't log in to customer sites until you update:
+
+- The TrustedLogin Connector plugin.
+- Every plugin or theme of yours that includes the API Key. Have that update ready to release before you rotate the keys.
+:::
+
+## 1. Open API credentials
+
+Click **Settings** in the sidebar and scroll to [**API credentials**](https://app.trustedlogin.com/admin/team-settings). Team **owners** and **admins** can rotate keys.
+
+![The API credentials section in Settings, with the Rotate keys button below the Private Key.](/img/guides/regenerate-api-keys/01-api-credentials.png)
+
+## 2. Rotate the keys
+
+Click **Rotate keys**. TrustedLogin asks you to confirm. Click **Rotate keys** again to go ahead, or **Keep current keys** to leave them alone.
+
+When the new keys are ready, you'll see "New keys created." The **Team ID** stays the same.
+
+![The confirmation box, titled "Rotate this team's keys?", with Keep current keys and Rotate keys buttons.](/img/guides/regenerate-api-keys/02-confirm-rotation.png)
+
+## 3. Update the Connector plugin
+
+On the WordPress site where you run the Connector, open **TrustedLogin** and click **Edit** next to your team. Paste in the new keys and save:
+
+- **API Key** goes in **Public Key**.
+- **Private Key** goes in **Private Key**.
+
+When the keys are right, the Connector shows **All teams connected**. If it doesn't, check for a space before or after either key.
+
+## 4. Update your plugin or theme
+
+Replace the old API Key in the [Client SDK configuration](../Client/configuration.md) of each plugin or theme that uses this team, then release the update. Never put the Private Key in a plugin or theme you ship.
+
+## 5. Check that access works
+
+Open **Sites** and [log in to a customer site](log-in-to-site.md). Then delete any saved copies of the old keys, so nobody pastes them by mistake.
+
+---
+
+# Sign up for TrustedLogin
+
+Source: https://docs.trustedlogin.com/Dashboard/signup  
+Markdown: https://docs.trustedlogin.com/Dashboard/signup.md
+
+# Sign up for TrustedLogin
 
 Create your TrustedLogin account and turn on two-factor authentication. You don't need a credit card.
 
@@ -4081,15 +4103,18 @@ Agree to the terms and click **Create account**.
 
 ## 2. Verify your email address
 
-We email you a confirmation link. Click it to verify your address.
+We'll email you a link. Click it to verify your address.
 
-If it doesn't arrive, check your spam folder, then click **Resend verification email**.
+If the email doesn't arrive:
+
+- Check your spam folder.
+- Click **Resend verification email**.
 
 ![The page asking you to verify your email address, with a Resend verification email button.](/img/guides/signup/02-verify-your-email-address.png)
 
 ## 3. Turn on two-factor authentication
 
-Every TrustedLogin account uses two-factor authentication (2FA): a six-digit code from an app on your phone, on top of your password.
+Every TrustedLogin account uses two-factor authentication (2FA). When you sign in, you enter your password and a six-digit code from an app on your phone.
 
 1. Scan the QR code with an authenticator app, such as 1Password, Authy, Google Authenticator, or Microsoft Authenticator.
 2. Type the six-digit code from the app into **Token** and click **Enable 2FA**.
@@ -4097,13 +4122,13 @@ Every TrustedLogin account uses two-factor authentication (2FA): a six-digit cod
 
 ![The two-factor setup page, with a QR code, a Token field, and an Enable 2FA button.](/img/guides/signup/03-enable-two-factor-authentication.png)
 
-## 4. Look around your dashboard
+## 4. Look around the TrustedLogin Dashboard
 
 Your account comes with its own team, on the Free plan. The [pricing page](https://www.trustedlogin.com/pricing/) lists what each plan includes.
 
-The dashboard shows your usage and your recent support access. It stays empty until a customer grants you access. To change your name, email, or password, click your email address at the bottom of the sidebar and choose **Your Profile**.
+The first page shows your usage and your recent support access. It stays empty until a customer grants you access. To change your name, email, or password, click your email address at the bottom of the sidebar and choose **Your Profile**.
 
-## What to do next
+## Next steps
 
 1. [Install the Connector and connect your team](install-connector.md) on the WordPress site your support team works from.
 2. [Add TrustedLogin to your plugin or theme](../Client/01-intro.md) so your customers can grant you access.
@@ -4113,21 +4138,26 @@ The dashboard shows your usage and your recent support access. It stays empty un
 
 # Get Slack notifications for support access
 
-Source: https://docs.trustedlogin.com/Guides/slack-notifications  
-Markdown: https://docs.trustedlogin.com/Guides/slack-notifications.md
+Source: https://docs.trustedlogin.com/Dashboard/slack-notifications  
+Markdown: https://docs.trustedlogin.com/Dashboard/slack-notifications.md
 
 # Get Slack notifications for support access
 
-Connect a Slack channel and your team sees support-access activity as it happens — a customer granting access, a teammate logging in, a grant ending — without anyone watching the dashboard.
+Connect a Slack channel, and TrustedLogin posts a message there when:
 
-## 1. Find Slack notifications in Settings
+- A customer grants your team support access.
+- Someone on your team logs in with that access for the first time.
+- The access expires or is revoked.
 
-In the TrustedLogin app, click **Settings** in the sidebar and scroll to [**Slack notifications**](https://app.trustedlogin.com/admin/team-settings#slack). Connecting a channel gets you a message when a customer grants support access, the first time your team logs in with a grant, and when access ends.
+Each message includes the address of the customer's site. TrustedLogin leaves out access keys and passwords, and only sends messages about your own team.
 
-Only your team's activity is delivered — never anyone else's.
+Team **owners** and **admins** can set this up.
 
-![The Slack notifications section in Settings, before a webhook is connected.](../../static/img/guides/slack-notifications/01-find-slack-notifications-in-team-settings.png)
+## 1. Open Slack notifications
 
+In the TrustedLogin Dashboard, click **Settings** in the sidebar and scroll to [**Slack notifications**](https://app.trustedlogin.com/admin/team-settings#slack).
+
+![The Slack notifications section in Settings, with an empty Slack webhook URL field and a Connect Slack button.](/img/guides/slack-notifications/01-slack-section.png)
 
 ## 2. Create an incoming webhook in Slack
 
@@ -4139,136 +4169,107 @@ An incoming webhook is an address that lets TrustedLogin post to one channel in 
 4. Pick the channel for the notifications and click **Authorize**. To use a private channel, you need to be in it already.
 5. Under **Webhook URLs for Your Workspace**, copy the new URL.
 
-Some workspaces only let an admin add apps. If yours does, Slack asks you to request approval first. Slack's [incoming webhooks guide](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/) has more detail.
+Some workspaces only let admins add apps. If yours is one of them, Slack asks you to request approval first. Slack's [incoming webhooks guide](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/) has more detail.
 
-## 3. Paste your incoming webhook URL
+## 3. Connect Slack
 
-Back in TrustedLogin, paste the URL into **Slack webhook URL** and click **Connect Slack**. It always starts with `https://hooks.slack.com/services/`.
+Go back to TrustedLogin, paste the URL into **Slack webhook URL**, and click **Connect Slack**. The URL starts with `https://hooks.slack.com/services/`.
 
-Treat the URL like a password — anyone who has it can post into your channel. TrustedLogin stores it encrypted and never shows it again.
+![The Slack webhook URL field with a URL pasted in.](/img/guides/slack-notifications/02-webhook-url.png)
 
-![Paste your incoming webhook URL](../../static/img/guides/slack-notifications/02-paste-your-incoming-webhook-url.png)
+Treat the URL like a password, because anyone who has it can post in your channel. TrustedLogin encrypts it and only shows you the last few characters. If you lose the URL, create a new webhook in Slack.
 
+## 4. Send a test message
 
-## 4. Connected — the URL stays secret
+Click **Send test message**, then check your Slack channel for the message.
 
-Once connected, the section shows only the last few characters of your webhook URL. The full URL is never displayed again, even to you — if you lose it, create a new webhook in Slack and use **Replace webhook**.
+![The connected webhook, with Send test message and Remove buttons.](/img/guides/slack-notifications/03-connected.png)
 
-![Connected — the URL stays secret](../../static/img/guides/slack-notifications/03-connected-the-url-stays-secret.png)
+This section always shows when the last message was delivered.
 
+![The connected webhook, showing "Last delivered 2 hours ago."](/img/guides/slack-notifications/04-last-delivery.png)
 
-## 5. Delivery status at a glance
+## When Slack rejects a message
 
-After each notification, the section shows when the last one was delivered. If Slack ever stops accepting messages — for example, the webhook was deleted in Slack — the status turns into a warning with the reason.
+If Slack rejects your test message, TrustedLogin shows the reason Slack gave. In this example, the webhook was deleted in Slack:
 
-![Delivery status at a glance](../../static/img/guides/slack-notifications/04-delivery-status-at-a-glance.png)
+![An error titled "Slack rejected the message", with Slack's answer, "no_team".](/img/guides/slack-notifications/05-slack-rejected-the-message.png)
 
+The reason also shows in the Slack notifications section until a message is delivered.
 
-## 6. When Slack says no
+![The Slack notifications section, showing that the last delivery failed with HTTP 404: no_team.](/img/guides/slack-notifications/06-last-delivery-failed.png)
 
-**Send test message** posts a real message through your webhook so you can confirm the connection works before relying on it. If Slack rejects it — shown here with a webhook Slack no longer recognizes — you get the reason immediately, and the status line below the connection keeps showing it until a delivery succeeds.
+To fix it:
 
-![When Slack says no](../../static/img/guides/slack-notifications/05-when-slack-says-no.png)
+1. Check that the channel and the webhook still exist in Slack.
+2. If the webhook is gone, create a new one, paste its URL into **Replace webhook URL**, and click **Replace webhook**.
+3. Click **Send test message** again.
 
+Your team can still log in to customer sites while Slack notifications are failing.
 
-## 7. The failure reason stays visible
+## Disconnect Slack
 
-A failed delivery never blocks support access — grants, logins, and revocations continue as normal. The warning is informational: paste a fresh webhook URL or check the channel in Slack, then send another test message.
+Click **Remove**. TrustedLogin deletes the webhook URL and stops sending messages. Your other settings stay the same.
 
-![The failure reason stays visible](../../static/img/guides/slack-notifications/06-the-failure-reason-stays-visible.png)
+Delete the webhook in Slack too, so that nobody else can use the URL.
 
-
-## 8. Disconnecting
-
-**Remove** disconnects Slack immediately and deletes the stored webhook URL. Notifications stop; nothing else about your team changes. To make sure nothing else can use the URL, delete the webhook in Slack too.
-
-![Disconnecting](../../static/img/guides/slack-notifications/07-disconnecting.png)
-
-
-## FAQ
-
-**Who on my team can set this up?**
-
-Only team **owners** and **admins** see Settings, so only they can connect, test, replace, or remove the Slack webhook. A regular member who follows the settings URL directly is turned away with a "not authorized" page — the webhook URL is never sent to their browser.
-
-## What gets posted
-
-- **Access granted** — a customer created a support grant, with the site and expiry.
-- **Support log-in** — the first time someone on your team logs in with a grant.
-- **Access ended** — a grant was revoked or expired.
-
-Messages contain the customer site URL and nothing sensitive — no credentials, no tokens.
-
-## Security notes
-
-- The webhook URL is stored encrypted and only ever displayed masked.
-- Only URLs on `hooks.slack.com` are accepted.
-- Slack being down or the webhook being revoked never affects support access itself.
+![The Slack notifications section after Slack is disconnected, with an empty Slack webhook URL field.](/img/guides/slack-notifications/07-removed.png)
 
 ---
 
 # Switch between teams
 
-Source: https://docs.trustedlogin.com/Guides/switch-team  
-Markdown: https://docs.trustedlogin.com/Guides/switch-team.md
+Source: https://docs.trustedlogin.com/Dashboard/switch-team  
+Markdown: https://docs.trustedlogin.com/Dashboard/switch-team.md
 
 # Switch between teams
 
-If you're on more than one team — your own product team, a client's team you've been invited to, a team for a side project — switching between them is a one-click action. Your session and sign-in stay the same; only the data you're looking at changes.
+If you're on more than one TrustedLogin team, you can switch between them without signing out. When you sign in, you see the team you used last.
 
-## 1. Open your dashboard
+## 1. Open the team list
 
-Your dashboard opens on whichever team you were last on. The team name shows in the header, and your email with your role on that team sits at the bottom-left of the sidebar. That bottom-left chip is the account pill — it's the entry point to team switching.
+Click your email address at the bottom of the sidebar. Your teams are listed under **Teams**, with a check mark next to the current one.
 
+![The account menu, with a list of teams and a check mark next to the current team.](/img/guides/switch-team/02-open-the-team-switcher.png)
 
-## 2. Open the team switcher
+## 2. Pick a team
 
-Clicking the pill expands it into the **TEAMS** list — every team you're a member of, with your current team checked. The menu also has your profile link, theme toggle, and sign-out.
+Click the team you want. The page reloads and shows that team right away.
 
-![Open the team switcher](/img/guides/switch-team/02-open-the-team-switcher.png)
+![The second team in the list, about to be clicked.](/img/guides/switch-team/03-click-the-team-you-want.png)
 
-## 3. Click the team you want
+## 3. Check that you're on the right team
 
-Click the team you want to switch to. There's no confirm dialog — the app switches you in and reloads the dashboard on the new team.
+The name of the current team is at the top of the page.
 
-![Click the team you want](/img/guides/switch-team/03-click-the-team-you-want.png)
+![The name of the new team at the top of the page.](/img/guides/switch-team/04-you-re-now-on-the-new-team.png)
 
-## 4. You're now on the new team
-
-The dashboard reloads on the team you picked. The team name in the header is the fastest confirmation. The sidebar also updates to reflect what you can do here — regular members won't see Team Members, Billing, or Settings — and the account pill in the bottom-left shows your role on this team (owner, admin, or member).
-
-![You're now on the new team](/img/guides/switch-team/04-you-re-now-on-the-new-team.png)
-
-## 5. Or press ⌘K to jump
-
-For the keyboard-first folks: press **⌘K** (Ctrl+K on Windows/Linux) from anywhere to open the command palette. Start typing and the palette filters live — pages, settings, your teams, and (for super-admins) customer teams all appear in one list. Pick an entry and press Enter to jump.
-
-![Or press ⌘K to jump](/img/guides/switch-team/05-or-press-k-to-jump.png)
+Your role can be different on each team. Your role on the current team shows under your email address in the sidebar. **Team Members**, **Billing**, and **Settings** only show for owners and admins.
 
 ## When to create a second team
 
-Most TrustedLogin accounts only need one team — one product, one set of customer sites, one support flow. Create a second team if you:
+One team is enough for most companies. Create another one when:
 
-- Support **two separate products** with different branding. Each team has its own name, REST endpoint, and plan, so a customer granting access sees the right name.
-- Run a **client services business** where each client gets their own team name and branding. Each client team can have its own billing — useful if clients pay their own subscription costs.
-- Want **separation of duties** between a staging and production support operation, though most teams just use different Connector installs for that.
+- You support products with different names. Each team has its own name, so customers see the right one when they grant access.
+- You provide support for clients. Each client can have their own team, with its own name and billing.
+- You want to keep a staging site separate from your live support site.
 
 ---
 
 # Team settings
 
-Source: https://docs.trustedlogin.com/Guides/team-settings  
-Markdown: https://docs.trustedlogin.com/Guides/team-settings.md
+Source: https://docs.trustedlogin.com/Dashboard/team-settings  
+Markdown: https://docs.trustedlogin.com/Dashboard/team-settings.md
 
 # Team settings
 
-The **Settings** page holds everything that belongs to your team: its name, its API keys, where notifications go, and whether support access is on.
+Use the **Settings** page to change your team's name, find your API keys, set up notifications, and pause support access.
 
 To open it, sign in and click **Settings** in the sidebar, or go straight to [app.trustedlogin.com/admin/team-settings](https://app.trustedlogin.com/admin/team-settings). Only team **owners** and **admins** can see it.
 
 If you're on more than one team, each team has its own settings. The team name at the top of the page shows which one you're changing. [Switch teams](switch-team.md) if it's the wrong one.
 
-![The Settings page in the TrustedLogin app, with Settings selected in the sidebar and the Team identity section open.](/img/guides/team-settings/01-settings.png)
+![The Settings page in the TrustedLogin Dashboard, with Settings selected in the sidebar and the Team identity section open.](/img/guides/team-settings/01-settings.png)
 
 ## Team identity
 
@@ -4284,7 +4285,7 @@ Click **Save identity** when you're done.
 
 These three values connect the Connector plugin to your team. The Connector uses different names for them:
 
-| In the TrustedLogin app | In the Connector plugin |
+| In the TrustedLogin Dashboard | In the Connector plugin |
 | --- | --- |
 | **Team ID** | Account ID |
 | **API Key** | Public Key |
@@ -4293,36 +4294,36 @@ These three values connect the Connector plugin to your team. The Connector uses
 Treat the **Private Key** like a password: anyone who has it can connect sites on your team's behalf. The Team ID and API Key are safe to share.
 
 - [Install the Connector and connect your team](install-connector.md) shows where to paste each value.
-- **Rotate keys** replaces the API Key and Private Key. The old ones stop working right away, so read [Rotate your API keys](regenerate-api-keys.md) first.
+- **Rotate keys** replaces the API Key and Private Key. The old ones stop working right away, so read [Rotate your API keys](rotate-api-keys.md) first.
 - **Email to my developer** opens an email with setup instructions. It leaves out the Private Key, so your developer needs to sign in to copy it.
 
 ![The API credentials section, with the Team ID, API Key, and Private Key, and the Rotate keys and Email to my developer buttons.](/img/guides/team-settings/03-api-credentials.png)
 
 ## Webhook URL
 
-Optional. Enter an address here to have TrustedLogin events sent to another service, such as Zapier or your own site. Events are sent when a customer grants, extends, or revokes access, and when your team logs in.
+This section is optional. Enter an address to send TrustedLogin events to another service, such as Zapier or your own site. TrustedLogin sends an event when a customer grants, extends, or revokes access, and when your team logs in.
 
 The address must start with `https://`. Click **Save webhook URL** to turn it on. To turn it off, clear the field and save again.
 
-[Webhooks in the Client SDK docs](../Client/configuration.md#webhooks) lists the data each event sends. For messages in Slack, use **Slack notifications** instead.
+[Webhooks in the Client SDK docs](../Client/configuration.md#webhooks) lists the data in each event. To get messages in Slack, use [Slack notifications](#slack-notifications).
 
 ![The Webhook URL section, with one field and a Save webhook URL button.](/img/guides/team-settings/04-webhook-url.png)
 
 ## Slack notifications
 
-Optional. Posts a message in your Slack channel when a customer grants support access, the first time your team logs in with that grant, and when access ends.
+This section is optional. Connect Slack to get a message in your channel when a customer grants support access, when your team first logs in, and when access ends.
 
-[Get Slack notifications for support access](slack-notifications.md) covers the setup, including how to create the webhook in Slack.
+Follow [Get Slack notifications for support access](slack-notifications.md) to set it up.
 
 ## Team status
 
-**Pause team** blocks all support logins for your team until you turn them back on. Your keys, settings, and sites stay as they are. Click **Unpause team** to allow logins again.
+Click **Pause team** to block all support logins for your team. Your keys, settings, and sites are kept. Click **Unpause team** when you want to turn logins back on.
 
 ![The Team status section, showing the team is active, with a Pause team button.](/img/guides/team-settings/05-team-status.png)
 
 ## Danger zone
 
-**Delete team** permanently deletes the team and revokes access to all of its sites. You can't undo it. To stop logins for a while, pause the team instead.
+**Delete team** permanently deletes the team and revokes access to all of its sites. You can't undo it. If you only want to stop logins for a while, pause the team.
 
 You need at least one team, so the button is off when this is your only one.
 
@@ -5082,9 +5083,9 @@ When you register, a starter team is created for you. You can create additional 
 
 ### Once logged-in to TrustedLogin's admin, click on the "Settings" link
 
-![The Settings page in the TrustedLogin app, with Settings selected in the sidebar](/img/guides/team-settings/01-settings.png)
+![The Settings page in the TrustedLogin Dashboard, with Settings selected in the sidebar](/img/guides/team-settings/01-settings.png)
 
-[Team settings](Guides/team-settings.md) explains everything on this page.
+[Team settings](Dashboard/team-settings.md) explains everything on this page.
 
 #### Name
 
@@ -5150,7 +5151,382 @@ Make sure to disable logging when you're done troubleshooting. The log file can 
 
 ## 4. You're ready to integrate with your plugin or theme!{#4-integrate-with-your-plugin-or-theme}
 
-Now check out the [Client SDK Integration](client/installation) instructions for how to integrate with your plugin or theme.
+Now check out the [Client SDK Integration](Client/02-installation.md) instructions for how to integrate with your plugin or theme.
+
+---
+
+# Grant Access Button
+
+Source: https://docs.trustedlogin.com/grant-access  
+Markdown: https://docs.trustedlogin.com/grant-access.md
+
+# Grant Access Button
+
+`@trustedlogin/grant-access` adds a **Grant Access** button to any support form. Your customer types their WordPress site address and clicks the button. A popup opens on their own site, they approve access there, and your form gets the access key. Your support team can then log in to the customer's site without asking for a password.
+
+![A support form with an email field, a message box, and a site URL field with a Grant Access button](/img/connector/grant-access/support-form.png)
+
+A complete page with this form is in the package repository: [`examples/support-form.html`](https://github.com/trustedlogin/grant-access/blob/main/examples/support-form.html).
+
+It is a plain JavaScript [custom element](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements), `<trustedlogin-grant>`, with no framework and no jQuery. It works in plain HTML, Svelte, React, Vue and any other framework that renders HTML.
+
+If you built your support form with Gravity Forms, use the TrustedLogin field from the [Connector plugin](/Connector/intro) instead.
+
+## What you need {#what-you-need}
+
+- The customer's site runs a plugin or theme that includes the [TrustedLogin Client SDK](/Client/intro), version 1.11.0 or later.
+- Your TrustedLogin **namespace**: the `vendor/namespace` value in your [Client SDK configuration](/Client/configuration).
+- **For Revoke Access to be confirmed**, the host of the page with your form must be on the Client SDK's list of allowed hosts. See [Revoke and the allowed hosts](#revoke-and-the-allowed-hosts). Grant Access works from any host with no other change.
+
+## Install {#install}
+
+With npm:
+
+```sh
+npm install @trustedlogin/grant-access
+```
+
+```js
+// Registers <trustedlogin-grant>.
+import '@trustedlogin/grant-access';
+```
+
+Or with a `<script>` tag, for pages without a build step:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@trustedlogin/grant-access@1.0.4/dist/trustedlogin-grant.min.js" integrity="sha384-iITKUoS/onmMLNQ8DUT8LjZOvOh5WE3xmY2HYC1ST27vO1i/kV5DZUSTNydV/EHs" crossorigin="anonymous" defer></script>
+```
+
+The script registers the element and sets `window.TrustedLoginGrant` to everything the package exports.
+
+The `integrity` attribute makes the browser refuse the file if the CDN ever serves anything other than the published file. Change the version and the hash together: the [package README](https://github.com/trustedlogin/grant-access#install) shows the tag for the latest version. You can also copy `dist/trustedlogin-grant.min.js` from the npm package to your own server and load it from there.
+
+The source is on GitHub at [trustedlogin/grant-access](https://github.com/trustedlogin/grant-access), under the MIT license. Each version on npm is published from that repository with [provenance](https://docs.npmjs.com/generating-provenance-statements), which links it to the commit it was built from.
+
+## Use it in plain HTML {#plain-html}
+
+Put the element inside your form. It adds a hidden input, so the form submits the value like any other field.
+
+```html
+<form method="post" action="/support">
+  <label>Email <input type="email" name="email" required></label>
+  <label>How can we help? <textarea name="message" required></textarea></label>
+
+  <!-- Submits "https://customer.example 🔗 <access key>" as "trustedlogin". -->
+  <trustedlogin-grant namespace="your-namespace" name="trustedlogin" vendor="Acme Support"></trustedlogin-grant>
+
+  <button type="submit">Send</button>
+</form>
+
+<script>
+  document.querySelector( 'trustedlogin-grant' ).addEventListener( 'granted', ( event ) => {
+    console.log( 'Access granted for', event.detail.siteUrl );
+  } );
+</script>
+```
+
+Your server reads `trustedlogin` like any other field; [The stored value](#stored-value) shows how to split it.
+
+## What it looks like {#what-it-looks-like}
+
+![The element in four states: ready with an address typed, waiting for approval, granted with a Revoke Access button, and popup blocked with a link and a box to paste the key](/img/connector/grant-access/states.png)
+
+| State | `state` attribute | What happens |
+|---|---|---|
+| Ready | `idle` | Grant Access turns on once the box holds something that looks like a site address. |
+| Waiting for approval | `granting` | The popup is open on the customer's site. The box and the button wait for the reply. |
+| Granted | `granted` | The box is read-only, the status names your team and the site, and the button becomes Revoke Access. Fires `granted`, then `change`. |
+| Popup blocked | `idle` | A link opens the grant page in a new tab, and a box takes the key by hand. Fires `grant-error` with `code: 'popup-blocked'`. |
+
+Style a state with the attribute, for example `trustedlogin-grant[state="granted"]::part(status) { font-weight: 600; }`. The pictures use the [TrustedLogin theme](#themes).
+
+## Use it in Svelte {#svelte}
+
+Svelte passes attributes and events to custom elements as they are.
+
+```svelte
+<script>
+  import '@trustedlogin/grant-access';
+
+  let siteUrl = $state( '' );
+</script>
+
+<form method="post" action="/support">
+  <!-- Svelte 5. Svelte 4: declare `let siteUrl = '';` instead of `$state`, and use on:granted={...}, on:revoked={...} and on:grant-error={...}. -->
+  <trustedlogin-grant
+    namespace="your-namespace"
+    name="trustedlogin"
+    vendor="Acme Support"
+    ongranted={( event ) => ( siteUrl = event.detail.siteUrl )}
+    onrevoked={() => ( siteUrl = '' )}
+    ongrant-error={( event ) => console.warn( event.detail.code )}
+  ></trustedlogin-grant>
+
+  {#if siteUrl}
+    <p>Thanks. Our team can now log in to {siteUrl}.</p>
+  {/if}
+
+  <button type="submit">Send</button>
+</form>
+```
+
+## Use it in React {#react}
+
+**React 19** passes props to custom elements and attaches `on…` props as event listeners:
+
+```jsx
+import '@trustedlogin/grant-access';
+
+export function SupportForm() {
+  return (
+    <form method="post" action="/support">
+      <trustedlogin-grant
+        namespace="your-namespace"
+        name="trustedlogin"
+        ongranted={ ( event ) => console.log( 'Access granted to', event.detail.siteUrl ) }
+      />
+      <button type="submit">Send</button>
+    </form>
+  );
+}
+```
+
+**React 18** sets attributes but does not attach listeners for custom events, so use a `ref`. React 18 writes `disabled={false}` as `disabled="false"`; the element reads `"false"` as off.
+
+```jsx
+import { useEffect, useRef, useState } from 'react';
+import '@trustedlogin/grant-access';
+
+// send() is your own function that posts the form data to your help desk.
+export function SupportForm( { send } ) {
+  const ref = useRef( null );
+  const [ value, setValue ] = useState( '' );
+
+  useEffect( () => {
+    const el = ref.current;
+    const onChange = ( event ) => setValue( event.detail.value );
+
+    el.addEventListener( 'change', onChange );
+
+    return () => el.removeEventListener( 'change', onChange );
+  }, [] );
+
+  return (
+    <form onSubmit={ ( e ) => { e.preventDefault(); send( { trustedlogin: value } ); } }>
+      <trustedlogin-grant ref={ ref } namespace="your-namespace" name="trustedlogin" />
+      <button type="submit">Send</button>
+    </form>
+  );
+}
+```
+
+If you send the form with `fetch` instead of a normal post, read the value from the `granted` or `change` event, from `element.value`, or with `new FormData( form )`.
+
+## Attributes {#attributes}
+
+| Attribute | Default | What it does |
+|---|---|---|
+| `namespace` | (required) | Your TrustedLogin namespace. |
+| `name` | `trustedlogin` | Name of the hidden input the form submits. |
+| `value` | | A stored value to show when the element first loads, for example after a failed form validation. A value with a key shows the granted state. |
+| `vendor` | `Support` | Your company name, used in "Acme Support has access to …". |
+| `form` | | ID of a form the hidden input belongs to, when the element is outside it. |
+| `disabled` | | Turns off the inputs and buttons. `disabled="false"` counts as off. |
+| `revoke-timeout` | `15000` | Milliseconds to wait for the customer's site to confirm a revoke. |
+| `debug` | | Logs dropped messages, the WordPress folder lookup (what it found, or why it failed, and where the popup moved) and which address the next try uses to the console. It never logs the access key. `debug="false"` counts as off. |
+| `text-*` | English | Any label. See [Labels and translation](#labels-and-translation). |
+| `state` | | Set by the element: `idle`, `granting`, `granted` or `revoking`. Use it in CSS. |
+
+## Properties and methods {#properties-and-methods}
+
+| Name | What it is |
+|---|---|
+| `value` | The stored value (get), or restore one without firing events (set). |
+| `siteUrl` | The site URL of the current grant. Read only. |
+| `grantKey` | The access key, or an empty string. Read only. (Not `accessKey`: that is the browser's keyboard shortcut property on every element.) |
+| `state` | `idle`, `granting`, `granted` or `revoking`. Read only. |
+| `strings` | An object of label overrides. Wins over `text-*` attributes. |
+| `disabled`, `debug` | Booleans. Setting one sets or removes the attribute. |
+| `name`, `namespace`, `vendor` | Strings. Setting one sets the attribute; `null` removes it. |
+| `reset()` | Clears the URL, key and messages, and stops a grant or revoke in progress (closes its popup and ignores later replies). It does not revoke access on the customer's site. |
+| `text( key )` | The label the element shows for a key. |
+
+A framework may set `value`, `strings` or the properties above before the element's script has loaded. The element reads them when it starts.
+
+## Events {#events}
+
+All events are `CustomEvent`s that bubble and cross shadow DOM boundaries (`composed`).
+
+| Event | `event.detail` | When |
+|---|---|---|
+| `granted` | `{ siteUrl, key, value, source }` | The customer granted access. `source` is `'popup'`, or `'manual'` when they pasted the key. |
+| `revoked` | `{ siteUrl, value, confirmed }` | The key was removed. `value` is now the site URL alone. `confirmed` is `false` when the customer's site never confirmed the revoke (see `revoke-timeout`). |
+| `change` | `{ value }` | The stored value changed (after `granted` or `revoked`). |
+| `grant-error` | `{ code, message, … }` | Something needs the customer's attention. The element also shows `message`. |
+
+Error codes:
+
+| `code` | Meaning |
+|---|---|
+| `invalid-url` | The site URL is not an `http://` or `https://` address (a bare host name gets `https://` added first), or it contains the link symbol U+1F517. |
+| `popup-blocked` | The browser blocked the popup. The element shows a link that opens the page in a new tab (`detail.url`). On a grant, it also shows a box to paste the key. On a revoke, it shows only the link, and the message asks the customer to revoke in the new tab. |
+| `popup-closed` | The popup closed before the customer's site replied. On a grant, the element shows the box to paste the key. On a revoke, it shows no box, and the message asks the customer to click Revoke Access again. When a grant window closes after the site said the grant started, there is no `popup-closed` error, but the box to paste the key still shows, because the grant may have finished. |
+| `reply-ambiguous` | A tab replied, and more than one blocked attempt on this page could have opened it: two fields for two WordPress installs on the same domain (`example.com/one` and `example.com/two`), including a field that has stopped waiting or left the page while its tab may still be open, or one field that offered links at two addresses (its address changed after its link was clicked, or a second click while popups were blocked offered the site root). A reply does not say which link opened it, so the field does not take it. On a grant, the element shows the box to paste the key. On a revoke, the revoke times out and the key is cleared. |
+| `grant-failed` | The customer's site reported an error. `message` is its text and `clientCode` its code. |
+| `key-missing` | The customer's site reported a grant without a key. |
+| `manual-key-missing` | The customer pressed "Use this key" with the box empty. |
+| `revoke-failed` | The customer's site reported a revoke error. |
+| `revoke-timeout` | The customer's site did not confirm the revoke in time. The element removes the key anyway, fires `revoked` with `confirmed: false`, and tells the customer to check the Users screen on their site. |
+
+## The stored value {#stored-value}
+
+The form receives one string with the site URL and the access key:
+
+```text
+<site URL> 🔗 <access key>
+```
+
+- The separator is a space, the link symbol U+1F517 (`\u{1F517}`), and a space.
+- The site URL is what the customer typed, trimmed, with `https://` added when they typed a bare host name such as `customer.example`. A subfolder or a pasted `/wp-admin/` path stays as typed. The key is the access key from the Client SDK.
+- Before any grant, the value is empty. After a revoke, the value is the site URL alone, with no separator.
+
+Example: `https://customer.example 🔗 1f0e…9c2a`
+
+:::important
+
+Any form that sends access keys to the TrustedLogin Connector must use this format. The Connector splits the value on the first U+1F517 and trims both halves.
+
+:::
+
+To do the same in JavaScript:
+
+```js
+import { parseValue, formatValue } from '@trustedlogin/grant-access';
+
+parseValue( 'https://customer.example 🔗 abc123' );
+// { siteUrl: 'https://customer.example', accessKey: 'abc123' }
+
+formatValue( 'https://customer.example', 'abc123' );
+// 'https://customer.example 🔗 abc123'
+```
+
+In PHP:
+
+```php
+list( $site_url, $access_key ) = array_map( 'trim', explode( "\u{1F517}", $value, 2 ) + array( '', '' ) );
+```
+
+## Revoke and the allowed hosts {#revoke-and-the-allowed-hosts}
+
+Grant and revoke reach your page in different ways.
+
+- **Grant**: the Client SDK posts `granted` straight to the `origin` in the popup's URL. This works from any host.
+- **Revoke**: the Client SDK removes the support user, then reloads the popup with `?revoked=1`. Before it posts `revoked`, it checks the host of the `origin` against a list of allowed hosts. If the host is not on the list, it drops `origin`, and no `revoked` message reaches your page.
+
+The allowed hosts are the hosts of these Client SDK settings, plus the customer's own site:
+
+- `vendor/website`
+- `vendor/support_url`
+
+To allow another host, the plugin or theme that includes the Client SDK adds its URL with this filter. Replace `{ns}` with your namespace:
+
+```php
+add_filter( 'trustedlogin/{ns}/login_feedback/allowed_referer_urls', function ( $urls ) {
+    $urls[] = 'https://help.example.com';
+    return $urls;
+} );
+```
+
+The Client SDK compares hosts only, then posts `revoked` to the origin of the URL on the list. So the allowed URL must have the same scheme and port as the page with your form: `https://help.example.com` does not reach a form on `http://help.example.com:8080`.
+
+When your form's host is not allowed, the element waits `revoke-timeout` milliseconds, then removes the key and asks the customer to check their site (the `revoke-timeout` error). The support user was most likely removed, but the element cannot confirm it.
+
+## WordPress in a subfolder {#subfolder-installs}
+
+The popup opens `wp-login.php` under the address the customer typed. A site at `https://example.com/blog` gets `https://example.com/blog/wp-login.php`. Before it adds `wp-login.php`, the element cleans up the address:
+
+- It drops the query, the `#` part and any trailing slash.
+- It cuts a pasted WordPress path and everything after it: `/wp-admin…`, `/wp-login.php…`, `/wp-json…`, `/index.php…`, `/xmlrpc.php…` and `/wp-signup.php…`. So `https://example.com/blog/wp-admin/options.php` opens `https://example.com/blog/wp-login.php`.
+
+The stored value keeps the address as the customer typed it.
+
+### WordPress in its own folder {#own-folder}
+
+Some sites keep the WordPress files in their own folder: the site is at `https://example.com`, but WordPress is at `https://example.com/wp`. Bedrock and similar setups work this way. On these sites, `https://example.com/wp-login.php` with the Grant Access query shows a "Page not found" page.
+
+To handle this, the element opens the popup at the address the customer typed and, at the same time, asks the site's REST API where WordPress is installed (`/?rest_route=/`, which works with any permalink setting). When the answer is a different folder on the same site, the element moves the popup there before the customer does anything in it. The request sends no cookies and gives up after 3 seconds.
+
+:::note
+
+This does not work when the site blocks its REST API for visitors who are not logged in, as some security plugins do. The popup then shows the site's "Page not found" page. When the customer closes it, the element asks them to open their WordPress dashboard and paste its address from the browser's address bar. The element cuts a dashboard address (anything from `/wp-admin` on) back to the WordPress folder, so `https://example.com/wp/wp-admin/index.php` opens `https://example.com/wp/wp-login.php`.
+
+This cut needs `/wp-admin` in the address. On a site where a security plugin renamed the admin folder, the pasted address keeps the renamed path and the grant window shows "Page not found" again. The customer then needs to type the address of the folder WordPress is in, such as `https://example.com/wp`. Sites that hide `wp-login.php` itself (WPS Hide Login, or the "Rename login page" setting in All In One WP Security) show the grant screen only when the vendor's plugin bundles a TrustedLogin client SDK released after 1.11.0, the customer is already logged in to their site in the same browser, and the element runs on the vendor's website (the host set as `vendor/website` in the SDK). Otherwise the grant window shows "Page not found", whatever address is typed.
+
+:::
+
+## How replies are checked {#how-replies-are-checked}
+
+The element opens `<site address>/wp-login.php?action=trustedlogin&ns=<namespace>&origin=<your page's origin>`, and adds `&revoking=true` for a revoke. The Client SDK on the customer's site posts its replies only to the origin in `origin`.
+
+The element accepts a reply only when:
+
+- its origin (scheme, host and port) matches the origin of the site URL the customer entered (the path does not matter here, because a reply only includes its origin), and
+- it came from the popup this element opened. When the popup was blocked and the customer used the fallback link, the first window that replies is adopted, unless another element on the page already claimed it. A reply includes its origin but leaves out the WordPress folder, so when another blocked attempt on the page, for a different folder on the same domain, could have opened that window, no element takes the reply. The element reports `reply-ambiguous` and, on a grant, shows the box to paste the key.
+
+Each element on a page opens its own popup and accepts only its own replies.
+
+## Labels and translation {#labels-and-translation}
+
+Every label has an English default. Override any of them with a `text-*` attribute, or with the `strings` property:
+
+```html
+<trustedlogin-grant namespace="acme" text-grant-access="Dar acceso" text-site-url-label="URL de su sitio"></trustedlogin-grant>
+```
+
+```js
+document.querySelector( 'trustedlogin-grant' ).strings = {
+  grantAccess: 'Dar acceso',
+  siteUrlLabel: 'URL de su sitio',
+};
+```
+
+The attribute for a key is `text-` plus the key in lowercase with dashes: `popupClosedEarly` is `text-popup-closed-early`. The keys are `siteUrlLabel`, `placeholder`, `grantAccess`, `granting`, `revokeAccess`, `revoking`, `hasAccessToSite`, `vendorName`, `accessRevoked`, `invalidUrl`, `popupBlocked`, `openManually`, `popupBlockedRevoke`, `openManuallyRevoke`, `popupClosedEarly`, `keyMissing`, `grantFailed`, `revokeFailed`, `revokeTimeout`, `manualKeyLabel`, `manualKeyHint`, `manualKeySubmit` and `manualKeyMissing`. The package README lists each default.
+
+## Styling {#styling}
+
+The element draws its controls in shadow DOM, so your page's CSS does not change them by accident. Change them on purpose with CSS custom properties and `::part()`, or start from a theme.
+
+### Themes {#themes}
+
+The package includes themes built from the properties and parts below. Each one is a single CSS file. Copy it into your stylesheet and change what you like.
+
+- **TrustedLogin** looks like the Grant Access field the TrustedLogin Connector adds to Gravity Forms: the same lock, sizes, spacing and colors. It keeps that field's light input border (1.5:1 against white, below the 3:1 WCAG 2.2 AA asks for). Set `--tl-grant-border: #8c8f94` to meet it.
+- **Minimal** and **Dark** meet WCAG 2.2 AA contrast for every color pair.
+
+| [TrustedLogin](https://github.com/trustedlogin/grant-access/blob/main/examples/themes/trustedlogin.css) | [Minimal](https://github.com/trustedlogin/grant-access/blob/main/examples/themes/minimal.css) | [Dark](https://github.com/trustedlogin/grant-access/blob/main/examples/themes/dark.css) |
+|---|---|---|
+| ![TrustedLogin theme: the TrustedLogin lock beside the site URL field and a navy Grant Access button; once granted, a green ring and check around the lock](/img/connector/grant-access/theme-trustedlogin.png) | ![Minimal theme: square corners, ink-colored button, no fills](/img/connector/grant-access/theme-minimal.png) | ![Dark theme: slate fields, a sky blue button](/img/connector/grant-access/theme-dark.png) |
+
+To build your own:
+
+```css
+trustedlogin-grant {
+  --tl-grant-button-bg: #0b5cff;
+  --tl-grant-button-text: #fff;
+  --tl-grant-radius: 8px;
+}
+
+trustedlogin-grant::part(button) { text-transform: uppercase; }
+trustedlogin-grant[state="granted"]::part(status) { font-weight: 600; }
+```
+
+Parts: `container`, `label`, `row`, `input`, `button`, `status`, `error`, `fallback`, `fallback-link`, `manual`, `manual-label`, `manual-hint`, `manual-input`, `manual-button`. The package README lists every custom property.
+
+The element works on pages whose Content Security Policy blocks inline `<style>` elements.
+
+## Browser support {#browser-support}
+
+The element works in Chrome 80, Edge 80, Firefox 78, Safari 14.1, and every later version.
 
 ---
 

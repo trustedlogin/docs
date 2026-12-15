@@ -1,0 +1,60 @@
+# TrustedLogin Documentation
+
+> Documentation for the TrustedLogin platform — Client SDK, Connector plugin, and SaaS application — for plugin and theme developers integrating secure, time-limited support access into WordPress.
+
+Every page on this site is also served as raw Markdown by appending `.md` to the URL.
+
+## Overview
+
+- [Continuity & Failure Modes](https://docs.trustedlogin.com/continuity-and-failure-modes.md): What still works if TrustedLogin's service is unreachable — or if the company stopped operating it — and what that depends on.
+- [Support Access Diagrams](https://docs.trustedlogin.com/flows.md)
+- [For AI assistants & tools](https://docs.trustedlogin.com/for-ai-tools.md): How AI assistants and other tools can ingest TrustedLogin documentation. Per-page Markdown, llms.txt, and rel=alternate auto-discovery.
+- [Getting Started](https://docs.trustedlogin.com/getting-started.md)
+- [Grant Access Button](https://docs.trustedlogin.com/grant-access.md): Add a Grant Access button to any support form, so customers can give your team TrustedLogin access to their WordPress site in one click.
+- [Security](https://docs.trustedlogin.com/security.md)
+
+## Dashboard
+
+- [Using the TrustedLogin Dashboard](https://docs.trustedlogin.com/Dashboard/index.md): Set up your team, your settings, and your account in the TrustedLogin Dashboard at app.trustedlogin.com.
+- [Install the Connector and connect your team](https://docs.trustedlogin.com/Dashboard/install-connector.md): Install the TrustedLogin Connector plugin on your own WordPress site and connect it to your TrustedLogin team.
+- [Invite a teammate](https://docs.trustedlogin.com/Dashboard/invite-teammate.md): Invite people to your TrustedLogin team, change their role, or remove them.
+- [Log in to a customer site](https://docs.trustedlogin.com/Dashboard/log-in-to-site.md): Log in to a customer's WordPress site from the TrustedLogin Dashboard after they grant support access, and revoke that access when you're done.
+- [Reset two-factor authentication](https://docs.trustedlogin.com/Dashboard/reset-2fa.md): Move TrustedLogin two-factor authentication to a new phone or authenticator app, or get back in if you lost the old one.
+- [Rotate your API keys](https://docs.trustedlogin.com/Dashboard/rotate-api-keys.md): Replace your team's API Key and Private Key in the TrustedLogin Dashboard, and update the plugins that use them.
+- [Sign up for TrustedLogin](https://docs.trustedlogin.com/Dashboard/signup.md): Create a TrustedLogin account, verify your email address, and turn on two-factor authentication.
+- [Get Slack notifications for support access](https://docs.trustedlogin.com/Dashboard/slack-notifications.md): Post a message in your Slack channel when a customer grants support access, when your team first logs in, and when access ends.
+- [Switch between teams](https://docs.trustedlogin.com/Dashboard/switch-team.md): Switch between your TrustedLogin teams without signing out, and decide when to create a second team.
+- [Team settings](https://docs.trustedlogin.com/Dashboard/team-settings.md): Learn what each section of the Settings page in the TrustedLogin Dashboard does, including API keys, webhooks, Slack, and pausing support access.
+
+## Client
+
+- [Client SDK Intro](https://docs.trustedlogin.com/Client/01-intro.md)
+- [Installation](https://docs.trustedlogin.com/Client/02-installation.md)
+- [Configuring the TrustedLogin Client SDK](https://docs.trustedlogin.com/Client/configuration.md)
+- [Template Customization](https://docs.trustedlogin.com/Client/customization.md)
+- [Developer FAQ](https://docs.trustedlogin.com/Client/dev-faq.md)
+- [User FAQ](https://docs.trustedlogin.com/Client/faq.md)
+- [Hooks](https://docs.trustedlogin.com/Client/hooks.md)
+- [AI Integration Prompt](https://docs.trustedlogin.com/Client/integration-prompt.md)
+- [Login-feedback flow](https://docs.trustedlogin.com/Client/login-feedback-flow.md)
+- [CSS Namespacing](https://docs.trustedlogin.com/Client/namespacing/css-namespacing.md)
+- [Namespacing](https://docs.trustedlogin.com/Client/namespacing/index.md)
+- [Merging into an existing composer.json](https://docs.trustedlogin.com/Client/namespacing/merging-into-existing-composer.md)
+- [Namespacing with PHP-Scoper](https://docs.trustedlogin.com/Client/namespacing/php-scoper.md)
+- [Namespacing with Strauss](https://docs.trustedlogin.com/Client/namespacing/strauss.md)
+- [Security Details](https://docs.trustedlogin.com/Client/security.md)
+- [Troubleshooting](https://docs.trustedlogin.com/Client/troubleshooting.md)
+- [Cleaning up on uninstall](https://docs.trustedlogin.com/Client/uninstall.md)
+- [Using TrustedLogin](https://docs.trustedlogin.com/Client/usage.md)
+
+## Connector
+
+- [TrustedLogin Connector Plugin](https://docs.trustedlogin.com/Connector/01-intro.md)
+- [Local Development](https://docs.trustedlogin.com/Connector/development.md)
+- [Encrypted Messages](https://docs.trustedlogin.com/Connector/encrypted-messages.md)
+- [Help Scout App](https://docs.trustedlogin.com/Connector/help-scout.md)
+- [WordPress Hooks](https://docs.trustedlogin.com/Connector/hooks.md)
+- [Running behind a reverse proxy or CDN](https://docs.trustedlogin.com/Connector/running-behind-a-proxy.md)
+- [Requesting a Secret](https://docs.trustedlogin.com/Connector/secret-requests.md)
+- [One-Time Secrets](https://docs.trustedlogin.com/Connector/secrets.md)
+- [Troubleshooting](https://docs.trustedlogin.com/Connector/troubleshooting.md)
