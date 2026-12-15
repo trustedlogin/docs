@@ -103,8 +103,12 @@ const config = {
           srcDark: 'img/TrustedLogin-Horizontal-White.svg',
         },
         items: [
-          // Guides nav item removed — content kept on disk at docs/Guides/
-          // but not surfaced until the section is ready to ship.
+          {
+            type: 'doc',
+            label: 'TrustedLogin App',
+            position: 'left',
+            docId: 'Guides/index',
+          },
           {
             type: 'doc',
             label: 'Client SDK',
@@ -125,12 +129,16 @@ const config = {
             title: 'Docs',
             items: [
               {
+                label: 'TrustedLogin App',
+                to: '/Guides',
+              },
+              {
                 label: 'Client SDK',
-                to: '/docs/Client/intro',
+                to: '/Client/intro',
               },
               {
                 label: 'Connector Plugin',
-                to: '/docs/Connector/intro',
+                to: '/Connector/intro',
               },
             ],
           },
