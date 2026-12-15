@@ -12,7 +12,14 @@ Connect a Slack channel, and TrustedLogin posts a message there when:
 - Someone on your team logs in with that access for the first time.
 - The access expires or is revoked.
 
-Each message includes the address of the customer's site. TrustedLogin leaves out access keys and passwords, and only sends messages about your own team.
+Each message includes the address of the customer's site. TrustedLogin only sends messages about your own team.
+
+The message about new access also says when the access ends, and has:
+
+- A **Click to log in** button. It opens the **Access Key Log-In** page on the WordPress site where you run the Connector, with the access key filled in. You still need to be logged in there, with a role that can provide support.
+- The access key, so you can copy it.
+
+The access key stops working when the access ends. If TrustedLogin can't read the key when it sends the message, the message arrives without the button and the key.
 
 Team **owners** and **admins** can set this up.
 
@@ -29,7 +36,7 @@ An incoming webhook is an address that lets TrustedLogin post to one channel in 
 1. Go to [api.slack.com/apps](https://api.slack.com/apps) and click **Create New App**. Give the app a name, such as "TrustedLogin", and pick your workspace.
 2. In the app's settings, open **Incoming Webhooks** and turn on **Activate Incoming Webhooks**.
 3. Click **Add New Webhook to Workspace**.
-4. Pick the channel for the notifications and click **Authorize**. To use a private channel, you need to be in it already.
+4. Pick a channel that only your support team can read, because the messages include access keys. Then click **Authorize**. To use a private channel, you need to be in it already.
 5. Under **Webhook URLs for Your Workspace**, copy the new URL.
 
 Some workspaces only let admins add apps. If yours is one of them, Slack asks you to request approval first. Slack's [incoming webhooks guide](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/) has more detail.
