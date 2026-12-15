@@ -22,6 +22,7 @@ them.
 
 - [Invite a teammate](invite-teammate.md)
 - [Switch between teams](switch-team.md)
+- [Get Slack notifications for support access](slack-notifications.md)
 
 ## Billing and credits
 
