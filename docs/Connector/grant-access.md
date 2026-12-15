@@ -342,11 +342,14 @@ The element draws its controls in shadow DOM, so your page's CSS does not change
 
 ### Themes {#themes}
 
-Three themes, built only from the properties and parts below. Each is one short CSS file: copy it into your stylesheet and change what you like. Every color pair meets WCAG 2.2 AA contrast.
+Three themes, built only from the properties and parts below. Each is one CSS file: copy it into your stylesheet and change what you like.
+
+- **TrustedLogin** looks like the Grant Access field the TrustedLogin Connector adds to Gravity Forms: the same lock, sizes, spacing and colors. It keeps that field's light input border (1.5:1 against white, below the 3:1 WCAG 2.2 AA asks for). Set `--tl-grant-border: #8c8f94` to meet it.
+- **Minimal** and **Dark** meet WCAG 2.2 AA contrast for every color pair.
 
 | [TrustedLogin](https://github.com/trustedlogin/grant-access/blob/main/examples/themes/trustedlogin.css) | [Minimal](https://github.com/trustedlogin/grant-access/blob/main/examples/themes/minimal.css) | [Dark](https://github.com/trustedlogin/grant-access/blob/main/examples/themes/dark.css) |
 |---|---|---|
-| ![TrustedLogin theme: navy Grant Access button, white fields](/img/connector/grant-access/theme-trustedlogin.png) | ![Minimal theme: square corners, ink-colored button, no fills](/img/connector/grant-access/theme-minimal.png) | ![Dark theme: slate fields, a sky blue button](/img/connector/grant-access/theme-dark.png) |
+| ![TrustedLogin theme: the TrustedLogin lock beside the site URL field and a navy Grant Access button; once granted, a green ring and check around the lock](/img/connector/grant-access/theme-trustedlogin.png) | ![Minimal theme: square corners, ink-colored button, no fills](/img/connector/grant-access/theme-minimal.png) | ![Dark theme: slate fields, a sky blue button](/img/connector/grant-access/theme-dark.png) |
 
 To build your own:
 
