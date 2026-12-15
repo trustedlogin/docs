@@ -43,7 +43,16 @@ To see past purchases, open **Subscription history** on the **Billing** page.
 
 Credits expire after 24 months. Each time you buy more, your whole balance gets a new 24 months. The expiration date is at the bottom of the **Billing** page.
 
-If you cancel your plan, your credits stay on your team's account. The plans we sell now don't use credits.
+The plans we sell now don't use credits. If you leave your plan with credits you paid for, [ask for a refund](#refunds).
+
+## Refunds
+
+[Contact us](mailto:hello@trustedlogin.com) to ask for a refund:
+
+- **You changed your mind:** within 14 days of buying a bundle, if you haven't used it.
+- **You're leaving a Solo, Team, or Agency plan:** at any time, for the credits you paid for and didn't use.
+
+We don't refund bonus credits, such as the extra $15 in the Growth bundle.
 
 ## Buy credits automatically
 

@@ -80,4 +80,4 @@ Some plans are no longer sold. If you're on one, the **Billing** page shows a **
 
 You can't go back to an older plan after you leave it, so compare the limits before you switch.
 
-If you have credits when you change or cancel your plan, they stay on your team's account. Only the older paid plans can use them.
+If you have credits when you change or cancel your plan, they pay for extra logins until the plan ends. The plans we sell now don't use credits, so [ask us for a refund](buy-credits.md#refunds) of what you paid for and didn't use.

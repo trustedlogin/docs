@@ -36,11 +36,13 @@ We email the team owner after each purchase. The email has a link that turns aut
 
 Auto-reload stops when it reaches your spend cap. It starts again when your next billing period begins.
 
-## If your balance isn't going up
+## If a payment fails
 
-Auto-reload can't buy credits if your card is declined, if your bank asks you to approve the charge, or if there's no card saved. TrustedLogin doesn't email you when this happens, so check your balance on the **Billing** page from time to time.
+Auto-reload pauses if your card is declined, if your bank asks you to approve the charge, or if there's no card saved. We email the team owner with the reason, and the **Billing** page shows it too.
 
-To fix it, click **Billing portal** on the **Billing** page and update your card. You can also [buy a bundle yourself](buy-credits.md).
+To start it again, click **Update card** on the **Billing** page and choose a new default card. To try the same card again, open the auto-reload settings and click **Save settings**. If your balance is still low, TrustedLogin tries the payment again within 15 minutes.
+
+You can also [buy a bundle yourself](buy-credits.md).
 
 ## Turn off auto-reload
 
