@@ -1,4 +1,5 @@
 ---
+unlisted: true
 sidebar_label: Buy credits
 sidebar_position: 6
 ---

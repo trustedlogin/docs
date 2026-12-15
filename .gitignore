@@ -26,7 +26,7 @@ docs/.obsidian/
 /static/Client/
 /static/Connector/
 /static/SaaS/
-/static/Guides/
+/static/Dashboard/
 /static/*.md
 /static/llms.txt
 /static/llms-full.txt

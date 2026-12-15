@@ -1,4 +1,5 @@
 ---
+unlisted: true
 sidebar_label: Set up auto-reload
 sidebar_position: 7
 ---

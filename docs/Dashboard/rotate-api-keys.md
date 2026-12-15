@@ -1,15 +1,21 @@
 ---
 sidebar_label: Rotate API keys
 sidebar_position: 10
-description: Replace your team's API Key and Private Key in the TrustedLogin app, and update the plugins that use them.
+description: Replace your team's API Key and Private Key in the TrustedLogin Dashboard, and update the plugins that use them.
 ---
 
 # Rotate your API keys
 
-Rotating replaces your team's API Key and Private Key with new ones. Do it if a key may have leaked, or when someone who had the keys leaves your team.
+When you rotate your keys, you replace your team's API Key and Private Key with new ones. Do this if:
+
+- A key may have leaked.
+- Someone who had the keys leaves your team.
 
 :::warning
-The old keys stop working as soon as you rotate. Support access fails until you update every plugin that uses them: the TrustedLogin Connector, and any plugin or theme of yours with the API Key built in. If your API Key ships inside a product, have the update ready to release before you rotate.
+The old keys stop working as soon as you rotate them. Your team can't log in to customer sites until you update:
+
+- The TrustedLogin Connector plugin.
+- Every plugin or theme of yours that includes the API Key. Have that update ready to release before you rotate the keys.
 :::
 
 ## 1. Open API credentials
@@ -28,7 +34,7 @@ When the new keys are ready, you'll see "New keys created." The **Team ID** stay
 
 ## 3. Update the Connector plugin
 
-In the WordPress site where the Connector runs, open **TrustedLogin** and click **Edit** next to your team. Paste in the new keys and save:
+On the WordPress site where you run the Connector, open **TrustedLogin** and click **Edit** next to your team. Paste in the new keys and save:
 
 - **API Key** goes in **Public Key**.
 - **Private Key** goes in **Private Key**.

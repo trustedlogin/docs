@@ -1,7 +1,5 @@
 ---
 title: Grant Access Button
-displayed_sidebar: GrantAccess
-sidebar_position: 6.8
 description: Add a Grant Access button to any support form, so customers can give your team TrustedLogin access to their WordPress site in one click.
 ---
 
@@ -15,12 +13,12 @@ A complete page with this form is in the package repository: [`examples/support-
 
 It is a plain JavaScript [custom element](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements), `<trustedlogin-grant>`, with no framework and no jQuery. It works in plain HTML, Svelte, React, Vue and any other framework that renders HTML.
 
-The Connector's Gravity Forms field runs on this same component. If your support form is a Gravity Forms form, add the TrustedLogin field to it instead.
+If you built your support form with Gravity Forms, use the TrustedLogin field from the [Connector plugin](/Connector/intro) instead.
 
 ## What you need {#what-you-need}
 
-- The customer's site runs a plugin or theme that includes the [TrustedLogin Client SDK](../Client/intro), version 1.11.0 or later.
-- Your TrustedLogin **namespace**: the `vendor/namespace` value in your [Client SDK configuration](../Client/configuration).
+- The customer's site runs a plugin or theme that includes the [TrustedLogin Client SDK](/Client/intro), version 1.11.0 or later.
+- Your TrustedLogin **namespace**: the `vendor/namespace` value in your [Client SDK configuration](/Client/configuration).
 - **For Revoke Access to be confirmed**, the host of the page with your form must be on the Client SDK's list of allowed hosts. See [Revoke and the allowed hosts](#revoke-and-the-allowed-hosts). Grant Access works from any host with no other change.
 
 ## Install {#install}
@@ -282,7 +280,7 @@ add_filter( 'trustedlogin/{ns}/login_feedback/allowed_referer_urls', function ( 
 } );
 ```
 
-The Client SDK compares hosts only, then posts `revoked` to the origin of the URL on the list, not to your page's origin. So the allowed URL must have the same scheme and port as the page with your form: `https://help.example.com` does not reach a form on `http://help.example.com:8080`.
+The Client SDK compares hosts only, then posts `revoked` to the origin of the URL on the list. So the allowed URL must have the same scheme and port as the page with your form: `https://help.example.com` does not reach a form on `http://help.example.com:8080`.
 
 When your form's host is not allowed, the element waits `revoke-timeout` milliseconds, then removes the key and asks the customer to check their site (the `revoke-timeout` error). The support user was most likely removed, but the element cannot confirm it.
 
@@ -315,8 +313,8 @@ The element opens `<site address>/wp-login.php?action=trustedlogin&ns=<namespace
 
 The element accepts a reply only when:
 
-- its origin (scheme, host and port) matches the origin of the site URL the customer entered (the path does not matter here; a reply carries only its origin), and
-- it came from the popup this element opened. When the popup was blocked and the customer used the fallback link, the first window that replies is adopted, unless another element on the page already claimed it. A reply carries only its origin, not the WordPress folder, so when another blocked attempt on the page, for a different folder on the same domain, could have opened that window, no element takes the reply. The element reports `reply-ambiguous` and, on a grant, shows the box to paste the key.
+- its origin (scheme, host and port) matches the origin of the site URL the customer entered (the path does not matter here, because a reply only includes its origin), and
+- it came from the popup this element opened. When the popup was blocked and the customer used the fallback link, the first window that replies is adopted, unless another element on the page already claimed it. A reply includes its origin but leaves out the WordPress folder, so when another blocked attempt on the page, for a different folder on the same domain, could have opened that window, no element takes the reply. The element reports `reply-ambiguous` and, on a grant, shows the box to paste the key.
 
 Each element on a page opens its own popup and accepts only its own replies.
 
@@ -343,7 +341,7 @@ The element draws its controls in shadow DOM, so your page's CSS does not change
 
 ### Themes {#themes}
 
-Three themes, built only from the properties and parts below. Each is one CSS file: copy it into your stylesheet and change what you like.
+The package includes themes built from the properties and parts below. Each one is a single CSS file. Copy it into your stylesheet and change what you like.
 
 - **TrustedLogin** looks like the Grant Access field the TrustedLogin Connector adds to Gravity Forms: the same lock, sizes, spacing and colors. It keeps that field's light input border (1.5:1 against white, below the 3:1 WCAG 2.2 AA asks for). Set `--tl-grant-border: #8c8f94` to meet it.
 - **Minimal** and **Dark** meet WCAG 2.2 AA contrast for every color pair.
@@ -371,4 +369,4 @@ The element works on pages whose Content Security Policy blocks inline `<style>`
 
 ## Browser support {#browser-support}
 
-Chrome and Edge 80, Firefox 78 and Safari 14.1, and every later version.
+The element works in Chrome 80, Edge 80, Firefox 78, Safari 14.1, and every later version.

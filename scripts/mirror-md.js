@@ -44,11 +44,11 @@ try {
 	// best-effort; llms.txt URLs may be relative if config can't be read
 }
 
-// Keep in step with the App sidebar in sidebars.js, which leaves these out.
+// Keep in step with the Dashboard sidebar in sidebars.js, which leaves these out.
 const HIDDEN_PAGES = new Set( [
-	'Guides/auto-reload.md',
-	'Guides/buy-credits.md',
-	'Guides/change-plan.md',
+	'Dashboard/auto-reload.md',
+	'Dashboard/buy-credits.md',
+	'Dashboard/change-plan.md',
 ] );
 
 const DOCUSAURUS_KEYS = new Set( [
@@ -205,7 +205,7 @@ walk( SRC );
 		( groups[ groupKey ] = groups[ groupKey ] || [] ).push( p );
 	}
 
-	const groupOrder = [ 'Overview', 'Guides', 'Client', 'Connector', 'SaaS' ];
+	const groupOrder = [ 'Overview', 'Dashboard', 'Client', 'Connector', 'SaaS' ];
 	const orderedGroups = groupOrder.filter( ( g ) => groups[ g ] ).concat(
 		Object.keys( groups ).filter( ( g ) => ! groupOrder.includes( g ) )
 	);

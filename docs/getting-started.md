@@ -34,9 +34,9 @@ When you register, a starter team is created for you. You can create additional 
 
 ### Once logged-in to TrustedLogin's admin, click on the "Settings" link
 
-![The Settings page in the TrustedLogin app, with Settings selected in the sidebar](/img/guides/team-settings/01-settings.png)
+![The Settings page in the TrustedLogin Dashboard, with Settings selected in the sidebar](/img/guides/team-settings/01-settings.png)
 
-[Team settings](Guides/team-settings.md) explains everything on this page.
+[Team settings](Dashboard/team-settings.md) explains everything on this page.
 
 #### Name
 
@@ -102,4 +102,4 @@ Make sure to disable logging when you're done troubleshooting. The log file can 
 
 ## 4. You're ready to integrate with your plugin or theme!{#4-integrate-with-your-plugin-or-theme}
 
-Now check out the [Client SDK Integration](client/installation) instructions for how to integrate with your plugin or theme.
+Now check out the [Client SDK Integration](Client/02-installation.md) instructions for how to integrate with your plugin or theme.
