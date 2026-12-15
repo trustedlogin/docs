@@ -1,10 +1,11 @@
 ---
-title: Grant Access Component
+title: Grant Access Button
+displayed_sidebar: GrantAccess
 sidebar_position: 6.8
 description: Add a Grant Access button to any support form, so customers can give your team TrustedLogin access to their WordPress site in one click.
 ---
 
-# Grant Access Component
+# Grant Access Button
 
 `@trustedlogin/grant-access` adds a **Grant Access** button to any support form. Your customer types their WordPress site address and clicks the button. A popup opens on their own site, they approve access there, and your form gets the access key. Your support team can then log in to the customer's site without asking for a password.
 

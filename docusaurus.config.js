@@ -117,8 +117,13 @@ const config = {
           },
           {
             type: 'doc',
-            label: 'Self-Hosted WordPress Plugin',
+            label: 'Connector Plugin',
             docId: 'Connector/intro',
+          },
+          {
+            type: 'doc',
+            label: 'Grant Access Button',
+            docId: 'Connector/grant-access',
           },
         ],
       },
@@ -139,6 +144,10 @@ const config = {
               {
                 label: 'Connector Plugin',
                 to: '/Connector/intro',
+              },
+              {
+                label: 'Grant Access Button',
+                to: '/Connector/grant-access',
               },
             ],
           },
