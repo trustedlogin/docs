@@ -34,10 +34,14 @@ import '@trustedlogin/grant-access';
 Or with a `<script>` tag, for pages without a build step:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@trustedlogin/grant-access@0.1.0/dist/trustedlogin-grant.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@trustedlogin/grant-access@0.1.0/dist/trustedlogin-grant.min.js" integrity="sha384-B1XFidjyu4bGldMUJWB/fACF3y+NY04t5kAG+TadAJiIQp7at2dS8OPNDn3juys3" crossorigin="anonymous" defer></script>
 ```
 
 The script registers the element and sets `window.TrustedLoginGrant` to everything the package exports.
+
+The `integrity` attribute makes the browser refuse the file if the CDN ever serves anything other than the published file. Change the version and the hash together: the [package README](https://github.com/trustedlogin/grant-access#install) shows the tag for the latest version. You can also copy `dist/trustedlogin-grant.min.js` from the npm package to your own server and load it from there.
+
+The source is on GitHub at [trustedlogin/grant-access](https://github.com/trustedlogin/grant-access), under the MIT license. Each version on npm is published from that repository with [provenance](https://docs.npmjs.com/generating-provenance-statements), which links it to the commit it was built from.
 
 ## Use it in plain HTML {#plain-html}
 
@@ -329,4 +333,4 @@ The element works on pages whose Content Security Policy blocks inline `<style>`
 
 ## Browser support {#browser-support}
 
-Current versions of Chrome, Edge, Firefox and Safari (Safari 14 and later).
+Chrome and Edge 80, Firefox 78 and Safari 14.1, and every later version.
