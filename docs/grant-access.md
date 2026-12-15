@@ -15,7 +15,7 @@ A complete page with this form is in the package repository: [`examples/support-
 
 It is a plain JavaScript [custom element](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements), `<trustedlogin-grant>`, with no framework and no jQuery. It works in plain HTML, Svelte, React, Vue and any other framework that renders HTML.
 
-If you built your support form with Gravity Forms, use the TrustedLogin field from the [Connector plugin](/Connector/intro) instead.
+If you built your support form with Gravity Forms, use the [TrustedLogin field for Gravity Forms](/Connector/gravity-forms) instead.
 
 ## What you need {#what-you-need}
 
