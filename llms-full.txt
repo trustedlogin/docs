@@ -4497,6 +4497,8 @@ The message about new access also says when the access ends, and has:
 - A **Click to log in** button. It opens the **Access Key Log-In** page on the WordPress site where you run the Connector, with the access key filled in. You still need to be logged in there, with a role that can provide support.
 - The access key, so you can copy it.
 
+![The message Slack shows when a customer grants support access, with the site, when access ends, a Click to log in button, and the access key.](/img/guides/slack-notifications/00-new-access-message.png)
+
 The access key stops working when the access ends. If TrustedLogin can't read the key when it sends the message, the message arrives without the button and the key.
 
 Team **owners** and **admins** can set this up.
