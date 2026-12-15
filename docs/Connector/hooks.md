@@ -110,3 +110,20 @@ This action is triggered after the plugin is initialized.
 ### `trustedlogin_connector_settings_saved` {#trustedlogin_connector_settings_saved}
 
 This action is triggered after the settings are saved or reset.
+
+### `trustedlogin/connector/capabilities/changed` {#capabilities-changed}
+
+This action runs after a [permission](./permissions.md) is granted to a role or removed from it. Use it to record permission changes in an activity log.
+
+| Parameter | Type | Description | Since |
+| --- | --- | --- | --- |
+| `$role_slug` | `string` | The role that changed, such as `support_agent`. | `2.0.0` |
+| `$cap` | `string` | The capability that changed, such as `trustedlogin_access_key_login`. | `2.0.0` |
+| `$granted` | `bool` | `true` if the permission was granted, `false` if it was removed. | `2.0.0` |
+| `$actor_id` | `int` | The ID of the user who made the change. It is `0` when the plugin made the change during an update. | `2.0.0` |
+
+```php
+add_action( 'trustedlogin/connector/capabilities/changed', function ( $role_slug, $cap, $granted, $actor_id ) {
+    error_log( sprintf( 'User %d %s %s for %s.', $actor_id, $granted ? 'granted' : 'removed', $cap, $role_slug ) );
+}, 10, 4 );
+```

@@ -22,6 +22,10 @@ In this way, the SaaS knows nothing about the customer being supported, only the
 
 #### [Read how to configure the Help Scout integration](./help-scout). {#read-how-to-configure-the-help-scout-integration}
 
+## Choose what your team can do {#choose-what-your-team-can-do}
+
+The [Permissions](./permissions.md) page sets which WordPress roles can log in to customer sites, see login activity, and send or manage secrets.
+
 ## See developer docs: {#see-developer-docs}
 
 - [Local Development](./development)
