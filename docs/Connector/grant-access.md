@@ -344,9 +344,9 @@ The element draws its controls in shadow DOM, so your page's CSS does not change
 
 Three themes, built only from the properties and parts below. Each is one short CSS file: copy it into your stylesheet and change what you like. Every color pair meets WCAG 2.2 AA contrast.
 
-| [TrustedLogin](https://github.com/trustedlogin/grant-access/blob/main/examples/themes/trustedlogin.css) | [Rounded](https://github.com/trustedlogin/grant-access/blob/main/examples/themes/rounded.css) | [Dark](https://github.com/trustedlogin/grant-access/blob/main/examples/themes/dark.css) |
+| [TrustedLogin](https://github.com/trustedlogin/grant-access/blob/main/examples/themes/trustedlogin.css) | [Minimal](https://github.com/trustedlogin/grant-access/blob/main/examples/themes/minimal.css) | [Dark](https://github.com/trustedlogin/grant-access/blob/main/examples/themes/dark.css) |
 |---|---|---|
-| ![TrustedLogin theme: navy Grant Access button, white fields](/img/connector/grant-access/theme-trustedlogin.png) | ![Rounded theme: tinted fields, a navy-to-blue gradient button](/img/connector/grant-access/theme-rounded.png) | ![Dark theme: slate fields, a sky blue button](/img/connector/grant-access/theme-dark.png) |
+| ![TrustedLogin theme: navy Grant Access button, white fields](/img/connector/grant-access/theme-trustedlogin.png) | ![Minimal theme: square corners, ink-colored button, no fills](/img/connector/grant-access/theme-minimal.png) | ![Dark theme: slate fields, a sky blue button](/img/connector/grant-access/theme-dark.png) |
 
 To build your own:
 
