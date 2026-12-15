@@ -68,6 +68,13 @@ Click **Continue**. When the keys are right, the Connector shows **All teams con
 
 ![The Continue button at the bottom of the Connector form.](/img/guides/install-connector/07-click-continue.png)
 
+If you picked any role besides **Administrator** in step 6, that role needs one more setting before it can log in to customer sites:
+
+1. In the WordPress sidebar, click **TrustedLogin**, then click **Permissions**.
+2. In the role's row, click **Granted** under **Sign in to client sites**.
+
+The [Permissions](../Connector/permissions.md) guide explains what each permission allows.
+
 ## 8. Add TrustedLogin to your plugin or theme
 
 Your customers need a **Grant Support Access** button in the plugin or theme they got from you. The [Client SDK guide](../Client/01-intro.md) shows how to add it.

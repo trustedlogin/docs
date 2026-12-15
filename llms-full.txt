@@ -2836,10 +2836,15 @@ In this way, the SaaS knows nothing about the customer being supported, only the
 
 #### [Read how to configure the Help Scout integration](./help-scout). {#read-how-to-configure-the-help-scout-integration}
 
+## Choose what your team can do {#choose-what-your-team-can-do}
+
+The [Permissions](./permissions.md) page sets which WordPress roles can log in to customer sites, see login activity, and send or manage secrets.
+
 ## See developer docs: {#see-developer-docs}
 
 - [Local Development](./development)
 - [WordPress Hooks](./hooks)
+- [Signature checks](./signature-checks.md)
 
 ---
 
@@ -3164,6 +3169,104 @@ This action is triggered after the plugin is initialized.
 
 This action is triggered after the settings are saved or reset.
 
+### `trustedlogin/connector/capabilities/changed` {#capabilities-changed}
+
+This action runs after a [permission](./permissions.md) is granted to a role or removed from it. Use it to record permission changes in an activity log.
+
+| Parameter | Type | Description | Since |
+| --- | --- | --- | --- |
+| `$role_slug` | `string` | The role that changed, such as `support_agent`. | `2.0.0` |
+| `$cap` | `string` | The capability that changed, such as `trustedlogin_access_key_login`. | `2.0.0` |
+| `$granted` | `bool` | `true` if the permission was granted, `false` if it was removed. | `2.0.0` |
+| `$actor_id` | `int` | The ID of the user who made the change. It is `0` when the plugin made the change during an update. | `2.0.0` |
+
+```php
+add_action( 'trustedlogin/connector/capabilities/changed', function ( $role_slug, $cap, $granted, $actor_id ) {
+    error_log( sprintf( 'User %d %s %s for %s.', $actor_id, $granted ? 'granted' : 'removed', $cap, $role_slug ) );
+}, 10, 4 );
+```
+
+---
+
+# Permissions
+
+Source: https://docs.trustedlogin.com/Connector/permissions  
+Markdown: https://docs.trustedlogin.com/Connector/permissions.md
+
+# Permissions
+
+The **Permissions** page controls what each WordPress role on your support site can do in the TrustedLogin Connector. Administrators always have every permission. On a new install, all other roles start with none.
+
+The page requires version 2.0 or later of the Connector plugin.
+
+## Change a role's permissions {#change-permissions}
+
+You need to be an administrator to change permissions.
+
+1. Log in to the WordPress site where you run the Connector.
+2. In the WordPress sidebar, click **TrustedLogin**, then click **Permissions**.
+3. Find the row for the role.
+4. Click **Granted** or **Denied** under the permission you want to change. The change is saved right away.
+
+![The Permissions page, with a row for each role and a Granted or Denied switch for each permission. The Support Agent role can sign in to client sites.](/img/connector/permissions/permissions.png)
+
+The number under a role's name shows how many users have that role. Click it to see who they are.
+
+### Confirm a grant {#confirm-grant}
+
+If a role can't edit other people's posts, WordPress treats it as a role with little access. Author, Contributor, Subscriber, and most custom support roles work this way. When you give one of these roles any permission except **Create secrets**, a **Confirm grant** box opens.
+
+Type the role's short name, which the box shows you, then click **Grant**.
+
+![The Confirm grant box, which asks you to type support_agent before you can click Grant.](/img/connector/permissions/confirm-grant.png)
+
+## What each permission allows {#what-each-permission-allows}
+
+| Permission | What people with the role can do |
+| --- | --- |
+| **Sign in to client sites** | Log in to customer sites from the **Access Key Log-In** page. The role also needs to be [picked for your team](#log-in-to-customer-sites). |
+| **View login activity** | Open the **Login Activity** page and see support logins for the teams their role supports. |
+| **Create secrets** | Send [one-time secrets](./secrets.md). They can't see a secret again after they create it. |
+| **Manage secrets** | See the list of secrets and its history, and revoke secrets. To send secrets too, the role also needs **Create secrets**. |
+
+People only see the TrustedLogin pages they have permission to use. If a role has no permissions, **TrustedLogin** doesn't appear in the WordPress sidebar.
+
+Only administrators can open the **Settings**, **Teams**, and **Permissions** pages. You can't give another role access to them.
+
+## Let a role log in to customer sites {#log-in-to-customer-sites}
+
+A role needs two settings before its users can log in to customer sites:
+
+1. **Pick the role for your team.** Click **TrustedLogin**, then **Teams**. Click **Edit** next to your team, add the role under **What Roles Provide Support?**, then click **Update Team**.
+2. **Grant the permission.** Click **TrustedLogin**, then **Permissions**. In the role's row, click **Granted** under **Sign in to client sites**.
+
+Picking a role for your team doesn't grant the permission, so do both. Administrators have the permission already, but the **Administrator** role still needs to be picked for the team.
+
+When you update the Connector from version 1 to version 2, the roles you already picked for your teams get **Sign in to client sites** automatically. Roles you pick after the update don't.
+
+## Fix a login error {#fix-a-login-error}
+
+**"You do not have permission to complete access-key login. Contact an administrator."**
+
+The person's role is picked for the team but doesn't have the permission. Grant **Sign in to client sites** to the role on the **Permissions** page.
+
+**"You do not have a role that is allowed to provide support for this team."**
+
+The person's role isn't picked for the team. Add the role under **What Roles Provide Support?** in the team's settings.
+
+## Permission names for developers {#for-developers}
+
+Each permission is a WordPress capability that the Connector adds to the role:
+
+| Permission | Capability |
+| --- | --- |
+| **Sign in to client sites** | `trustedlogin_access_key_login` |
+| **View login activity** | `trustedlogin_view_activity` |
+| **Create secrets** | `trustedlogin_create_secret` |
+| **Manage secrets** | `trustedlogin_manage_secrets` |
+
+To run code when a permission changes, use the [`trustedlogin/connector/capabilities/changed`](./hooks.md#capabilities-changed) action.
+
 ---
 
 # Running behind a reverse proxy or CDN
@@ -3391,7 +3494,7 @@ To ask the same customer for something else, click **Ask again** in the history.
 
 ## Who Can Read Replies
 
-Two permissions control this. Set them per role in **TrustedLogin > Permissions**.
+Two permissions control this. Set them per role on the [**Permissions**](./permissions.md) page.
 
 | Permission | What it allows |
 |------------|----------------|
@@ -3616,6 +3719,96 @@ Only in encrypted form, and only temporarily. Your WordPress site stores ciphert
 ### Does this work if my site has a Redis cache?
 
 Yes. TrustedLogin's secret storage intentionally bypasses WordPress's object cache to prevent cache eviction from silently destroying secrets.
+
+---
+
+# Signature Checks
+
+Source: https://docs.trustedlogin.com/Connector/signature-checks  
+Markdown: https://docs.trustedlogin.com/Connector/signature-checks.md
+
+# Signature checks
+
+When a support agent logs in to a customer site, the Connector asks TrustedLogin for an *envelope*: an encrypted record of which site to open and how to log in. TrustedLogin signs every envelope. The Connector checks the signature and refuses any envelope that was changed on the way or didn't come from TrustedLogin.
+
+The check is automatic, and most sites never need to change anything here. This page is for you if a login shows a signature error, if you got an email about a new signing key, or if you want to manage the key yourself.
+
+Signature checks require version 2.0 or later of the Connector plugin.
+
+## How the check works {#how-it-works}
+
+1. The first time your team logs in to a customer site, the Connector downloads TrustedLogin's public signing key and saves it.
+2. The Connector checks every envelope against the saved key. It also checks that the envelope was made within 5 minutes of your server's current time.
+3. If a check fails, the Connector downloads the key again. If TrustedLogin has a new key, the Connector saves it, checks the envelope once more, and tells your administrators about the change.
+
+## If you get an email about a new signing key {#new-signing-key}
+
+The Connector sends an email titled "TrustedLogin: SaaS envelope signing key was rotated" to the site's administration email address when it saves a new key. Administrators also see a notice in WordPress.
+
+TrustedLogin rarely changes this key, so check the new one before you dismiss the notice:
+
+1. On your own computer, get the key TrustedLogin publishes. Don't run this on your server, because the point is to check what your server received.
+
+   ```sh
+   curl -s https://app.trustedlogin.com/api/v1/envelope-signing-public-key
+   ```
+
+2. On your server, use [WP-CLI](https://wp-cli.org/) to get the key the Connector saved:
+
+   ```sh
+   wp option get trustedlogin_vendor_saas_envelope_public_key
+   ```
+
+3. If the keys match, click **I confirm this rotation was expected** in the notice. If they don't, [email TrustedLogin](mailto:admin@trustedlogin.com) before your team logs in to more sites.
+
+## Fix a signature error {#fix-an-error}
+
+**"Envelope is outside the freshness window. Refusing to process."**
+
+Your server's clock is probably more than 5 minutes off. Ask your web host to sync it, then try again.
+
+**"Envelope is missing a signature. Refusing to process."**<br/>
+**"Envelope signature did not verify. Refusing to process."**<br/>
+**"Support session could not be verified. Please try again. If the issue persists, contact your administrator."**
+
+Try the login again. If you [set the key yourself](#set-the-key), check that it matches the key TrustedLogin publishes now. If it still fails, [email TrustedLogin](mailto:admin@trustedlogin.com).
+
+## Set the key yourself {#set-the-key}
+
+Save the key with WP-CLI before anyone logs in, and the Connector uses it from the first login:
+
+```sh
+wp option update trustedlogin_vendor_saas_envelope_public_key '<the 64-character key>'
+```
+
+To keep the key out of the database, use a filter. It is used in place of the saved key:
+
+```php
+add_filter( 'trustedlogin/connector/envelope/saas-public-key', function () {
+    return getenv( 'TRUSTEDLOGIN_SIGNING_KEY' );
+} );
+```
+
+To stop the Connector from downloading keys, add this filter too:
+
+```php
+add_filter( 'trustedlogin/connector/envelope/auto-fetch-key', '__return_false' );
+```
+
+If you turn off downloads, you need to update the key each time TrustedLogin changes it. Logins fail until you do.
+
+:::warning
+
+If downloads are off and the key is missing or isn't 64 hexadecimal characters, the Connector accepts envelopes without checking their signatures.
+
+:::
+
+## Filters {#filters}
+
+- **`trustedlogin/connector/envelope/saas-public-key`** sets the key the Connector checks signatures with, as 64 hexadecimal characters. The default is the saved key.
+- **`trustedlogin/connector/envelope/auto-fetch-key`** sets whether the Connector can download the key. The default is `true`.
+- **`trustedlogin/connector/envelope/freshness-window`** sets how many seconds an envelope's time can differ from your server's time. The default is `300`.
+- **`trustedlogin/connector/envelope/require-freshness`** sets whether to refuse an envelope that doesn't say when it was made. The default is `false`.
 
 ---
 
@@ -3849,6 +4042,13 @@ If you use Help Scout or FreeScout, pick it under **Help Desk**. You can skip th
 Click **Continue**. When the keys are right, the Connector shows **All teams connected**.
 
 ![The Continue button at the bottom of the Connector form.](/img/guides/install-connector/07-click-continue.png)
+
+If you picked any role besides **Administrator** in step 6, that role needs one more setting before it can log in to customer sites:
+
+1. In the WordPress sidebar, click **TrustedLogin**, then click **Permissions**.
+2. In the role's row, click **Granted** under **Sign in to client sites**.
+
+The [Permissions](../Connector/permissions.md) guide explains what each permission allows.
 
 ## 8. Add TrustedLogin to your plugin or theme
 
@@ -4526,7 +4726,7 @@ The Vendor's public key is stored in the Client using the WordPress options tabl
 
 ### Step 5: Client `POST`s Envelope to SaaS {#step-5-client-posts-envelope-to-saas}
 
-The Client SDK, using, [`\TrustedLogin\SiteAccess::sync_secret()`](https://github.com/trustedlogin/client/blob/main/src/SiteAccess.php#L51) makes a `POST` request to `https://app.trustedlogin.com/api/v1/sites`. This is handled by [`\App\Http\Controllers\SiteController::createSite()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Controllers/SiteController.php#L89). [See endpoint documentation](https://app.trustedlogin.com/docs/api/#create-a-site).
+The Client SDK, using, [`\TrustedLogin\SiteAccess::sync_secret()`](https://github.com/trustedlogin/client/blob/main/src/SiteAccess.php#L51) makes a `POST` request to `https://app.trustedlogin.com/api/v1/sites`. This is handled by [`\App\Http\Controllers\SiteController::createSite()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Controllers/SiteController.php#L89). [See endpoint documentation](https://app.trustedlogin.com/docs/#sites-api-POSTapi-v1-sites).
 
 ### Step 6: SaaS Stores Envelope in Vault {#step-6-saas-stores-envelope-in-vault}
 
@@ -4670,7 +4870,7 @@ The SaaS verifies the hashed Bearer token passed in the `Authorization` header u
 
 Then the SaaS checks to make sure the Vendor account isn't in "Pause Mode", which is triggered by brute force attempts. When Pause Mode is enabled, new access may be granted, but site login and lookups are restricted. See [`/Http/Middleware/CheckPauseMode.php`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Middleware/CheckPauseMode.php#L20).
 
-`\App\Http\Controllers\SiteController::siteByLicenseOrAccessKeys()` is called to retrieve a list of sites stored in the Vault. [Read the endpoint documentation](https://app.trustedlogin.com/docs/api/#lookup-site-by-access-keys-or-hashed-licesne-keys).
+`\App\Http\Controllers\SiteController::siteByLicenseOrAccessKeys()` is called to retrieve a list of sites stored in the Vault. [Read the endpoint documentation](https://app.trustedlogin.com/docs/#sites-api-POSTapi-v1-accounts--accountId--sites).
 
 An array of Secret IDs is returned. These are not the envelope itself; Secret IDs refer to the IDs of Vault secrets.
 
@@ -5163,6 +5363,8 @@ Markdown: https://docs.trustedlogin.com/grant-access.md
 # Grant Access Button
 
 `@trustedlogin/grant-access` adds a **Grant Access** button to any support form. Your customer types their WordPress site address and clicks the button. A popup opens on their own site, they approve access there, and your form gets the access key. Your support team can then log in to the customer's site without asking for a password.
+
+The button is an optional addition to the [Client SDK](/Client/intro). The SDK goes in your plugin or theme, on the customer's site. The button goes on your own site, wherever customers ask for help.
 
 ![A support form with an email field, a message box, and a site URL field with a Grant Access button](/img/connector/grant-access/support-form.png)
 

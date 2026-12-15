@@ -62,7 +62,7 @@ To ask the same customer for something else, click **Ask again** in the history.
 
 ## Who Can Read Replies
 
-Two permissions control this. Set them per role in **TrustedLogin > Permissions**.
+Two permissions control this. Set them per role on the [**Permissions**](./permissions.md) page.
 
 | Permission | What it allows |
 |------------|----------------|

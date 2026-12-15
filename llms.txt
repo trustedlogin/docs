@@ -54,7 +54,9 @@ Every page on this site is also served as raw Markdown by appending `.md` to the
 - [Encrypted Messages](https://docs.trustedlogin.com/Connector/encrypted-messages.md)
 - [Help Scout App](https://docs.trustedlogin.com/Connector/help-scout.md)
 - [WordPress Hooks](https://docs.trustedlogin.com/Connector/hooks.md)
+- [Permissions](https://docs.trustedlogin.com/Connector/permissions.md): Choose which WordPress roles can log in to customer sites, see login activity, and send or manage secrets with the TrustedLogin Connector.
 - [Running behind a reverse proxy or CDN](https://docs.trustedlogin.com/Connector/running-behind-a-proxy.md)
 - [Requesting a Secret](https://docs.trustedlogin.com/Connector/secret-requests.md)
 - [One-Time Secrets](https://docs.trustedlogin.com/Connector/secrets.md)
+- [Signature Checks](https://docs.trustedlogin.com/Connector/signature-checks.md): How the TrustedLogin Connector checks that login details really came from TrustedLogin, what to do when a check fails, and how to set the signing key yourself.
 - [Troubleshooting](https://docs.trustedlogin.com/Connector/troubleshooting.md)
