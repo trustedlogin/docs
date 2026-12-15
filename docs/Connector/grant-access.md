@@ -8,6 +8,10 @@ description: Add a Grant Access button to any support form, so customers can giv
 
 `@trustedlogin/grant-access` adds a **Grant Access** button to any support form. Your customer types their WordPress site address and clicks the button. A popup opens on their own site, they approve access there, and your form gets the access key. Your support team can then log in to the customer's site without asking for a password.
 
+![A support form with an email field, a message box, and a site URL field with a Grant Access button](/img/connector/grant-access/support-form.png)
+
+A complete page with this form is in the package repository: [`examples/support-form.html`](https://github.com/trustedlogin/grant-access/blob/main/examples/support-form.html).
+
 It is a plain JavaScript [custom element](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements), `<trustedlogin-grant>`, with no framework and no jQuery. It works in plain HTML, Svelte, React, Vue and any other framework that renders HTML.
 
 The Connector's Gravity Forms field runs on this same component. If your support form is a Gravity Forms form, add the TrustedLogin field to it instead.
@@ -34,7 +38,7 @@ import '@trustedlogin/grant-access';
 Or with a `<script>` tag, for pages without a build step:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@trustedlogin/grant-access@0.1.0/dist/trustedlogin-grant.min.js" integrity="sha384-B1XFidjyu4bGldMUJWB/fACF3y+NY04t5kAG+TadAJiIQp7at2dS8OPNDn3juys3" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@trustedlogin/grant-access@1.0.3/dist/trustedlogin-grant.min.js" integrity="sha384-/UhtaLWwFunyLvUOblz1j7R/RYRP28vjK4pNhz8O4G8kE26qo6090Zw4rO6Vt2H5" crossorigin="anonymous" defer></script>
 ```
 
 The script registers the element and sets `window.TrustedLoginGrant` to everything the package exports.
@@ -49,8 +53,10 @@ Put the element inside your form. It adds a hidden input, so the form submits th
 
 ```html
 <form method="post" action="/support">
-  <label>How can we help? <textarea name="message"></textarea></label>
+  <label>Email <input type="email" name="email" required></label>
+  <label>How can we help? <textarea name="message" required></textarea></label>
 
+  <!-- Submits "https://customer.example 🔗 <access key>" as "trustedlogin". -->
   <trustedlogin-grant namespace="your-namespace" name="trustedlogin" vendor="Acme Support"></trustedlogin-grant>
 
   <button type="submit">Send</button>
@@ -63,6 +69,21 @@ Put the element inside your form. It adds a hidden input, so the form submits th
 </script>
 ```
 
+Your server reads `trustedlogin` like any other field; [The stored value](#stored-value) shows how to split it.
+
+## What it looks like {#what-it-looks-like}
+
+![The element in four states: ready with an address typed, waiting for approval, granted with a Revoke Access button, and popup blocked with a link and a box to paste the key](/img/connector/grant-access/states.png)
+
+| State | `state` attribute | What happens |
+|---|---|---|
+| Ready | `idle` | Grant Access turns on once the box holds something that looks like a site address. |
+| Waiting for approval | `granting` | The popup is open on the customer's site. The box and the button wait for the reply. |
+| Granted | `granted` | The box is read-only, the status names your team and the site, and the button becomes Revoke Access. Fires `granted`, then `change`. |
+| Popup blocked | `idle` | A link opens the grant page in a new tab, and a box takes the key by hand. Fires `grant-error` with `code: 'popup-blocked'`. |
+
+Style a state with the attribute, for example `trustedlogin-grant[state="granted"]::part(status) { font-weight: 600; }`. The pictures use the [TrustedLogin theme](#themes).
+
 ## Use it in Svelte {#svelte}
 
 Svelte passes attributes and events to custom elements as they are.
@@ -71,23 +92,25 @@ Svelte passes attributes and events to custom elements as they are.
 <script>
   import '@trustedlogin/grant-access';
 
-  let granted = false;
+  let siteUrl = $state( '' );
 </script>
 
 <form method="post" action="/support">
-  <!-- Svelte 5 -->
+  <!-- Svelte 5. Svelte 4: on:granted={...}, on:revoked={...} and on:grant-error={...} instead. -->
   <trustedlogin-grant
     namespace="your-namespace"
     name="trustedlogin"
-    disabled={false}
-    ongranted={() => ( granted = true )}
-    onrevoked={() => ( granted = false )}
+    vendor="Acme Support"
+    ongranted={( event ) => ( siteUrl = event.detail.siteUrl )}
+    onrevoked={() => ( siteUrl = '' )}
     ongrant-error={( event ) => console.warn( event.detail.code )}
   ></trustedlogin-grant>
 
-  <!-- Svelte 4: on:granted={...}, on:revoked={...} and on:grant-error={...} instead -->
+  {#if siteUrl}
+    <p>Thanks. Our team can now log in to {siteUrl}.</p>
+  {/if}
 
-  <button type="submit" disabled={!granted}>Send</button>
+  <button type="submit">Send</button>
 </form>
 ```
 
@@ -104,7 +127,7 @@ export function SupportForm() {
       <trustedlogin-grant
         namespace="your-namespace"
         name="trustedlogin"
-        ongranted={ ( event ) => console.log( event.detail.key ) }
+        ongranted={ ( event ) => console.log( 'Access granted to', event.detail.siteUrl ) }
       />
       <button type="submit">Send</button>
     </form>
@@ -154,7 +177,7 @@ If you send the form with `fetch` instead of a normal post, read the value from 
 | `form` | | ID of a form the hidden input belongs to, when the element is outside it. |
 | `disabled` | | Turns off the inputs and buttons. `disabled="false"` counts as off. |
 | `revoke-timeout` | `15000` | Milliseconds to wait for the customer's site to confirm a revoke. |
-| `debug` | | Logs dropped messages and the WordPress folder lookup (what it found, or why it failed, and where the popup moved) to the console. It never logs the access key. `debug="false"` counts as off. |
+| `debug` | | Logs dropped messages, the WordPress folder lookup (what it found, or why it failed, and where the popup moved) and which address the next try uses to the console. It never logs the access key. `debug="false"` counts as off. |
 | `text-*` | English | Any label. See [Labels and translation](#labels-and-translation). |
 | `state` | | Set by the element: `idle`, `granting`, `granted` or `revoking`. Use it in CSS. |
 
@@ -190,8 +213,9 @@ Error codes:
 | `code` | Meaning |
 |---|---|
 | `invalid-url` | The site URL is not an `http://` or `https://` address (a bare host name gets `https://` added first), or it contains the link symbol U+1F517. |
-| `popup-blocked` | The browser blocked the popup. The element shows a link that opens the grant page in a new tab (`detail.url`), and a box to paste the key. |
-| `popup-closed` | The popup closed before the customer's site replied. The element shows the box to paste the key. |
+| `popup-blocked` | The browser blocked the popup. The element shows a link that opens the page in a new tab (`detail.url`). On a grant, it also shows a box to paste the key. On a revoke, it shows only the link, and the message asks the customer to revoke in the new tab. |
+| `popup-closed` | The popup closed before the customer's site replied. On a grant, the element shows the box to paste the key. On a revoke, it shows no box, and the message asks the customer to click Revoke Access again. When a grant window closes after the site said the grant started, there is no `popup-closed` error, but the box to paste the key still shows, because the grant may have finished. |
+| `reply-ambiguous` | A tab replied, and more than one blocked attempt on this page could have opened it: two fields for two WordPress installs on the same domain (`example.com/one` and `example.com/two`), including a field that has stopped waiting or left the page while its tab may still be open, or one field that offered links at two addresses (its address changed after its link was clicked, or a second click while popups were blocked offered the site root). A reply does not say which link opened it, so the field does not take it. On a grant, the element shows the box to paste the key. On a revoke, the revoke times out and the key is cleared. |
 | `grant-failed` | The customer's site reported an error. `message` is its text and `clientCode` its code. |
 | `key-missing` | The customer's site reported a grant without a key. |
 | `manual-key-missing` | The customer pressed "Use this key" with the box empty. |
@@ -290,8 +314,8 @@ The element opens `<site address>/wp-login.php?action=trustedlogin&ns=<namespace
 
 The element accepts a reply only when:
 
-- its origin (scheme, host and port) matches the origin of the site URL the customer entered, and
-- it came from the popup this element opened. When the popup was blocked and the customer used the fallback link, the first window that replies is adopted, unless another element on the page already claimed it.
+- its origin (scheme, host and port) matches the origin of the site URL the customer entered (the path does not matter here; a reply carries only its origin), and
+- it came from the popup this element opened. When the popup was blocked and the customer used the fallback link, the first window that replies is adopted, unless another element on the page already claimed it. A reply carries only its origin, not the WordPress folder, so when another blocked attempt on the page, for a different folder on the same domain, could have opened that window, no element takes the reply. The element reports `reply-ambiguous` and, on a grant, shows the box to paste the key.
 
 Each element on a page opens its own popup and accepts only its own replies.
 
@@ -314,7 +338,17 @@ The attribute for a key is `text-` plus the key in lowercase with dashes: `popup
 
 ## Styling {#styling}
 
-The element draws its controls in shadow DOM, so your page's CSS does not change them by accident. Change them on purpose with CSS custom properties or `::part()`:
+The element draws its controls in shadow DOM, so your page's CSS does not change them by accident. Change them on purpose with CSS custom properties and `::part()`, or start from a theme.
+
+### Themes {#themes}
+
+Three themes, built only from the properties and parts below. Each is one short CSS file: copy it into your stylesheet and change what you like. Every color pair meets WCAG 2.2 AA contrast.
+
+| [TrustedLogin](https://github.com/trustedlogin/grant-access/blob/main/examples/themes/trustedlogin.css) | [Rounded](https://github.com/trustedlogin/grant-access/blob/main/examples/themes/rounded.css) | [Dark](https://github.com/trustedlogin/grant-access/blob/main/examples/themes/dark.css) |
+|---|---|---|
+| ![TrustedLogin theme: navy Grant Access button, white fields](/img/connector/grant-access/theme-trustedlogin.png) | ![Rounded theme: tinted fields, a navy-to-blue gradient button](/img/connector/grant-access/theme-rounded.png) | ![Dark theme: slate fields, a sky blue button](/img/connector/grant-access/theme-dark.png) |
+
+To build your own:
 
 ```css
 trustedlogin-grant {
