@@ -52,6 +52,7 @@ Every page on this site is also served as raw Markdown by appending `.md` to the
 - [TrustedLogin Connector Plugin](https://docs.trustedlogin.com/Connector/01-intro.md)
 - [Local Development](https://docs.trustedlogin.com/Connector/development.md)
 - [Encrypted Messages](https://docs.trustedlogin.com/Connector/encrypted-messages.md)
+- [Gravity Forms Field](https://docs.trustedlogin.com/Connector/gravity-forms.md): Add the TrustedLogin field to a Gravity Forms support form, so customers can give your team access to their WordPress site and you can log in from the entry.
 - [Help Scout App](https://docs.trustedlogin.com/Connector/help-scout.md)
 - [WordPress Hooks](https://docs.trustedlogin.com/Connector/hooks.md)
 - [Permissions](https://docs.trustedlogin.com/Connector/permissions.md): Choose which WordPress roles can log in to customer sites, see login activity, and send or manage secrets with the TrustedLogin Connector.
