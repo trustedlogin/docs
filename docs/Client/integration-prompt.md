@@ -65,7 +65,6 @@ menu:
   position:               # optional
 webhook:                  # set to "omit" or fill out the block below
   url:
-  format: form            # form (SDK default) or json (recommended for sites behind WAFs)
   debug_data: false
   create_ticket: false
 terms_of_service_url:     # optional; adds the ToS line under the button
@@ -110,7 +109,7 @@ sodium_polyfill: false    # true ONLY if your plugin supports WP 4.5–5.1; see 
     - `null` — adds a new top-level menu (only correct if your plugin has no admin presence of its own).
     - `false` — registers no menu. **Use this when you embed the form inline in your own settings page**, otherwise you'll have two entry points for the same UI.
 
-12. **Webhook (optional).** `webhook.format`: `'form'` is the SDK default (URL-encoded body). `'json'` was added in 1.9.1 and is preferred — JSON request bodies don't trip WAF XSS heuristics on form-encoded payloads. Use `json` unless your endpoint can only parse `application/x-www-form-urlencoded`.
+12. **Webhook (optional).** The SDK sends the data as JSON (Client 1.10.0 or later). There is no setting for the format. If your endpoint can only parse `application/x-www-form-urlencoded`, use the `trustedlogin/{namespace}/webhook/request_args` filter (3 arguments: `$args`, `$webhook_url`, `$data`) to return `array( 'body' => $data )`.
 
 13. **`terms_of_service_url`** — optional. Adds the line "By granting access, you agree to the Terms of Service" under the button.
 
@@ -299,7 +298,6 @@ YAML → PHP mappings worth flagging:
 - YAML `terms_of_service_url` → PHP `terms_of_service.url`.
 - YAML `license_key` → PHP `auth.license_key` (sibling of `auth.api_key`).
 - YAML `support_user_locale` → PHP `support_user.locale`.
-- YAML `webhook.format` → PHP `webhook.format` (no rename, just nested).
 - Omit any optional block entirely — don't pass empty arrays or empty strings.
 
 Validation rules to know:

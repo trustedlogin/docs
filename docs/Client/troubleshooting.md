@@ -146,7 +146,7 @@ If those are not the same, the CSS rules will not match the HTML generated and w
 
 ## Security plugins blocking webhook requests {#security-plugins-blocking-webhooks}
 
-Some security plugins like Wordfence may block TrustedLogin webhook POST requests, flagging them as potential XSS attacks. This happens because the form-encoded POST body can trigger false positives in firewall rules.
+Some security plugins like Wordfence may block TrustedLogin webhook POST requests, flagging them as potential XSS attacks. This can happen when the data is sent as a form: a form-encoded POST body can trigger false positives in firewall rules.
 
 ### Symptoms
 
@@ -156,30 +156,13 @@ Some security plugins like Wordfence may block TrustedLogin webhook POST request
 
 ### Solution: Use JSON format
 
-Set the `webhook/format` configuration option to `'json'`. This sends the webhook data as JSON with a proper `Content-Type: application/json` header, which is less likely to trigger security plugin false positives.
+Since 1.10.0, the Client sends webhook data as JSON with a `Content-Type: application/json` header, which is less likely to trigger false positives. You don't need to change a setting. Check that:
 
-```php
-$config = [
-    // ...
-    'webhook' => [
-        'url'    => 'https://hooks.example.com/webhook/',
-        'format' => 'json', // Use JSON format to avoid security plugin blocks
-    ],
-];
-```
-
-Alternatively, use the filter:
-
-```php
-add_filter( 'trustedlogin/your-namespace/webhook/request_args', function( $args, $webhook_url, $data, $format ) {
-    $args['body'] = wp_json_encode( $data );
-    $args['headers']['Content-Type'] = 'application/json';
-    return $args;
-}, 10, 4 );
-```
+- your plugin or theme includes Client 1.10.0 or later, and
+- your code doesn't use the [`webhook/request_args` filter](/Client/hooks#trustedloginnamespacewebhookrequest_args) to send form-encoded data.
 
 :::note
-If your webhook endpoint is already configured to receive form-encoded data, you may need to update it to parse JSON instead when switching formats.
+If your webhook endpoint only reads form-encoded data, update it to parse JSON. Or [use the filter to send form-encoded data](/Client/hooks#webhook-form-filter-example).
 :::
 
 ## Composer-related issues with the namespacing setup
