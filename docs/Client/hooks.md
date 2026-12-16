@@ -228,6 +228,26 @@ table in the Dashboard, as well as in a list of site roles.
 | `$display_name` | `string`              | `'%s Support'`                            | A string prepared for localization where `%s` is replaced by the `vendor/title` configuration setting (for example, "Acme Support"). |
 | `$config`       | `TrustedLogin\Config` | Current TrustedLogin configuration object |
 
+### `trustedlogin/{namespace}/support_user/locale` {#trustedloginnamespacesupport_userlocale}
+
+Change the language a support agent sees in the customer's WordPress admin. Runs each time an agent logs in. Added in 1.12.0.
+
+Return a WordPress locale such as `en_US` or `de_DE_formal`, or an empty string to use the site's language. If the customer's site doesn't have the language you return, WordPress shows English. Any value that isn't written like a WordPress locale uses the site's language.
+
+See [Support user language](/Client/configuration#support-user-language) for how the default is chosen.
+
+| Key                 | Type                  | Default                                                                                              | Description                                                                                                                                       |
+|---------------------|-----------------------|------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
+| `$locale`           | `string`              | The agent's language if the site has it, otherwise the `support_user/locale` setting                 | The language the agent will see. An empty string uses the site's language.                                                                        |
+| `$config`           | `TrustedLogin\Config` | Current TrustedLogin configuration object                                                            | The configuration of the Client.                                                                                                                  |
+| `$requested_locale` | `string`              | `''` (empty string)                                                                                  | The agent's language, as sent by your site (TrustedLogin Connector 2.2.0 or later). An empty string if none was sent or it isn't a valid locale. |
+
+#### Example: always show agents the site's language
+
+```php
+add_filter( 'trustedlogin/pro-block-builder/support_user/locale', '__return_empty_string' );
+```
+
 ### `trustedlogin/{namespace}/license_key` {#trustedloginnamespacelicense_key}
 
 Modify the license key assigned to the current user. This should ideally be defined using the `auth/license_key`
@@ -257,18 +277,22 @@ This filter exists to modify parameters added to that URL.
 
 ### `trustedlogin/{namespace}/login_feedback/allowed_referer_urls` {#trustedloginnamespaceloginfeedbackallowedrefererurls}
 
-Trusted URLs whose **hosts** are accepted as the `Referer` of a failed support-login POST. When a match is found, the matched URL — not the raw Referer — is rendered as the "Go back" link on the feedback screen, so an attacker who forges a matching host still can't control the path or query string.
+The URLs the Client can send a support agent back to after a failed login. Added in 1.10.0.
 
-Vendors with multiple surfaces (marketing site, support portal, white-label domains, staging) should add their additional URLs here.
+When a login fails, the Client compares the host of the page the agent came from with the host of each URL. The agent goes to the first URL that matches, with `?tl_attempt=` added (Client 1.12.0 or later). If no URL matches, the agent sees a message on the customer's site instead. See [Login-feedback flow](/Client/login-feedback-flow) for both.
+
+Add a URL if you run the Connector on a site that isn't your `vendor/website` or `vendor/support_url`.
+
+This list also sets which sites are told that a customer [revoked access](/grant-access#revoke-and-the-allowed-hosts).
 
 :::tip
-Return an empty array to disable the "Go back" link entirely.
+Return an empty array to never send agents back.
 :::
 
-| Key             | Type                  | Default                                                                  | Description                                                                              |
-|-----------------|-----------------------|--------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
-| `$default_urls` | `string[]`            | `[ 'vendor/website', 'vendor/support_url', home_url() ]` (non-empty values only) | Allowed URLs. Only the host component is compared; full URL is rendered as the link. |
-| `$config`       | `TrustedLogin\Config` | Current TrustedLogin configuration object                                | Useful for namespace-aware extension.                                                    |
+| Key             | Type                  | Default                                                                          | Description                                                                          |
+|-----------------|-----------------------|----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
+| `$default_urls` | `string[]`            | `[ 'vendor/website', 'vendor/support_url', home_url() ]` (non-empty values only) | Allowed URLs. Only the host is compared, and the agent is sent to the URL you list. |
+| `$config`       | `TrustedLogin\Config` | Current TrustedLogin configuration object                                        | The configuration of the Client.                                                     |
 
 #### Example: allow a support portal on a different domain
 
@@ -278,6 +302,24 @@ add_filter( 'trustedlogin/pro-block-builder/login_feedback/allowed_referer_urls'
     $urls[] = 'https://status.problockbuilder.com';
     return $urls;
 }, 10, 2 );
+```
+
+### `trustedlogin/{namespace}/login_screen/redirect_url` {#trustedloginnamespacelogin_screenredirect_url}
+
+Change or turn off the redirect to the Grant Support Access screen on [sites that hide the login page](/Client/troubleshooting#page-not-found). Added in 1.12.0.
+
+Security plugins such as WPS Hide Login and All In One WP Security move the login page, and `wp-login.php` shows "Page not found". When a logged-in administrator comes from your website to grant access on one of these sites, the Client sends them to the site's own login page, where the Grant Support Access screen opens.
+
+The filter runs only when the Client is about to send the administrator there.
+
+| Key    | Type     | Default                                                            | Description                                                                                                                                                                                                                                                                              |
+|--------|----------|--------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `$url` | `string` | The site's login page, with the parameters of the Grant Access request | Where to send the administrator. Return an empty string to turn the redirect off. The URL must be on a host that [`wp_validate_redirect()`](https://developer.wordpress.org/reference/functions/wp_validate_redirect/) allows. Any other URL also turns the redirect off. |
+
+#### Example: turn the redirect off
+
+```php
+add_filter( 'trustedlogin/pro-block-builder/login_screen/redirect_url', '__return_empty_string' );
 ```
 
 ### `trustedlogin/{namespace}/envelope/meta` {#trustedloginnamespaceenvelopemeta}
@@ -316,9 +358,9 @@ array!
 
 ### `trustedlogin/{namespace}/webhook/request_args` {#trustedloginnamespacewebhookrequest_args}
 
-Filter the arguments passed to `wp_remote_post()` when the Client sends a webhook. Added in 1.9.1.
+Filter the arguments passed to `wp_remote_post()` when the Client sends a webhook. Added in 1.10.0.
 
-Since 1.9.1 the Client JSON-encodes the webhook body and sends `Content-Type: application/json` by default. This avoids false-positive XSS blocks from security plugins (Wordfence, etc.) that flagged the legacy `debug_data=…` form-encoded body. The TrustedLogin Connector's REST endpoint accepts both shapes, so the change is drop-in. Use this filter if your custom webhook receiver requires a different shape or additional headers (e.g. a bearer token).
+Since 1.10.0 the Client JSON-encodes the webhook body and sends `Content-Type: application/json` by default. This avoids false-positive XSS blocks from security plugins (Wordfence, etc.) that flagged the legacy `debug_data=…` form-encoded body. The TrustedLogin Connector's REST endpoint accepts both shapes, so the change is drop-in. Use this filter if your custom webhook receiver requires a different shape or additional headers (e.g. a bearer token).
 
 | Key            | Type     | Default                                                                                                  | Description                                                                                     |
 |----------------|----------|----------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
@@ -330,7 +372,7 @@ Since 1.9.1 the Client JSON-encodes the webhook body and sends `Content-Type: ap
 
 ```php
 add_filter( 'trustedlogin/pro-block-builder/webhook/request_args', function ( $args, $webhook_url, $data ) {
-    // Pre-1.9.1 shape: WP form-encodes the array body automatically.
+    // Pre-1.10.0 shape: WP form-encodes the array body automatically.
     return array( 'body' => $data );
 }, 10, 3 );
 ```

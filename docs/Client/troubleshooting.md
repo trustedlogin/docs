@@ -78,6 +78,28 @@ First things first: make sure you have the [latest version of TrustedLogin](http
 
 Make sure you are logged in as an administrator and then add `&debug=true` to the end of the URL. That will activate Debug Mode, which shows more information about what's happening behind the scenes.
 
+### The Grant Support Access screen shows "Page not found" {#page-not-found}
+
+The customer's site probably hides its login page. WPS Hide Login does this, and so does All In One WP Security when its "Rename login page" setting is on. `wp-login.php` then shows "Page not found", and the Grant Support Access screen usually opens at that address.
+
+What the customer sees depends on how they open the screen:
+
+| The customer | What they see |
+|---|---|
+| Is logged in as someone who can add users, such as an administrator, and clicks **Grant Access** in a form on your website | The Grant Support Access screen. This needs Client 1.12.0 or later. |
+| Isn't logged in, and clicks **Grant Access** in a form on your website | "Page not found" |
+| Opens a `wp-login.php` link from anywhere else, such as an email | "Page not found", even when they're logged in |
+
+"Your website" is the site in your `vendor/website` setting. `www.` makes no difference, but another subdomain or port counts as a different site.
+
+Ask the customer to do one of these:
+
+- **Log in, then click Grant Access again.** They need to use the same browser for both.
+- **Open the page in their dashboard:** `https://example.com/wp-admin/admin.php?page=grant-YOUR-NAMESPACE-access`. They log in first, then send you the access key.
+- **Use their own login address:** `https://example.com/their-login-page/?action=trustedlogin&ns=YOUR-NAMESPACE`. If they aren't logged in, they log in first and then see the screen.
+
+Developers can change or turn off the redirect to the hidden login page with the [`login_screen/redirect_url` filter](/Client/hooks#trustedloginnamespacelogin_screenredirect_url).
+
 ### Verify the Vendor public encryption key
 
 If access keys are generated, but the keys aren't working to log into a site, it may be a mismatched Vendor public encryption key. This is the key that TrustedLogin uses to encrypt the data sent to the Vendor. If this key is incorrect, the Vendor won't be able to decrypt the data and the Grant Support Access screen won't work.
