@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Gravity Forms Field | TrustedLogin Docs</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://docs.trustedlogin.com/Connector/gravity-forms"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Gravity Forms Field | TrustedLogin Docs"><meta data-rh="true" name="description" content="Add the TrustedLogin field to a Gravity Forms support form, so customers can give your team access to their WordPress site and you can log in from the entry."><meta data-rh="true" property="og:description" content="Add the TrustedLogin field to a Gravity Forms support form, so customers can give your team access to their WordPress site and you can log in from the entry."><link data-rh="true" rel="icon" href="/img/favicon.png"><link data-rh="true" rel="canonical" href="https://docs.trustedlogin.com/Connector/gravity-forms"><link data-rh="true" rel="alternate" href="https://docs.trustedlogin.com/Connector/gravity-forms" hreflang="en"><link data-rh="true" rel="alternate" href="https://docs.trustedlogin.com/Connector/gravity-forms" hreflang="x-default"><link data-rh="true" rel="preconnect" href="https://UTXW57X3MV-dsn.algolia.net" crossorigin="anonymous"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gravity Forms Field","item":"https://docs.trustedlogin.com/Connector/gravity-forms"}]}</script><link rel="search" type="application/opensearchdescription+xml" title="TrustedLogin Docs" href="/opensearch.xml"><link rel="stylesheet" href="/assets/css/styles.75d2ef5c.css">
-<script src="/assets/js/runtime~main.8b5a9835.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ef71e708.js" defer="defer"></script>
 <script src="/assets/js/main.d441c30a.js" defer="defer"></script>
 </head>
 <body>
@@ -17,7 +17,7 @@
 <p>If your support form doesn&#x27;t use Gravity Forms, use the <a class="" href="/grant-access">Grant Access Button</a> instead.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-you-need">What you need<a href="#what-you-need" class="hash-link" aria-label="Direct link to What you need" title="Direct link to What you need" translate="no">​</a></h2>
 <ul>
-<li class="">The latest version of the Connector Plugin, <a class="" href="/Dashboard/install-connector">connected to your team</a>.</li>
+<li class="">Version 2.1.0 or later of the Connector Plugin, <a class="" href="/Dashboard/install-connector">connected to your team</a>.</li>
 <li class="">Gravity Forms 2.9 or later, on the same WordPress site as the Connector Plugin.</li>
 <li class="">Your TrustedLogin <strong>namespace</strong>. This is the <a class="" href="/Client/configuration#vendor-namespace"><code>vendor/namespace</code></a> value in your Client SDK configuration.</li>
 <li class="">A plugin or theme on the customer&#x27;s site that includes the <a class="" href="/Client/intro">Client SDK</a>, version 1.10.0 or later.</li>
@@ -31,21 +31,20 @@
 <li class="">Click <strong>Save Form</strong>.</li>
 </ol>
 <p><img decoding="async" loading="lazy" alt="The Gravity Forms editor with the TrustedLogin field selected. The namespace and vendor name are filled in under General." src="/assets/images/editor-154629997f236ffffebd85b7345484ac.png" width="2240" height="1660" class="img_ev3q"></p>
-<p>If your form has more than one page, put the field on the last page. Customers lose the access key when they <a href="#limits" class="">move to another page of the form</a>.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="field-settings">Field settings<a href="#field-settings" class="hash-link" aria-label="Direct link to Field settings" title="Direct link to Field settings" translate="no">​</a></h3>
 <p>These settings are under <strong>General</strong>:</p>
 <ul>
 <li class=""><strong>Field Label</strong> is the text above the address box. It starts as &quot;Site URL&quot;.</li>
 <li class=""><strong>Description</strong> is your own text for the customer. Use it to ask them to click <strong>Grant Access</strong> before they send the form.</li>
 <li class=""><strong>TrustedLogin Namespace</strong> is your namespace. Until you enter it, visitors see &quot;Please provide your TrustedLogin Namespace&quot; in place of the field.</li>
-<li class=""><strong>Vendor Name</strong> is the name of your company. The message customers see after they grant access still says &quot;Vendor&quot;, whatever you enter here.</li>
+<li class=""><strong>Vendor Name</strong> is the name of your company. Customers see it after they grant access, for example &quot;Acme Support has access to <a href="https://example.com" target="_blank" rel="noopener noreferrer" class="">https://example.com</a>&quot;.</li>
 <li class=""><strong>TrustedLogin Team Account ID</strong> is the <strong>Team ID</strong> from the <a class="" href="/Dashboard/install-connector">TrustedLogin Dashboard</a>. Leave it blank if the Connector Plugin has one team. If it has more than one, enter the ID of the team that supports this form.</li>
 </ul>
-<p>Under <strong>Appearance</strong>, you can change the <strong>Placeholder</strong> and add a <strong>Custom CSS Class</strong>.</p>
+<p>Under <strong>Appearance</strong>, you can change the <strong>Heading Text</strong> above the address box and the <strong>Placeholder</strong>, and add a <strong>Custom CSS Class</strong>. Leave <strong>Heading Text</strong> blank to show no heading.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-your-customer-does">What your customer does<a href="#what-your-customer-does" class="hash-link" aria-label="Direct link to What your customer does" title="Direct link to What your customer does" translate="no">​</a></h2>
 <ol>
 <li class="">
-<p>They type the full address of their site, including <code>https://</code>, and click <strong>Grant Access</strong>.</p>
+<p>They type the address of their site, such as <code>example.com</code>, and click <strong>Grant Access</strong>.</p>
 </li>
 <li class="">
 <p>A window opens on their own site. They log in if they need to, then approve the request.</p>
@@ -53,7 +52,7 @@
 </li>
 <li class="">
 <p>The window closes, and the form shows that you have access.</p>
-<p><img decoding="async" loading="lazy" alt="The field after access is granted, with a Revoke Access button and the site access key." src="/assets/images/granted-402342a90f828fe9b4aac40c2f475d9a.png" width="1376" height="596" class="img_ev3q"></p>
+<p><img decoding="async" loading="lazy" alt="The field after access is granted, with a Revoke Access button and the site access key." src="/assets/images/granted-cefc2d184c55b803503c957ab85fb7f6.png" width="1376" height="596" class="img_ev3q"></p>
 </li>
 <li class="">
 <p>They finish the form and send it.</p>
@@ -76,15 +75,14 @@
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="limits">Plan for these limits<a href="#limits" class="hash-link" aria-label="Direct link to Plan for these limits" title="Direct link to Plan for these limits" translate="no">​</a></h2>
 <ul>
 <li class=""><strong>The field can&#x27;t be required.</strong> A customer can type an address, skip <strong>Grant Access</strong>, and send the form. The field is then blank in the entry.</li>
-<li class=""><strong>The field is cleared when the form has an error.</strong> If the form comes back because of a problem in another field, the customer needs to type the address and click <strong>Grant Access</strong> again. Their site still has the access they gave you, so they don&#x27;t need to approve it twice.</li>
-<li class=""><strong>The field is cleared when the customer moves to another page of the form.</strong> Put the field on the last page.</li>
+<li class=""><strong>Version 2.0.4 and earlier clear the field</strong> when the form has an error, when the customer moves to another page of the form, and when someone edits the entry in WordPress. Update the Connector Plugin to 2.1.0 or later to keep the access key.</li>
 <li class=""><strong>The field doesn&#x27;t have conditional logic.</strong></li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="fix-common-problems">Fix common problems<a href="#fix-common-problems" class="hash-link" aria-label="Direct link to Fix common problems" title="Direct link to Fix common problems" translate="no">​</a></h2>
 <p><strong>&quot;Your browser blocked the popup. Click the link below to grant access in a new tab.&quot;</strong></p>
 <p>The customer can click <strong>Open grant-access page in a new tab</strong> and approve the request there. The form gets the key, and the customer can close the new tab.</p>
-<p><strong>&quot;The grant window was closed before completing. Please try again.&quot;</strong></p>
-<p>The customer can click <strong>Grant Access</strong> again. They can also open the Grant Support Access page in their own WordPress dashboard, copy the access key, and paste it under <strong>Or enter the access key manually</strong>.</p>
+<p><strong>&quot;The window closed before access was granted.&quot;</strong></p>
+<p>The customer can click <strong>Grant Access</strong> again. If the window showed &quot;Page not found&quot;, they can log in to their site in the same browser first. They can also open the Grant Support Access page in their own WordPress dashboard, copy the access key, and paste it under <strong>Or enter the access key manually</strong>.</p>
 <p><strong>&quot;Please enter a valid URL (for example, <code>https://example.com</code>).&quot;</strong></p>
 <p>Connector Plugin 2.0.4 and earlier only accept the full address, so the customer needs to type <code>https://</code> too.</p>
 <p><strong>The login screen comes back after the customer logs in</strong></p>
@@ -92,9 +90,9 @@
 <p><strong>The customer&#x27;s dashboard opens, with no request to approve</strong></p>
 <p>The namespace in the form doesn&#x27;t match the plugin or theme on the customer&#x27;s site, or the plugin or theme isn&#x27;t active. Check that <strong>TrustedLogin Namespace</strong> is the same as <code>vendor/namespace</code> in your Client SDK configuration.</p>
 <p><strong>The customer&#x27;s site is in a subfolder, such as <code>https://example.com/blog</code></strong></p>
-<p>Connector Plugin 2.0.4 and earlier open the login screen at <code>https://example.com</code> instead, so the customer can&#x27;t approve the request there. They can close that window, grant access from the Grant Support Access page in their own WordPress dashboard, and paste the access key under <strong>Or enter the access key manually</strong>.</p>
-<p><strong>&quot;The revoke request is taking longer than expected. If access is still active, please try again.&quot;</strong></p>
-<p>The customer&#x27;s site usually removed the access but couldn&#x27;t tell your form. This happens when your form is on a domain that isn&#x27;t in your Client SDK configuration. To fix it, <a class="" href="/grant-access#revoke-and-the-allowed-hosts">add the domain to the allowed hosts</a>.</p>
+<p>Connector Plugin 2.0.4 and earlier open the login screen at <code>https://example.com</code> instead, so the customer can&#x27;t approve the request there. Update the plugin to 2.1.0 or later. Until then, the customer can close that window, grant access from the Grant Support Access page in their own WordPress dashboard, and paste the access key under <strong>Or enter the access key manually</strong>.</p>
+<p><strong>&quot;We could not confirm that access was revoked.&quot;</strong></p>
+<p>The customer&#x27;s site usually removed the access but couldn&#x27;t tell your form. The customer can check the <strong>Users</strong> screen on their site and delete the support user if it is still there. This happens when your form is on a domain that isn&#x27;t in your Client SDK configuration. To fix it, <a class="" href="/grant-access#revoke-and-the-allowed-hosts">add the domain to the allowed hosts</a>.</p>
 <p><strong>&quot;There were no sites found that match that Access Key. Access may have been revoked.&quot;</strong></p>
 <p>You see this when you log in from an entry after the access ended. Ask the customer to grant access again.</p>
 <p><strong>You see an error about your permissions or your role</strong></p>

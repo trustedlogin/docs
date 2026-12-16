@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Permissions | TrustedLogin Docs</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://docs.trustedlogin.com/Connector/permissions"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Permissions | TrustedLogin Docs"><meta data-rh="true" name="description" content="Choose which WordPress roles can log in to customer sites, see login activity, and send or manage secrets with the TrustedLogin Connector."><meta data-rh="true" property="og:description" content="Choose which WordPress roles can log in to customer sites, see login activity, and send or manage secrets with the TrustedLogin Connector."><link data-rh="true" rel="icon" href="/img/favicon.png"><link data-rh="true" rel="canonical" href="https://docs.trustedlogin.com/Connector/permissions"><link data-rh="true" rel="alternate" href="https://docs.trustedlogin.com/Connector/permissions" hreflang="en"><link data-rh="true" rel="alternate" href="https://docs.trustedlogin.com/Connector/permissions" hreflang="x-default"><link data-rh="true" rel="preconnect" href="https://UTXW57X3MV-dsn.algolia.net" crossorigin="anonymous"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Permissions","item":"https://docs.trustedlogin.com/Connector/permissions"}]}</script><link rel="search" type="application/opensearchdescription+xml" title="TrustedLogin Docs" href="/opensearch.xml"><link rel="stylesheet" href="/assets/css/styles.75d2ef5c.css">
-<script src="/assets/js/runtime~main.8b5a9835.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ef71e708.js" defer="defer"></script>
 <script src="/assets/js/main.d441c30a.js" defer="defer"></script>
 </head>
 <body>
@@ -35,10 +35,19 @@
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="log-in-to-customer-sites">Let a role log in to customer sites<a href="#log-in-to-customer-sites" class="hash-link" aria-label="Direct link to Let a role log in to customer sites" title="Direct link to Let a role log in to customer sites" translate="no">​</a></h2>
 <p>A role needs two settings before its users can log in to customer sites:</p>
 <ol>
-<li class=""><strong>Pick the role for your team.</strong> Click <strong>TrustedLogin</strong>, then <strong>Teams</strong>. Click <strong>Edit</strong> next to your team, add the role under <strong>What Roles Provide Support?</strong>, then click <strong>Update Team</strong>.</li>
-<li class=""><strong>Grant the permission.</strong> Click <strong>TrustedLogin</strong>, then <strong>Permissions</strong>. In the role&#x27;s row, click <strong>Granted</strong> under <strong>Sign in to client sites</strong>.</li>
+<li class="">
+<p><strong>Pick the role for your team.</strong> Click <strong>TrustedLogin</strong>, then <strong>Teams</strong>. Click <strong>Edit</strong> next to your team and add the role under <strong>What Roles Provide Support?</strong></p>
+</li>
+<li class="">
+<p><strong>Grant the permission.</strong> If the role doesn&#x27;t have it, the form says so, for example &quot;Editor can&#x27;t sign in to client sites yet.&quot; Click <strong>Allow Editor to sign in</strong>.</p>
+<p><img decoding="async" loading="lazy" alt="The team form with Editor picked. A message says Editor can&amp;#39;t sign in to client sites yet, above an Allow Editor to sign in button." src="/assets/images/allow-role-220f382b87916a04412e34224dec4c3f.png" width="1344" height="934" class="img_ev3q"></p>
+</li>
+<li class="">
+<p>Click <strong>Update Team</strong>.</p>
+</li>
 </ol>
-<p>Picking a role for your team doesn&#x27;t grant the permission, so do both. Administrators have the permission already, but the <strong>Administrator</strong> role still needs to be picked for the team.</p>
+<p>You can also grant the permission on the <strong>Permissions</strong> page: in the role&#x27;s row, click <strong>Granted</strong> under <strong>Sign in to client sites</strong>. The team form has no button for this in version 2.0.4 and earlier, so use the <strong>Permissions</strong> page there.</p>
+<p>Picking a role for your team doesn&#x27;t grant the permission, so do both. Administrators have the permission already, but the <strong>Administrator</strong> role still needs to be picked for the team. New teams start with it picked.</p>
 <p>When you update the Connector from version 1 to version 2, the roles you already picked for your teams get <strong>Sign in to client sites</strong> automatically. Roles you pick after the update don&#x27;t.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="fix-a-login-error">Fix a login error<a href="#fix-a-login-error" class="hash-link" aria-label="Direct link to Fix a login error" title="Direct link to Fix a login error" translate="no">​</a></h2>
 <p><strong>&quot;You do not have permission to complete access-key login. Contact an administrator.&quot;</strong></p>

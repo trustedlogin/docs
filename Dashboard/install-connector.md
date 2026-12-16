@@ -56,24 +56,21 @@ The Connector uses different names for two of the values:
 
 ## 6. Choose who can provide support
 
-Under **What Roles Provide Support?**, pick the WordPress roles that can log in to customer sites. **Administrator** works well for a small team. For a larger team, you can create a separate role for support staff and pick that.
+Under **What Roles Provide Support?**, pick the WordPress roles that can log in to customer sites. **Administrator** is already picked, which works well for a small team. For a larger team, you can create a separate role for support staff and pick that.
+
+If you pick another role, such as **Editor**, a message says that it can't sign in to client sites yet. Click **Allow Editor to sign in** to give it the permission. The [Permissions](../Connector/permissions.md) guide explains what each permission allows.
+
+![The form with Editor picked. A message says Editor can't sign in to client sites yet, above an Allow Editor to sign in button.](/img/guides/install-connector/06b-allow-role.png)
 
 If you use Help Scout or FreeScout, pick it under **Help Desk**. You can skip this and change it later.
 
-![The What Roles Provide Support? field in the Connector form.](/img/guides/install-connector/06-support-roles.png)
+![The What Roles Provide Support? field in the Connector form, with Administrator picked.](/img/guides/install-connector/06-support-roles.png)
 
 ## 7. Connect your team
 
 Click **Continue**. When the keys are right, the Connector shows **All teams connected**.
 
 ![The Continue button at the bottom of the Connector form.](/img/guides/install-connector/07-click-continue.png)
-
-If you picked any role besides **Administrator** in step 6, that role needs one more setting before it can log in to customer sites:
-
-1. In the WordPress sidebar, click **TrustedLogin**, then click **Permissions**.
-2. In the role's row, click **Granted** under **Sign in to client sites**.
-
-The [Permissions](../Connector/permissions.md) guide explains what each permission allows.
 
 ## 8. Add TrustedLogin to your plugin or theme
 
@@ -82,6 +79,10 @@ Your customers need a **Grant Support Access** button in the plugin or theme the
 When a customer grants you access, their site appears under **Sites** in the TrustedLogin Dashboard.
 
 ## If the connection fails
+
+If the form clears when you click **Continue** and no team is saved, the plugin is version 2.0.4 or earlier. Update it to 2.1.0 or later, then fill in the form again.
+
+If the form stays filled in and says "The team was not saved", read the reason under the message. Then check these:
 
 1. Check that the **REST API endpoint** in your TrustedLogin settings ends with `/wp-json/`. This is the most common cause.
 2. Check for a space before or after each key you pasted.

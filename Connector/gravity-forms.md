@@ -16,7 +16,7 @@ If your support form doesn't use Gravity Forms, use the [Grant Access Button](/g
 
 ## What you need {#what-you-need}
 
-- The latest version of the Connector Plugin, [connected to your team](/Dashboard/install-connector).
+- Version 2.1.0 or later of the Connector Plugin, [connected to your team](/Dashboard/install-connector).
 - Gravity Forms 2.9 or later, on the same WordPress site as the Connector Plugin.
 - Your TrustedLogin **namespace**. This is the [`vendor/namespace`](/Client/configuration#vendor-namespace) value in your Client SDK configuration.
 - A plugin or theme on the customer's site that includes the [Client SDK](/Client/intro), version 1.10.0 or later.
@@ -31,8 +31,6 @@ If your support form doesn't use Gravity Forms, use the [Grant Access Button](/g
 
 ![The Gravity Forms editor with the TrustedLogin field selected. The namespace and vendor name are filled in under General.](/img/connector/gravity-forms/editor.png)
 
-If your form has more than one page, put the field on the last page. Customers lose the access key when they [move to another page of the form](#limits).
-
 ### Field settings {#field-settings}
 
 These settings are under **General**:
@@ -40,14 +38,14 @@ These settings are under **General**:
 - **Field Label** is the text above the address box. It starts as "Site URL".
 - **Description** is your own text for the customer. Use it to ask them to click **Grant Access** before they send the form.
 - **TrustedLogin Namespace** is your namespace. Until you enter it, visitors see "Please provide your TrustedLogin Namespace" in place of the field.
-- **Vendor Name** is the name of your company. The message customers see after they grant access still says "Vendor", whatever you enter here.
+- **Vendor Name** is the name of your company. Customers see it after they grant access, for example "Acme Support has access to https://example.com".
 - **TrustedLogin Team Account ID** is the **Team ID** from the [TrustedLogin Dashboard](/Dashboard/install-connector). Leave it blank if the Connector Plugin has one team. If it has more than one, enter the ID of the team that supports this form.
 
-Under **Appearance**, you can change the **Placeholder** and add a **Custom CSS Class**.
+Under **Appearance**, you can change the **Heading Text** above the address box and the **Placeholder**, and add a **Custom CSS Class**. Leave **Heading Text** blank to show no heading.
 
 ## What your customer does {#what-your-customer-does}
 
-1. They type the full address of their site, including `https://`, and click **Grant Access**.
+1. They type the address of their site, such as `example.com`, and click **Grant Access**.
 2. A window opens on their own site. They log in if they need to, then approve the request.
 
    ![The window on the customer's site, which says Acme Support would like support access to this site, with a Grant Acme Support Access button.](/img/connector/gravity-forms/popup.png)
@@ -84,8 +82,7 @@ In emails to the customer, list the fields you want to include and leave out `{a
 ## Plan for these limits {#limits}
 
 - **The field can't be required.** A customer can type an address, skip **Grant Access**, and send the form. The field is then blank in the entry.
-- **The field is cleared when the form has an error.** If the form comes back because of a problem in another field, the customer needs to type the address and click **Grant Access** again. Their site still has the access they gave you, so they don't need to approve it twice.
-- **The field is cleared when the customer moves to another page of the form.** Put the field on the last page.
+- **Version 2.0.4 and earlier clear the field** when the form has an error, when the customer moves to another page of the form, and when someone edits the entry in WordPress. Update the Connector Plugin to 2.1.0 or later to keep the access key.
 - **The field doesn't have conditional logic.**
 
 ## Fix common problems {#fix-common-problems}
@@ -94,9 +91,9 @@ In emails to the customer, list the fields you want to include and leave out `{a
 
 The customer can click **Open grant-access page in a new tab** and approve the request there. The form gets the key, and the customer can close the new tab.
 
-**"The grant window was closed before completing. Please try again."**
+**"The window closed before access was granted."**
 
-The customer can click **Grant Access** again. They can also open the Grant Support Access page in their own WordPress dashboard, copy the access key, and paste it under **Or enter the access key manually**.
+The customer can click **Grant Access** again. If the window showed "Page not found", they can log in to their site in the same browser first. They can also open the Grant Support Access page in their own WordPress dashboard, copy the access key, and paste it under **Or enter the access key manually**.
 
 **"Please enter a valid URL (for example, `https://example.com`)."**
 
@@ -112,11 +109,11 @@ The namespace in the form doesn't match the plugin or theme on the customer's si
 
 **The customer's site is in a subfolder, such as `https://example.com/blog`**
 
-Connector Plugin 2.0.4 and earlier open the login screen at `https://example.com` instead, so the customer can't approve the request there. They can close that window, grant access from the Grant Support Access page in their own WordPress dashboard, and paste the access key under **Or enter the access key manually**.
+Connector Plugin 2.0.4 and earlier open the login screen at `https://example.com` instead, so the customer can't approve the request there. Update the plugin to 2.1.0 or later. Until then, the customer can close that window, grant access from the Grant Support Access page in their own WordPress dashboard, and paste the access key under **Or enter the access key manually**.
 
-**"The revoke request is taking longer than expected. If access is still active, please try again."**
+**"We could not confirm that access was revoked."**
 
-The customer's site usually removed the access but couldn't tell your form. This happens when your form is on a domain that isn't in your Client SDK configuration. To fix it, [add the domain to the allowed hosts](/grant-access#revoke-and-the-allowed-hosts).
+The customer's site usually removed the access but couldn't tell your form. The customer can check the **Users** screen on their site and delete the support user if it is still there. This happens when your form is on a domain that isn't in your Client SDK configuration. To fix it, [add the domain to the allowed hosts](/grant-access#revoke-and-the-allowed-hosts).
 
 **"There were no sites found that match that Access Key. Access may have been revoked."**
 

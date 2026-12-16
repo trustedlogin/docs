@@ -49,10 +49,16 @@ Only administrators can open the **Settings**, **Teams**, and **Permissions** pa
 
 A role needs two settings before its users can log in to customer sites:
 
-1. **Pick the role for your team.** Click **TrustedLogin**, then **Teams**. Click **Edit** next to your team, add the role under **What Roles Provide Support?**, then click **Update Team**.
-2. **Grant the permission.** Click **TrustedLogin**, then **Permissions**. In the role's row, click **Granted** under **Sign in to client sites**.
+1. **Pick the role for your team.** Click **TrustedLogin**, then **Teams**. Click **Edit** next to your team and add the role under **What Roles Provide Support?**
+2. **Grant the permission.** If the role doesn't have it, the form says so, for example "Editor can't sign in to client sites yet." Click **Allow Editor to sign in**.
 
-Picking a role for your team doesn't grant the permission, so do both. Administrators have the permission already, but the **Administrator** role still needs to be picked for the team.
+   ![The team form with Editor picked. A message says Editor can't sign in to client sites yet, above an Allow Editor to sign in button.](/img/connector/permissions/allow-role.png)
+
+3. Click **Update Team**.
+
+You can also grant the permission on the **Permissions** page: in the role's row, click **Granted** under **Sign in to client sites**. The team form has no button for this in version 2.0.4 and earlier, so use the **Permissions** page there.
+
+Picking a role for your team doesn't grant the permission, so do both. Administrators have the permission already, but the **Administrator** role still needs to be picked for the team. New teams start with it picked.
 
 When you update the Connector from version 1 to version 2, the roles you already picked for your teams get **Sign in to client sites** automatically. Roles you pick after the update don't.
 

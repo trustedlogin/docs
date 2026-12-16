@@ -809,6 +809,22 @@ Renders the Grant Access/Revoke Access screen.
 
 Note: TrustedLogin uses the `20` priority to print the auth screen. 
 
+### `trustedlogin/{namespace}/button` {#trustedloginnamespacebutton}
+
+Run this action to print the **Grant Access** button on your own admin page. It prints nothing for users who can't create users.
+
+```php
+do_action( 'trustedlogin/{namespace}/button' );
+```
+
+### `trustedlogin/{namespace}/users_table` {#trustedloginnamespaceuserstable}
+
+Run this action to print the table of active support users on your own admin page. It prints nothing for users who can't create users.
+
+```php
+do_action( 'trustedlogin/{namespace}/users_table' );
+```
+
 ### `trustedlogin/{namespace}/logging/log` {#trustedloginnamespacelogginglog}
 
 | Parameter  | Type     | Description                                                                                                                                                            |
@@ -931,6 +947,17 @@ Fires **only** when revocation triggered from the admin revoke link has fully su
 | Key                | Type     | Description                                                             |
 |--------------------|----------|-------------------------------------------------------------------------|
 | `$user_identifier` | `string` | Unique ID for the support user, or the literal string `"all"`. |
+
+### `trustedlogin/{namespace}/secret/synced` {#trustedloginnamespacesecretsynced}
+
+Fires after TrustedLogin has accepted the details of a new or extended support access. Use [`trustedlogin/{namespace}/access/created`](#trustedloginnamespaceaccesscreated) or [`trustedlogin/{namespace}/access/extended`](#trustedloginnamespaceaccessextended) if you want to know when access is granted or extended.
+
+The hook passes one array with these keys:
+
+| Key      | Type     | Description                                        |
+|----------|----------|----------------------------------------------------|
+| `url`    | `string` | The site URL, as returned by `get_site_url()`      |
+| `action` | `string` | `create` for new access, or `extend` for extended access |
 
 ### `trustedlogin/{namespace}/lockdown/after` {#trustedloginnamespacelockdownafter}
 
@@ -1064,6 +1091,18 @@ Metadata is transferred and stored in plain text. **Do not add any unencrypted s
 |-------------|-----------------------|-------------------------------------------|
 | `$metadata` | `array`               | `[]` (empty array)                        |
 | `$config`   | `TrustedLogin\Config` | Current TrustedLogin configuration object |
+
+### `trustedlogin/{namespace}/audit/trust_proxy_ip_headers` {#trustedloginnamespaceaudittrustproxyipheaders}
+
+Whether to read the visitor's IP address from the `CF-Connecting-IP` and `X-Forwarded-For` headers when the Client reports a failed support login. Added in 1.10.0.
+
+:::warning
+Return `true` only if the site is behind a proxy, such as Cloudflare, that replaces these headers. Otherwise, anyone can send a false IP address.
+:::
+
+| Key                    | Type   | Default | Description                                                          |
+|------------------------|--------|---------|----------------------------------------------------------------------|
+| `$trust_proxy_headers` | `bool` | `false` | Whether to use the proxy headers. If `false`, uses `REMOTE_ADDR`. |
 
 ### `trustedlogin/{namespace}/logging/enabled` {#trustedloginnamespaceloggingenabled}
 
@@ -2934,7 +2973,7 @@ If your support form doesn't use Gravity Forms, use the [Grant Access Button](/g
 
 ## What you need {#what-you-need}
 
-- The latest version of the Connector Plugin, [connected to your team](/Dashboard/install-connector).
+- Version 2.1.0 or later of the Connector Plugin, [connected to your team](/Dashboard/install-connector).
 - Gravity Forms 2.9 or later, on the same WordPress site as the Connector Plugin.
 - Your TrustedLogin **namespace**. This is the [`vendor/namespace`](/Client/configuration#vendor-namespace) value in your Client SDK configuration.
 - A plugin or theme on the customer's site that includes the [Client SDK](/Client/intro), version 1.10.0 or later.
@@ -2949,8 +2988,6 @@ If your support form doesn't use Gravity Forms, use the [Grant Access Button](/g
 
 ![The Gravity Forms editor with the TrustedLogin field selected. The namespace and vendor name are filled in under General.](/img/connector/gravity-forms/editor.png)
 
-If your form has more than one page, put the field on the last page. Customers lose the access key when they [move to another page of the form](#limits).
-
 ### Field settings {#field-settings}
 
 These settings are under **General**:
@@ -2958,14 +2995,14 @@ These settings are under **General**:
 - **Field Label** is the text above the address box. It starts as "Site URL".
 - **Description** is your own text for the customer. Use it to ask them to click **Grant Access** before they send the form.
 - **TrustedLogin Namespace** is your namespace. Until you enter it, visitors see "Please provide your TrustedLogin Namespace" in place of the field.
-- **Vendor Name** is the name of your company. The message customers see after they grant access still says "Vendor", whatever you enter here.
+- **Vendor Name** is the name of your company. Customers see it after they grant access, for example "Acme Support has access to https://example.com".
 - **TrustedLogin Team Account ID** is the **Team ID** from the [TrustedLogin Dashboard](/Dashboard/install-connector). Leave it blank if the Connector Plugin has one team. If it has more than one, enter the ID of the team that supports this form.
 
-Under **Appearance**, you can change the **Placeholder** and add a **Custom CSS Class**.
+Under **Appearance**, you can change the **Heading Text** above the address box and the **Placeholder**, and add a **Custom CSS Class**. Leave **Heading Text** blank to show no heading.
 
 ## What your customer does {#what-your-customer-does}
 
-1. They type the full address of their site, including `https://`, and click **Grant Access**.
+1. They type the address of their site, such as `example.com`, and click **Grant Access**.
 2. A window opens on their own site. They log in if they need to, then approve the request.
 
    ![The window on the customer's site, which says Acme Support would like support access to this site, with a Grant Acme Support Access button.](/img/connector/gravity-forms/popup.png)
@@ -3002,8 +3039,7 @@ In emails to the customer, list the fields you want to include and leave out `{a
 ## Plan for these limits {#limits}
 
 - **The field can't be required.** A customer can type an address, skip **Grant Access**, and send the form. The field is then blank in the entry.
-- **The field is cleared when the form has an error.** If the form comes back because of a problem in another field, the customer needs to type the address and click **Grant Access** again. Their site still has the access they gave you, so they don't need to approve it twice.
-- **The field is cleared when the customer moves to another page of the form.** Put the field on the last page.
+- **Version 2.0.4 and earlier clear the field** when the form has an error, when the customer moves to another page of the form, and when someone edits the entry in WordPress. Update the Connector Plugin to 2.1.0 or later to keep the access key.
 - **The field doesn't have conditional logic.**
 
 ## Fix common problems {#fix-common-problems}
@@ -3012,9 +3048,9 @@ In emails to the customer, list the fields you want to include and leave out `{a
 
 The customer can click **Open grant-access page in a new tab** and approve the request there. The form gets the key, and the customer can close the new tab.
 
-**"The grant window was closed before completing. Please try again."**
+**"The window closed before access was granted."**
 
-The customer can click **Grant Access** again. They can also open the Grant Support Access page in their own WordPress dashboard, copy the access key, and paste it under **Or enter the access key manually**.
+The customer can click **Grant Access** again. If the window showed "Page not found", they can log in to their site in the same browser first. They can also open the Grant Support Access page in their own WordPress dashboard, copy the access key, and paste it under **Or enter the access key manually**.
 
 **"Please enter a valid URL (for example, `https://example.com`)."**
 
@@ -3030,11 +3066,11 @@ The namespace in the form doesn't match the plugin or theme on the customer's si
 
 **The customer's site is in a subfolder, such as `https://example.com/blog`**
 
-Connector Plugin 2.0.4 and earlier open the login screen at `https://example.com` instead, so the customer can't approve the request there. They can close that window, grant access from the Grant Support Access page in their own WordPress dashboard, and paste the access key under **Or enter the access key manually**.
+Connector Plugin 2.0.4 and earlier open the login screen at `https://example.com` instead, so the customer can't approve the request there. Update the plugin to 2.1.0 or later. Until then, the customer can close that window, grant access from the Grant Support Access page in their own WordPress dashboard, and paste the access key under **Or enter the access key manually**.
 
-**"The revoke request is taking longer than expected. If access is still active, please try again."**
+**"We could not confirm that access was revoked."**
 
-The customer's site usually removed the access but couldn't tell your form. This happens when your form is on a domain that isn't in your Client SDK configuration. To fix it, [add the domain to the allowed hosts](/grant-access#revoke-and-the-allowed-hosts).
+The customer's site usually removed the access but couldn't tell your form. The customer can check the **Users** screen on their site and delete the support user if it is still there. This happens when your form is on a domain that isn't in your Client SDK configuration. To fix it, [add the domain to the allowed hosts](/grant-access#revoke-and-the-allowed-hosts).
 
 **"There were no sites found that match that Access Key. Access may have been revoked."**
 
@@ -3134,7 +3170,75 @@ Markdown: https://docs.trustedlogin.com/Connector/hooks.md
 
 # WordPress Hooks
 
+These are the filters and actions in TrustedLogin Connector. **Since** is the first version that has the hook.
+
 ## Filters {#filters}
+
+## Logins {#logins}
+
+### Refuse a login to a customer site<br/>`trustedlogin/connector/session/is-interactive` {#session-is-interactive}
+
+Decides whether a team member who is signed in to your site may log in to a customer's site with an access key. Return `false` to refuse, for example when they haven't used a second factor.
+
+The filter runs each time someone logs in with an access key, including from a help desk link. It runs only after the Connector has confirmed that the person is signed in to WordPress in a browser. It can refuse a login, but it can't allow one the Connector already refused, such as a request that uses an Application Password or WP-CLI.
+
+| Parameter | Type | Description | Default | Since |
+| --- | --- | --- | --- | --- |
+| `$is_interactive` | `bool` | Whether to continue. Any value other than `true` refuses the login. | `true` | `2.1.0` |
+| `$user_id` | `int` | The ID of the signed-in user. | — | `2.1.0` |
+
+This example uses the [Two Factor](https://wordpress.org/plugins/two-factor/) plugin to require a second factor:
+
+```php
+add_filter( 'trustedlogin/connector/session/is-interactive', function ( $is_interactive, $user_id ) {
+    if ( ! class_exists( 'Two_Factor_Core' ) ) {
+        return false;
+    }
+
+    return $is_interactive && (bool) Two_Factor_Core::is_current_user_session_two_factor();
+}, 10, 2 );
+```
+
+A refused login returns a `browser_session_required` error with HTTP status 403 and the message "Sign in to WordPress in your browser to log in to client sites." The message is the same whatever the reason, so tell your team about the extra requirement.
+
+### Limit which teams a user can access<br/>`trustedlogin/connector/permitted_team_account_ids` {#permitted-team-account-ids}
+
+The teams whose Login Activity the current user can see, and that they can link a secret to. The filter can only remove teams from the list. IDs you add are ignored.
+
+| Parameter | Type | Description | Default | Since |
+| --- | --- | --- | --- | --- |
+| `$account_ids` | `int[]` | Account IDs of the teams whose support roles include one of the user's roles. Administrators get every team. | The user's teams | `2.0.0` |
+| `$user_id` | `int` | The current user's ID. | — | `2.0.0` |
+
+```php
+add_filter( 'trustedlogin/connector/permitted_team_account_ids', function ( $account_ids, $user_id ) {
+    // User 42 works only with team 1234.
+    return 42 === $user_id ? array_intersect( $account_ids, [ 1234 ] ) : $account_ids;
+}, 10, 2 );
+```
+
+### Limit which sites your team can log in to<br/>`trustedlogin/connector/envelope/allowed-return-hosts` {#allowed-return-hosts}
+
+A list of the only customer sites your team can log in to. Use it if you support a fixed set of sites. The Connector refuses a login to any other site.
+
+| Parameter | Type | Description | Default | Since |
+| --- | --- | --- | --- | --- |
+| `$allowed_hosts` | `string[]` | Host names, without `https://` or a path. Each must match exactly, so list `www.example.com` and `example.com` separately. An empty array allows every site. | `[]` | `2.0.0` |
+
+```php
+add_filter( 'trustedlogin/connector/envelope/allowed-return-hosts', function () {
+    return [ 'example.com', 'www.example.com' ];
+} );
+```
+
+### Signature checks {#signature-checks}
+
+Four filters control how the Connector checks that login details came from TrustedLogin. See [Signature Checks](./signature-checks.md#filters) for what they do and when to use them:
+
+- `trustedlogin/connector/envelope/saas-public-key`
+- `trustedlogin/connector/envelope/auto-fetch-key`
+- `trustedlogin/connector/envelope/freshness-window`
+- `trustedlogin/connector/envelope/require-freshness`
 
 ## Secrets & infrastructure {#secrets-infrastructure}
 
@@ -3146,7 +3250,7 @@ Array of proxy `REMOTE_ADDR` values whose `X-Forwarded-For` and `CF-Connecting-I
 
 | Parameter | Type | Description | Default | Since |
 | --- | --- | --- | --- | --- |
-| `$proxies` | `string[]` | Exact-match `REMOTE_ADDR` values of trusted proxies/edges. | `[]` | `1.4` |
+| `$proxies` | `string[]` | Exact-match `REMOTE_ADDR` values of trusted proxies/edges. | `[]` | `2.0.0` |
 
 This filter gates every use of `TrustedLogin\Vendor\Utils::get_ip()`, which feeds:
 
@@ -3174,9 +3278,9 @@ Boolean gate on per-IP rate limits for the Secrets endpoints. Return `false` to 
 
 | Parameter | Type | Description | Default | Since |
 | --- | --- | --- | --- | --- |
-| `$enabled` | `bool` | Whether to apply rate limiting to the current request. | `true` | `1.4` |
-| `$action` | `string` | The rate-limit bucket: `'fetch'` or `'verify'` for sent secrets; `'req_open'`, `'req_reply'` or `'req_miss'` for request links. | — | `1.4` |
-| `$ip` | `string` | The requester's IP (after `trusted-proxies` resolution). | — | `1.4` |
+| `$enabled` | `bool` | Whether to apply rate limiting to the current request. | `true` | `2.0.0` |
+| `$action` | `string` | The rate-limit bucket: `'fetch'` or `'verify'` for sent secrets; `'req_open'`, `'req_reply'` or `'req_miss'` for request links (since `2.1.0`). | — | `2.0.0` |
+| `$ip` | `string` | The requester's IP (after `trusted-proxies` resolution). | — | `2.0.0` |
 
 Only intended for controlled environments (e2e stacks, internal load tests). **Must remain `true` in production** — it's the primary brute-force defense on passphrase-protected secrets.
 
@@ -3184,19 +3288,45 @@ Only intended for controlled environments (e2e stacks, internal load tests). **M
 add_filter( 'trustedlogin/connector/secrets/rate-limit/enabled', '__return_false' );
 ```
 
-### Email when secret request replies can't be opened<br/>`trustedlogin/connector/secret-requests/notify-on-key-change` {#secret-requests-notify-on-key-change}
+### Email when a customer replies<br/>`trustedlogin/connector/secret-requests/notify-on-reply` {#secret-requests-notify-on-reply}
 
-Whether to email the site admin when the key for secret requests can no longer be opened, usually because `AUTH_KEY` changed. Return `false` to stop the email. See [Keep AUTH_KEY the Same](./secret-requests.md#auth-key).
-
-**Default:** `true`.
+Whether to email the person who [requested a secret](./secret-requests.md) when the customer replies. The email never contains the reply. Return `false` to stop it.
 
 | Parameter | Type | Description | Default | Since |
 | --- | --- | --- | --- | --- |
 | `$send` | `bool` | Whether to send the email. | `true` | `2.1.0` |
-| `$unreadable` | `int` | Stored replies that can't be opened until the old `AUTH_KEY` is put back. | — | `2.1.0` |
+| `$row` | `stdClass` | The request, including `id`, `type` (`password`, `login` or `server`), `memo` and `creator_user_id`. The reply in it is encrypted. | — | `2.1.0` |
 
 ```php
-add_filter( 'trustedlogin/connector/secret-requests/notify-on-key-change', '__return_false' );
+add_filter( 'trustedlogin/connector/secret-requests/notify-on-reply', '__return_false' );
+```
+
+### Email when stored secrets can't be verified<br/>`trustedlogin/connector/secrets/notify-admin-on-hmac-failure` {#secrets-notify-admin-on-hmac-failure}
+
+Whether to email the site admin when a [sent secret](./secrets.md) fails its integrity check and is removed, usually because `AUTH_KEY` changed. The Connector sends at most one of these emails every 6 hours. Return `false` to stop them.
+
+| Parameter | Type | Description | Default | Since |
+| --- | --- | --- | --- | --- |
+| `$send` | `bool` | Whether to send the email. | `true` | `2.0.0` |
+| `$reason_code` | `string` | Always `secrets_hmac_failed`. | — | `2.0.0` |
+
+```php
+add_filter( 'trustedlogin/connector/secrets/notify-admin-on-hmac-failure', '__return_false' );
+```
+
+### Integrity check on secret pages<br/>`trustedlogin/connector/secret-pages/script-integrity` {#secret-pages-script-integrity}
+
+Whether the pages that open secret links make the browser check the encryption scripts before running them. The check is on when the scripts load from your site's own address.
+
+If your scripts load from a CDN on another address, the check is off, because a browser blocks the scripts when the CDN doesn't send [CORS headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS). Turn it on if your CDN sends them.
+
+| Parameter | Type | Description | Default | Since |
+| --- | --- | --- | --- | --- |
+| `$use` | `bool` | Whether to add the check. | `true` if the script loads from your site's own address, otherwise `false` | `2.1.0` |
+| `$file` | `string` | The script's file name, such as `libsodium.js`. | — | `2.1.0` |
+
+```php
+add_filter( 'trustedlogin/connector/secret-pages/script-integrity', '__return_true' );
 ```
 
 ### Override the debug constant<br/>`trustedlogin/connector/debug-constant` {#debug-constant}
@@ -3205,10 +3335,70 @@ Overrides the effective value of the `TRUSTEDLOGIN_DEBUG` constant at runtime. U
 
 | Parameter | Type | Description | Default | Since |
 | --- | --- | --- | --- | --- |
-| `$debug` | `bool` | The effective debug state. | Value of `TRUSTEDLOGIN_DEBUG`, or `false` | `1.3` |
+| `$debug` | `bool`, `null` | `true` turns debug logging on and `false` turns it off. `null` uses the **Error Logging** setting. | Value of `TRUSTEDLOGIN_DEBUG`, or `null` | `2.0.0` |
 
 ```php
 add_filter( 'trustedlogin/connector/debug-constant', '__return_true' );
+```
+
+## Encryption keys {#encryption-keys}
+
+### Email when encryption keys can't be used<br/>`trustedlogin/connector/encryption/notify-admin-on-tamper` {#notify-admin-on-tamper}
+
+Whether to email the site admin when the Connector can't use its encryption keys, or when someone clicks **Reset Keys**. The Connector sends at most one email every 6 hours for each reason. Return `false` if you already track this another way. The Connector still writes the problem to its log.
+
+| Parameter | Type | Description | Default | Since |
+| --- | --- | --- | --- | --- |
+| `$send` | `bool` | Whether to send the email. | `true` | `2.0.0` |
+| `$reason_code` | `string` | Why the email is being sent. See below. | — | `2.0.0` |
+
+- `keys_unwrap_failed`: the keys are locked, usually because [`AUTH_KEY` changed](./secret-requests.md#auth-key).
+- `keys_unreadable`, `keys_state_missing` or `keys_state_invalid`: the keys in the database are damaged or incomplete.
+- `keys_reset_by_operator`: someone clicked **Reset Keys**.
+
+```php
+add_filter( 'trustedlogin/connector/encryption/notify-admin-on-tamper', function ( $send, $reason_code ) {
+    // Keep the warnings, but don't email when we reset the keys ourselves.
+    return 'keys_reset_by_operator' === $reason_code ? false : $send;
+}, 10, 2 );
+```
+
+### Change where encryption keys are stored<br/>`trustedlogin/connector/encryption/keys-option` {#encryption-keys-option}
+
+The name of the option that holds the Connector's public encryption keys.
+
+:::warning
+
+Set this before you connect your team. If you change it later, the Connector doesn't find its keys and makes new ones, so customers who already granted access need to grant it again.
+
+:::
+
+| Parameter | Type | Description | Default | Since |
+| --- | --- | --- | --- | --- |
+| `$key_option_name` | `string` | The option name, up to 191 characters. | `trustedlogin_keys` | `1.1.0` |
+| `$instance` | `TrustedLogin\Vendor\Encryption` | The object that manages the keys. | — | `1.1.0` |
+
+### Use encryption keys from somewhere else<br/>`trustedlogin/connector/encryption/get-keys` {#encryption-get-keys}
+
+Replaces the encryption keys the Connector uses, for example to load them from a secrets manager. Return an object with the same four properties as `$keys`. The Connector writes a warning to its log each time the keys are replaced.
+
+| Parameter | Type | Description | Default | Since |
+| --- | --- | --- | --- | --- |
+| `$keys` | `stdClass`, `WP_Error` | The saved keys as hexadecimal strings: `public_key`, `private_key`, `sign_public_key` and `sign_private_key`. It is a `WP_Error` if they can't be read. | Saved keys | `1.1.0` |
+| `$instance` | `TrustedLogin\Vendor\Encryption` | The object that manages the keys. | — | `1.1.0` |
+
+## Admin screens {#admin-screens}
+
+### Show other plugins' notices<br/>`trustedlogin/connector/suppress_admin_notices` {#suppress-admin-notices}
+
+Whether to hide notices from WordPress and other plugins on the TrustedLogin screens. Return `false` to show them.
+
+| Parameter | Type | Description | Default | Since |
+| --- | --- | --- | --- | --- |
+| `$suppress` | `bool` | Whether to hide the notices. | `true` | `2.0.0` |
+
+```php
+add_filter( 'trustedlogin/connector/suppress_admin_notices', '__return_false' );
 ```
 
 ## Help Scout integration {#help-scout-integration}
@@ -3217,23 +3407,23 @@ add_filter( 'trustedlogin/connector/debug-constant', '__return_true' );
 
 | Parameter | Type | Description | Default | Since |
 | --- | ---  | --- | --- | -- |
-| `$licenses` | `\EDD_SL_License[]`,`false` | License keys associated with the passed emails. | `[]` | `1.0.0` |
-| `$customer_emails` | `array` | Email addresses Help Scout associates with the customer. | `[]` | `1.0.0` |
+| `$licenses` | `\EDD_SL_License[]`,`false` | License keys associated with the passed emails. | `[]` | `1.1.1` |
+| `$customer_emails` | `array` | Email addresses Help Scout associates with the customer. | `[]` | `1.1.1` |
 
 ### Widget template overrides {#widget-template-overrides}
 
 You can modify the template output implemented in the support desk (Help Scout or FreeScout) integrations using the following filters.
 
-Replace the `(helpscout|freescout)` placeholder in the filter name with the support desk you are using (`helpscout` with `freescout`).
+Replace the `(helpscout|freescout)` placeholder in the filter name with the support desk you are using (`helpscout` or `freescout`). Each filter passes one parameter, the HTML as a `string`. Keep the placeholders, such as `%1$s`: the Connector replaces them with the values listed here.
 
 #### `trustedlogin/connector/helpdesk/(helpscout|freescout)/template/wrapper` {#trustedloginvendorhelpdeskhelpscouttemplatewrapper}
-HTML output of the wrapper HTML elements.
+The HTML around the whole list. `%1$s` is the list of items.
 
 #### `trustedlogin/connector/helpdesk/(helpscout|freescout)/template/item` {#trustedloginvendorhelpdeskhelpscouttemplateitem}
-HTML output of the individual items HTML elements.
+The HTML for each site the customer granted access to. `%1$s` is the login URL, `%2$s` is the link text, `%3$s` is the access key for the link's `title`, and `%4$s` is the license status.
 
 #### `trustedlogin/connector/helpdesk/(helpscout|freescout)/template/no-items` {#trustedloginvendorhelpdeskhelpscouttemplateno-items}
-HTML output of the HTML elements when no items are found.
+The HTML shown when the customer hasn't granted access. `%1$s` is the message.
 
 ## Actions {#actions}
 
@@ -3241,9 +3431,17 @@ HTML output of the HTML elements when no items are found.
 
 This action is triggered after the plugin is initialized.
 
+| Parameter | Type | Description | Since |
+| --- | --- | --- | --- |
+| `$plugin` | `TrustedLogin\Vendor\Plugin` | The main plugin object. | `1.1.0` |
+
 ### `trustedlogin_connector_settings_saved` {#trustedlogin_connector_settings_saved}
 
 This action is triggered after the settings are saved or reset.
+
+| Parameter | Type | Description | Since |
+| --- | --- | --- | --- |
+| `$count` | `int` | The number of teams saved. | `1.1.0` |
 
 ### `trustedlogin/connector/capabilities/changed` {#capabilities-changed}
 
@@ -3261,6 +3459,31 @@ add_action( 'trustedlogin/connector/capabilities/changed', function ( $role_slug
     error_log( sprintf( 'User %d %s %s for %s.', $actor_id, $granted ? 'granted' : 'removed', $cap, $role_slug ) );
 }, 10, 4 );
 ```
+
+## Internal use only {#internal-use-only}
+
+These filters are for TrustedLogin's own development and tests. They can change at any time, and using them can stop your team's logins. They are listed here only so this page is complete.
+
+| Filter | What it does | Since |
+| --- | --- | --- |
+| `trustedlogin/api-url/saas` | The address of the TrustedLogin service. | `1.0.0` |
+| `trustedlogin/connector/auth/use-v2-bearer` | Whether requests to TrustedLogin use the current authentication format. Returning `false` uses an older, weaker one. | `2.0.0` |
+| `trustedlogin/connector/login-attempts/resolver-for-team` | Replaces the object that loads the login attempts on the Login Activity page, for tests. | `2.0.0` |
+| `trustedlogin/connector/envelope/require-signature` | Has no effect. When a signing key is set, the Connector always refuses login details without a valid signature. | `2.0.0` |
+
+## Old hook names {#old-hook-names}
+
+These names still work, but WordPress logs a deprecation notice when you use one. Replace them with the new names:
+
+| Old name | New name |
+| --- | --- |
+| `trustedlogin_vendor` | `trustedlogin_connector` |
+| `trustedlogin_vendor_settings_saved` | `trustedlogin_connector_settings_saved` |
+| `trustedlogin/vendor/customers/licenses` | `trustedlogin/connector/customers/licenses` |
+| `trustedlogin/vendor/encryption/get-keys` | `trustedlogin/connector/encryption/get-keys` |
+| `trustedlogin/vendor/encryption/keys-option` | `trustedlogin/connector/encryption/keys-option` |
+| `trustedlogin/vendor/helpdesk/…` | `trustedlogin/connector/helpdesk/…` |
+| `trustedlogin/vendor/permitted_team_account_ids` | `trustedlogin/connector/permitted_team_account_ids` |
 
 ---
 
@@ -3313,10 +3536,16 @@ Only administrators can open the **Settings**, **Teams**, and **Permissions** pa
 
 A role needs two settings before its users can log in to customer sites:
 
-1. **Pick the role for your team.** Click **TrustedLogin**, then **Teams**. Click **Edit** next to your team, add the role under **What Roles Provide Support?**, then click **Update Team**.
-2. **Grant the permission.** Click **TrustedLogin**, then **Permissions**. In the role's row, click **Granted** under **Sign in to client sites**.
+1. **Pick the role for your team.** Click **TrustedLogin**, then **Teams**. Click **Edit** next to your team and add the role under **What Roles Provide Support?**
+2. **Grant the permission.** If the role doesn't have it, the form says so, for example "Editor can't sign in to client sites yet." Click **Allow Editor to sign in**.
 
-Picking a role for your team doesn't grant the permission, so do both. Administrators have the permission already, but the **Administrator** role still needs to be picked for the team.
+   ![The team form with Editor picked. A message says Editor can't sign in to client sites yet, above an Allow Editor to sign in button.](/img/connector/permissions/allow-role.png)
+
+3. Click **Update Team**.
+
+You can also grant the permission on the **Permissions** page: in the role's row, click **Granted** under **Sign in to client sites**. The team form has no button for this in version 2.0.4 and earlier, so use the **Permissions** page there.
+
+Picking a role for your team doesn't grant the permission, so do both. Administrators have the permission already, but the **Administrator** role still needs to be picked for the team. New teams start with it picked.
 
 When you update the Connector from version 1 to version 2, the roles you already picked for your teams get **Sign in to client sites** automatically. Roles you pick after the update don't.
 
@@ -3595,21 +3824,28 @@ The history shows where each request stands:
 
 ## Keep AUTH_KEY the Same {#auth-key}
 
-Replies are encrypted with a key that only your site can open. That key is protected with `AUTH_KEY` from your site's `wp-config.php` file.
+Replies are encrypted with your site's TrustedLogin encryption keys, the same ones your team uses to log in to customer sites. Those keys are locked with `AUTH_KEY` from your site's `wp-config.php` file.
 
 :::warning
 
-If `AUTH_KEY` changes, replies you already received can't be opened.
+If `AUTH_KEY` changes, TrustedLogin can't unlock its keys. Your team can't log in to customer sites, create requests, or read replies until you fix it.
 
 :::
 
-Some security plugins change `AUTH_KEY` on a schedule. When this happens, TrustedLogin makes a new key, and new requests work as normal. The site admin gets an email with the number of stored replies that can't be opened. Putting the old `AUTH_KEY` back makes them readable again. To turn the email off, use the [`notify-on-key-change` filter](./hooks.md#secret-requests-notify-on-key-change).
+Some security plugins change `AUTH_KEY` on a schedule. When this happens, the site admin gets an email titled *"TrustedLogin: support access is blocked — reset encryption to recover"*. To fix it, do one of these:
 
-If `AUTH_KEY` is missing or shorter than 32 characters, the Secrets page shows a warning. In that case, the key is protected by a value stored in the database, so anyone with a copy of the database could read the replies. To fix it, set a long, random `AUTH_KEY`. Replies you already received will then need to be asked for again.
+- **Put the old `AUTH_KEY` back.** Everything works again, including the replies you already received.
+- **Reset the keys.** If you don't have the old `AUTH_KEY`, go to **TrustedLogin > Settings** and click **Reset Keys**. Logins and requests work again, but you can't read the replies you already received, and customers who already granted access need to grant it again.
+
+To turn the email off, use the [`notify-admin-on-tamper` filter](./hooks.md#notify-admin-on-tamper).
+
+**Reset Keys** also makes replies unreadable when nothing is wrong. Save any replies you still need before you click it.
+
+If `AUTH_KEY` is missing, is still the sample text that comes with WordPress, or is the same as another key in `wp-config.php`, TrustedLogin uses a key that WordPress keeps in the database instead. A copy of the database could then be enough to read the replies. Set a long, random `AUTH_KEY` before you connect your team. If your team is already connected, click **Reset Keys** after you change it.
 
 ### Using a Separate Key
 
-To keep replies readable even when `AUTH_KEY` changes, add a separate key to `wp-config.php`:
+To keep TrustedLogin working when `AUTH_KEY` changes, add a separate key to `wp-config.php`:
 
 ```php
 define( 'TRUSTEDLOGIN_KEY_WRAP_KEY', 'your-key-here' );
@@ -3623,7 +3859,7 @@ php -r "echo base64_encode(random_bytes(32));"
 
 :::warning
 
-Add it before you receive replies you want to keep. Replies received before you add it can't be opened after.
+Add it before you connect your team. If you add it later, TrustedLogin can't unlock its current keys until you click **Reset Keys**, and you can't read the replies you received before that.
 
 :::
 
@@ -4107,24 +4343,21 @@ The Connector uses different names for two of the values:
 
 ## 6. Choose who can provide support
 
-Under **What Roles Provide Support?**, pick the WordPress roles that can log in to customer sites. **Administrator** works well for a small team. For a larger team, you can create a separate role for support staff and pick that.
+Under **What Roles Provide Support?**, pick the WordPress roles that can log in to customer sites. **Administrator** is already picked, which works well for a small team. For a larger team, you can create a separate role for support staff and pick that.
+
+If you pick another role, such as **Editor**, a message says that it can't sign in to client sites yet. Click **Allow Editor to sign in** to give it the permission. The [Permissions](../Connector/permissions.md) guide explains what each permission allows.
+
+![The form with Editor picked. A message says Editor can't sign in to client sites yet, above an Allow Editor to sign in button.](/img/guides/install-connector/06b-allow-role.png)
 
 If you use Help Scout or FreeScout, pick it under **Help Desk**. You can skip this and change it later.
 
-![The What Roles Provide Support? field in the Connector form.](/img/guides/install-connector/06-support-roles.png)
+![The What Roles Provide Support? field in the Connector form, with Administrator picked.](/img/guides/install-connector/06-support-roles.png)
 
 ## 7. Connect your team
 
 Click **Continue**. When the keys are right, the Connector shows **All teams connected**.
 
 ![The Continue button at the bottom of the Connector form.](/img/guides/install-connector/07-click-continue.png)
-
-If you picked any role besides **Administrator** in step 6, that role needs one more setting before it can log in to customer sites:
-
-1. In the WordPress sidebar, click **TrustedLogin**, then click **Permissions**.
-2. In the role's row, click **Granted** under **Sign in to client sites**.
-
-The [Permissions](../Connector/permissions.md) guide explains what each permission allows.
 
 ## 8. Add TrustedLogin to your plugin or theme
 
@@ -4133,6 +4366,10 @@ Your customers need a **Grant Support Access** button in the plugin or theme the
 When a customer grants you access, their site appears under **Sites** in the TrustedLogin Dashboard.
 
 ## If the connection fails
+
+If the form clears when you click **Continue** and no team is saved, the plugin is version 2.0.4 or earlier. Update it to 2.1.0 or later, then fill in the form again.
+
+If the form stays filled in and says "The team was not saved", read the reason under the message. Then check these:
 
 1. Check that the **REST API endpoint** in your TrustedLogin settings ends with `/wp-json/`. This is the most common cause.
 2. Check for a space before or after each key you pasted.

@@ -87,21 +87,28 @@ The history shows where each request stands:
 
 ## Keep AUTH_KEY the Same {#auth-key}
 
-Replies are encrypted with a key that only your site can open. That key is protected with `AUTH_KEY` from your site's `wp-config.php` file.
+Replies are encrypted with your site's TrustedLogin encryption keys, the same ones your team uses to log in to customer sites. Those keys are locked with `AUTH_KEY` from your site's `wp-config.php` file.
 
 :::warning
 
-If `AUTH_KEY` changes, replies you already received can't be opened.
+If `AUTH_KEY` changes, TrustedLogin can't unlock its keys. Your team can't log in to customer sites, create requests, or read replies until you fix it.
 
 :::
 
-Some security plugins change `AUTH_KEY` on a schedule. When this happens, TrustedLogin makes a new key, and new requests work as normal. The site admin gets an email with the number of stored replies that can't be opened. Putting the old `AUTH_KEY` back makes them readable again. To turn the email off, use the [`notify-on-key-change` filter](./hooks.md#secret-requests-notify-on-key-change).
+Some security plugins change `AUTH_KEY` on a schedule. When this happens, the site admin gets an email titled *"TrustedLogin: support access is blocked — reset encryption to recover"*. To fix it, do one of these:
 
-If `AUTH_KEY` is missing or shorter than 32 characters, the Secrets page shows a warning. In that case, the key is protected by a value stored in the database, so anyone with a copy of the database could read the replies. To fix it, set a long, random `AUTH_KEY`. Replies you already received will then need to be asked for again.
+- **Put the old `AUTH_KEY` back.** Everything works again, including the replies you already received.
+- **Reset the keys.** If you don't have the old `AUTH_KEY`, go to **TrustedLogin > Settings** and click **Reset Keys**. Logins and requests work again, but you can't read the replies you already received, and customers who already granted access need to grant it again.
+
+To turn the email off, use the [`notify-admin-on-tamper` filter](./hooks.md#notify-admin-on-tamper).
+
+**Reset Keys** also makes replies unreadable when nothing is wrong. Save any replies you still need before you click it.
+
+If `AUTH_KEY` is missing, is still the sample text that comes with WordPress, or is the same as another key in `wp-config.php`, TrustedLogin uses a key that WordPress keeps in the database instead. A copy of the database could then be enough to read the replies. Set a long, random `AUTH_KEY` before you connect your team. If your team is already connected, click **Reset Keys** after you change it.
 
 ### Using a Separate Key
 
-To keep replies readable even when `AUTH_KEY` changes, add a separate key to `wp-config.php`:
+To keep TrustedLogin working when `AUTH_KEY` changes, add a separate key to `wp-config.php`:
 
 ```php
 define( 'TRUSTEDLOGIN_KEY_WRAP_KEY', 'your-key-here' );
@@ -115,7 +122,7 @@ php -r "echo base64_encode(random_bytes(32));"
 
 :::warning
 
-Add it before you receive replies you want to keep. Replies received before you add it can't be opened after.
+Add it before you connect your team. If you add it later, TrustedLogin can't unlock its current keys until you click **Reset Keys**, and you can't read the replies you received before that.
 
 :::
 

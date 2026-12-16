@@ -10,6 +10,22 @@ Renders the Grant Access/Revoke Access screen.
 
 Note: TrustedLogin uses the `20` priority to print the auth screen. 
 
+### `trustedlogin/{namespace}/button` {#trustedloginnamespacebutton}
+
+Run this action to print the **Grant Access** button on your own admin page. It prints nothing for users who can't create users.
+
+```php
+do_action( 'trustedlogin/{namespace}/button' );
+```
+
+### `trustedlogin/{namespace}/users_table` {#trustedloginnamespaceuserstable}
+
+Run this action to print the table of active support users on your own admin page. It prints nothing for users who can't create users.
+
+```php
+do_action( 'trustedlogin/{namespace}/users_table' );
+```
+
 ### `trustedlogin/{namespace}/logging/log` {#trustedloginnamespacelogginglog}
 
 | Parameter  | Type     | Description                                                                                                                                                            |
@@ -132,6 +148,17 @@ Fires **only** when revocation triggered from the admin revoke link has fully su
 | Key                | Type     | Description                                                             |
 |--------------------|----------|-------------------------------------------------------------------------|
 | `$user_identifier` | `string` | Unique ID for the support user, or the literal string `"all"`. |
+
+### `trustedlogin/{namespace}/secret/synced` {#trustedloginnamespacesecretsynced}
+
+Fires after TrustedLogin has accepted the details of a new or extended support access. Use [`trustedlogin/{namespace}/access/created`](#trustedloginnamespaceaccesscreated) or [`trustedlogin/{namespace}/access/extended`](#trustedloginnamespaceaccessextended) if you want to know when access is granted or extended.
+
+The hook passes one array with these keys:
+
+| Key      | Type     | Description                                        |
+|----------|----------|----------------------------------------------------|
+| `url`    | `string` | The site URL, as returned by `get_site_url()`      |
+| `action` | `string` | `create` for new access, or `extend` for extended access |
 
 ### `trustedlogin/{namespace}/lockdown/after` {#trustedloginnamespacelockdownafter}
 
@@ -265,6 +292,18 @@ Metadata is transferred and stored in plain text. **Do not add any unencrypted s
 |-------------|-----------------------|-------------------------------------------|
 | `$metadata` | `array`               | `[]` (empty array)                        |
 | `$config`   | `TrustedLogin\Config` | Current TrustedLogin configuration object |
+
+### `trustedlogin/{namespace}/audit/trust_proxy_ip_headers` {#trustedloginnamespaceaudittrustproxyipheaders}
+
+Whether to read the visitor's IP address from the `CF-Connecting-IP` and `X-Forwarded-For` headers when the Client reports a failed support login. Added in 1.10.0.
+
+:::warning
+Return `true` only if the site is behind a proxy, such as Cloudflare, that replaces these headers. Otherwise, anyone can send a false IP address.
+:::
+
+| Key                    | Type   | Default | Description                                                          |
+|------------------------|--------|---------|----------------------------------------------------------------------|
+| `$trust_proxy_headers` | `bool` | `false` | Whether to use the proxy headers. If `false`, uses `REMOTE_ADDR`. |
 
 ### `trustedlogin/{namespace}/logging/enabled` {#trustedloginnamespaceloggingenabled}
 
