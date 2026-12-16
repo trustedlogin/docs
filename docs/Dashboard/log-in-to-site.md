@@ -25,6 +25,10 @@ Sites are removed from the list when access ends. If you don't see the one you n
 
 Click **Log in** next to the site. The customer's WordPress dashboard opens in a new tab, and you're logged in as a temporary support user.
 
+The dashboard is in the language you use on the WordPress site where you run the Connector, if the customer's site has that language. This needs Connector 2.2.0 or later on your site, and WordPress 4.7 or later and TrustedLogin Client 1.12.0 or later on the customer's site.
+
+![The WordPress dashboard of a customer whose site is in English. The menu and the rest of the dashboard are in German, the support agent's language.](/img/guides/log-in-to-site/03-dashboard-in-agents-language.png)
+
 If you see a dash instead of **Log in**, your team has no REST API endpoint. An owner or admin can add it in [Team settings](team-settings.md#team-identity).
 
 ## 3. Revoke access when you're done
