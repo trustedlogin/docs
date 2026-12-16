@@ -103,6 +103,7 @@ const config = {
           { from: '/Guides/auto-reload',             to: '/Dashboard/auto-reload' },
           // The README of @trustedlogin/grant-access on npm links here.
           { from: '/Connector/grant-access',         to: '/grant-access' },
+          { from: '/Connector/encrypted-messages',   to: '/security' },
           // Our plugins link to these.
           { from: '/Connector',                      to: '/Connector/intro' },
           { from: '/Client',                         to: '/Client/intro' },
