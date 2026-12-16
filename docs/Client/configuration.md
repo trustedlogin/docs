@@ -275,6 +275,8 @@ Use a locale that WordPress knows, such as `en_US`, `fr_FR` or `ja`. Two things 
 
 Agents who log in to the same customer site share one support user, so each login sets the language again.
 
+The Client doesn't include translations, so its own messages, such as the notice after login, stay in English.
+
 This needs WordPress 4.7 or later on the customer's site. Earlier versions always show the site's language.
 
 To choose the language with code, use the [`trustedlogin/{namespace}/support_user/locale` filter](/Client/hooks#trustedloginnamespacesupport_userlocale).
