@@ -36,7 +36,7 @@ Type the role's short name, which the box shows you, then click **Grant**.
 | Permission | What people with the role can do |
 | --- | --- |
 | **Sign in to client sites** | Log in to customer sites from the **Access Key Log-In** page. The role also needs to be [picked for your team](#log-in-to-customer-sites). |
-| **View login activity** | Open the **Login Activity** page and see support logins for the teams their role supports. |
+| **View login activity** | Open the **Login Activity** page and see support logins for the teams their role supports. In version 2.1.0 and later, the page also shows [why a login failed](./troubleshooting.md#login-failed). |
 | **Create secrets** | Send [one-time secrets](./secrets.md). They can't see a secret again after they create it. |
 | **Manage secrets** | See the list of secrets and its history, and revoke secrets. To send secrets too, the role also needs **Create secrets**. |
 
