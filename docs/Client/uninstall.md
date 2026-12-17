@@ -33,6 +33,8 @@ try {
 	\ProBlockBuilder\TrustedLogin\Client::uninstall( 'pro-block-builder' );
 } catch ( \Exception $exception ) {
 	error_log( 'TrustedLogin cleanup failed: ' . $exception->getMessage() );
+} catch ( \Error $error ) {
+	error_log( 'TrustedLogin cleanup failed: ' . $error->getMessage() );
 }
 ```
 
