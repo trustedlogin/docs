@@ -30,6 +30,22 @@ Note: There's currently no way for Help Scout to dynamically insert the customer
 
 ![Help Scout Saved Reply](/img/client/saved-reply.png)
 
+#### Sites that hide the login page {#hidden-login-page}
+
+Some security plugins, such as WPS Hide Login and All In One WP Security, move the login page to another address. On these sites, a link to `wp-login.php` shows "Page not found".
+
+Ask the customer to use their WordPress dashboard instead:
+
+1. Log in to the site the usual way.
+2. Open the **Grant Support Access** page: `https://example.com/wp-admin/admin.php?page=grant-YOUR-NAMESPACE-access`
+3. Grant access, then send you the access key.
+
+![The Grant Support Access page in a customer's WordPress dashboard, with the Grant Pro Block Builder Access button.](/img/client/grant-support-access/01-grant-support-access-in-dashboard.png)
+
+You can add `&ref=YOUR-REFERENCE-ID` to this address too. The page isn't there if your configuration sets [`menu/slug`](/Client/configuration) to `false`.
+
+See [The Grant Support Access screen shows "Page not found"](/Client/troubleshooting#page-not-found) for who can open the screen on these sites.
+
 ### 2. Integrating with your support form
 
 If you have a support form on your website, you can add a TrustedLogin field to proactively request access support while customers are creating their support ticket. This is a great way to streamline the process and make it easier for customers to grant access.

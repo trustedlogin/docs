@@ -160,6 +160,26 @@ Wrapping the instantiation in a try/catch block ensures that the site won't cras
 
 ------
 
+## WordPress versions {#wordpress-versions}
+
+| The customer's WordPress | Granting and using access | Removing access |
+|---|---|---|
+| 5.2 or later | Works | Works |
+| 4.5 to 5.1 | Works if your plugin includes [two extra Composer packages](/Client/integration-prompt#2-wordpress-45-support-only-if-needed) | Works, with the same packages |
+| 4.1 to 4.4 | The Grant Support Access screen asks the customer to update WordPress | Works, with the same packages |
+
+Access is removed when it expires, when someone revokes it, and when your plugin calls [`Client::uninstall()`](/Client/uninstall).
+
+Since Client 1.12.0, you can check the version before you show your own link to the Grant Support Access screen:
+
+```php
+if ( \ProBlockBuilder\TrustedLogin\Client::is_wp_supported() ) {
+    // Show your "Grant support access" link.
+}
+```
+
+If your code calls `grant_access()` on a version earlier than 4.5, it gets a `WP_Error` with the code `unsupported_wordpress`.
+
 ## Advanced
 
 ### Testing on local environments {#testing-on-local-environments}
@@ -227,6 +247,9 @@ $config = [
     ],
     'role' => 'editor',
     'clone_role' => false,
+    'support_user' => [
+        'locale' => 'en_US', // The language agents see when their own can't be used.
+    ],
     'menu' => [
         'slug' => 'example', // This is the `page` attribute of top-level menu item (eg: `admin.php?page=example`).
         'title' => esc_html__( 'Grant Site Access', 'pro-block-builder' ),
@@ -235,7 +258,6 @@ $config = [
         'url' => 'https://hooks.zapier.com/hooks/catch/12345/example/silent/', // Zapier webhook URL.
         'debug_data' => true,
         'create_ticket' => true,
-        'format' => 'json', // Use 'json' to send JSON-formatted requests instead of form-encoded.
     ],
 ];
 ```
@@ -271,11 +293,11 @@ $config = [
 | `paths/js`              | `string`                | Where to load JS assets from. By default, the bundled TrustedLogin JS file will be used. Must be local to comply with WordPress.org.                                                                                                                                                                                                                                                                                                                                                                               | `{plugin_dir_url() to Config.php}/assets/trustedlogin.js`                                                                                                |           |
 | `reassign_posts`        | `bool`                  | When the Support User is revoked, should posts & pages be re-assigned to a site administrator? If `false`, posts and pages created by the user will be deleted. Passed as the second argument to [the `wp_delete_user()` function](https://developer.wordpress.org/reference/functions/wp_delete_user/). <br/><br/>When `reassign_posts` setting is enabled, TrustedLogin will attempt to assign posts created by the user to the best-guess administrator: the user with the longest-active `administrator` role. | `true`                                                                                                                                                   |           |
 | `require_ssl`           | `bool`                  | Whether to use TrustedLogin when the site isn't served over HTTPS. TrustedLogin will still work, but the requests may not be secure. If `false`, the TrustedLogin "Grant Access" button will take users to the `vendor/support_url` URL directly.                                                                                                                                                                                                                                                                  | `true`                                                                                                                                                   |           |
+| `support_user/locale`   | `string`                | The language support agents see in the customer's WordPress admin when their own language can't be used. A WordPress locale such as `en_US` or `de_DE_formal`. An empty string uses the site's language. See [Support user language](#support-user-language). Added in 1.12.0.                                                                                                                                                                                                                                     | `''` (empty string)                                                                                                                                      |           |
 | `terms_of_service/url`  | `null`,`string`         | The URL to the vendor's Terms of Service. If defined, a message "By granting access, you agree to the Terms of Service." will be added below the Grant Access button. Added in 1.6.0.                                                                                                                                                                                                                                                                                                                              | `null`                                                                                                                                                   |           |
 | `webhook/url`           | `string`                | If defined, TrustedLogin will send a `POST` request to the defined URL. Must be a valid URL if defined. See the Webhooks section below.                                                                                                                                                                                                                                                                                                                                                                            | `null`                                                                                                                                                   |           |
 | `webhook/debug_data`    | `bool`                  | Whether to show the user an opt-in consent checkbox to send debugging data (the Site Health report) to the Webhook. Only relevant if `webhook/url` is defined and a valid URL.                                                                                                                                                                                                                                                                                                                                     | `false`                                                                                                                                                  |           |
 | `webhook/create_ticket` | `bool`                  | Whether to show the user a form to send a message to support via the Webhook. Only relevant if `webhook/url` is defined and a valid URL.                                                                                                                                                                                                                                                                                                                                                                           | `false`                                                                                                                                                  |           |
-| `webhook/format`        | `string`                | The format to use when sending webhook data: `'form'` (default) for form-encoded data, or `'json'` for JSON-encoded data with `Content-Type: application/json` header. JSON format is useful for endpoints expecting JSON payloads and also helps avoid false positive XSS blocks from security plugins. Added in 1.9.1.                                                                                                                                                                                            | `'form'`                                                                                                                                                 |           |
 
 
 ## Logging {#logging}
@@ -420,6 +442,41 @@ The following capabilities are never allowed when creating users through Trusted
 
 A goal for TrustedLogin is to instill confidence in the end user that they are not creating security holes when granting
 support access to their site.
+
+## Support user language {#support-user-language}
+
+Use the `support_user/locale` setting to choose the language your support agents see in the customer's WordPress admin. Added in 1.12.0.
+
+```php
+'support_user' => [
+    'locale' => 'en_US',
+],
+```
+
+Each time an agent logs in, the Client uses the first of these it can:
+
+1. **The agent's own language**, when the customer's site has it. Your site sends this language if it runs TrustedLogin Connector 2.2.0 or later. If the site only has another version of the language, the agent sees that one: an agent who uses German (Austria) sees German (Germany). English is always available.
+2. **The `support_user/locale` setting.**
+3. **The site's language.**
+
+With an earlier version of the Connector, the setting decides the language for every agent.
+
+![The WordPress dashboard of a bakery whose site is in German. The menu and the message for the support agent are in English.](/img/client/support-user-language/01-english-admin-on-german-site.png)
+
+Use a locale that WordPress knows, such as `en_US`, `fr_FR` or `ja`. Two things to know about the value:
+
+- The Client doesn't check whether the customer's site has the language. If it doesn't, WordPress shows English.
+- A value that isn't written like a WordPress locale, such as `en-US`, is ignored. An agent whose own language isn't available then sees the site's language, and the Client writes a warning to its [log](#logging).
+
+Agents who log in to the same customer site share one support user, so each login sets the language again.
+
+Everything an agent does in the customer's WordPress admin runs in the agent's language. If a plugin saves text or sends an email while the agent works, that text can be in the agent's language too. To have agents work in the site's language instead, [return an empty string from the filter](/Client/hooks#trustedloginnamespacesupport_userlocale).
+
+The Client doesn't include translations, so its own messages, such as the notice after login, stay in English.
+
+This needs WordPress 4.7 or later on the customer's site. Earlier versions always show the site's language.
+
+To choose the language with code, use the [`trustedlogin/{namespace}/support_user/locale` filter](/Client/hooks#trustedloginnamespacesupport_userlocale).
 
 ## Webhooks {#webhooks}
 
@@ -1027,6 +1084,26 @@ table in the Dashboard, as well as in a list of site roles.
 | `$display_name` | `string`              | `'%s Support'`                            | A string prepared for localization where `%s` is replaced by the `vendor/title` configuration setting (for example, "Acme Support"). |
 | `$config`       | `TrustedLogin\Config` | Current TrustedLogin configuration object |
 
+### `trustedlogin/{namespace}/support_user/locale` {#trustedloginnamespacesupport_userlocale}
+
+Change the language a support agent sees in the customer's WordPress admin. Runs each time an agent logs in. Added in 1.12.0.
+
+Return a WordPress locale such as `en_US` or `de_DE_formal`, or an empty string to use the site's language. If the customer's site doesn't have the language you return, WordPress shows English. Any value that isn't written like a WordPress locale uses the site's language.
+
+See [Support user language](/Client/configuration#support-user-language) for how the default is chosen.
+
+| Key                 | Type                  | Default                                                                                              | Description                                                                                                                                       |
+|---------------------|-----------------------|------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
+| `$locale`           | `string`              | The agent's language if the site has it, otherwise the `support_user/locale` setting                 | The language the agent will see. An empty string uses the site's language.                                                                        |
+| `$config`           | `TrustedLogin\Config` | Current TrustedLogin configuration object                                                            | The configuration of the Client.                                                                                                                  |
+| `$requested_locale` | `string`              | `''` (empty string)                                                                                  | The agent's language, as sent by your site (TrustedLogin Connector 2.2.0 or later). An empty string if none was sent or it isn't a valid locale. |
+
+#### Example: always show agents the site's language
+
+```php
+add_filter( 'trustedlogin/pro-block-builder/support_user/locale', '__return_empty_string' );
+```
+
 ### `trustedlogin/{namespace}/license_key` {#trustedloginnamespacelicense_key}
 
 Modify the license key assigned to the current user. This should ideally be defined using the `auth/license_key`
@@ -1056,18 +1133,22 @@ This filter exists to modify parameters added to that URL.
 
 ### `trustedlogin/{namespace}/login_feedback/allowed_referer_urls` {#trustedloginnamespaceloginfeedbackallowedrefererurls}
 
-Trusted URLs whose **hosts** are accepted as the `Referer` of a failed support-login POST. When a match is found, the matched URL — not the raw Referer — is rendered as the "Go back" link on the feedback screen, so an attacker who forges a matching host still can't control the path or query string.
+The URLs the Client can send a support agent back to after a failed login. Added in 1.10.0.
 
-Vendors with multiple surfaces (marketing site, support portal, white-label domains, staging) should add their additional URLs here.
+When a login fails, the Client compares the host of the page the agent came from with the host of each URL. The agent goes to the first URL that matches, with `?tl_attempt=` added (Client 1.12.0 or later). If no URL matches, the agent sees a message on the customer's site instead. See [Login-feedback flow](/Client/login-feedback-flow) for both.
+
+Add a URL if you run the Connector on a site that isn't your `vendor/website` or `vendor/support_url`.
+
+This list also sets which sites are told that a customer [revoked access](/grant-access#revoke-and-the-allowed-hosts).
 
 :::tip
-Return an empty array to disable the "Go back" link entirely.
+Return an empty array to never send agents back.
 :::
 
-| Key             | Type                  | Default                                                                  | Description                                                                              |
-|-----------------|-----------------------|--------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
-| `$default_urls` | `string[]`            | `[ 'vendor/website', 'vendor/support_url', home_url() ]` (non-empty values only) | Allowed URLs. Only the host component is compared; full URL is rendered as the link. |
-| `$config`       | `TrustedLogin\Config` | Current TrustedLogin configuration object                                | Useful for namespace-aware extension.                                                    |
+| Key             | Type                  | Default                                                                          | Description                                                                          |
+|-----------------|-----------------------|----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
+| `$default_urls` | `string[]`            | `[ 'vendor/website', 'vendor/support_url', home_url() ]` (non-empty values only) | Allowed URLs. Only the host is compared, and the agent is sent to the URL you list. |
+| `$config`       | `TrustedLogin\Config` | Current TrustedLogin configuration object                                        | The configuration of the Client.                                                     |
 
 #### Example: allow a support portal on a different domain
 
@@ -1077,6 +1158,24 @@ add_filter( 'trustedlogin/pro-block-builder/login_feedback/allowed_referer_urls'
     $urls[] = 'https://status.problockbuilder.com';
     return $urls;
 }, 10, 2 );
+```
+
+### `trustedlogin/{namespace}/login_screen/redirect_url` {#trustedloginnamespacelogin_screenredirect_url}
+
+Change or turn off the redirect to the Grant Support Access screen on [sites that hide the login page](/Client/troubleshooting#page-not-found). Added in 1.12.0.
+
+Security plugins such as WPS Hide Login and All In One WP Security move the login page, and `wp-login.php` shows "Page not found". When a logged-in administrator comes from your website to grant access on one of these sites, the Client sends them to the site's own login page, where the Grant Support Access screen opens.
+
+The filter runs only when the Client is about to send the administrator there.
+
+| Key    | Type     | Default                                                            | Description                                                                                                                                                                                                                                                                              |
+|--------|----------|--------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `$url` | `string` | The site's login page, with the parameters of the Grant Access request | Where to send the administrator. Return an empty string to turn the redirect off. The URL must be on a host that [`wp_validate_redirect()`](https://developer.wordpress.org/reference/functions/wp_validate_redirect/) allows. Any other URL also turns the redirect off. |
+
+#### Example: turn the redirect off
+
+```php
+add_filter( 'trustedlogin/pro-block-builder/login_screen/redirect_url', '__return_empty_string' );
 ```
 
 ### `trustedlogin/{namespace}/envelope/meta` {#trustedloginnamespaceenvelopemeta}
@@ -1115,9 +1214,9 @@ array!
 
 ### `trustedlogin/{namespace}/webhook/request_args` {#trustedloginnamespacewebhookrequest_args}
 
-Filter the arguments passed to `wp_remote_post()` when the Client sends a webhook. Added in 1.9.1.
+Filter the arguments passed to `wp_remote_post()` when the Client sends a webhook. Added in 1.10.0.
 
-Since 1.9.1 the Client JSON-encodes the webhook body and sends `Content-Type: application/json` by default. This avoids false-positive XSS blocks from security plugins (Wordfence, etc.) that flagged the legacy `debug_data=…` form-encoded body. The TrustedLogin Connector's REST endpoint accepts both shapes, so the change is drop-in. Use this filter if your custom webhook receiver requires a different shape or additional headers (e.g. a bearer token).
+Since 1.10.0 the Client JSON-encodes the webhook body and sends `Content-Type: application/json` by default. This avoids false-positive XSS blocks from security plugins (Wordfence, etc.) that flagged the legacy `debug_data=…` form-encoded body. The TrustedLogin Connector's REST endpoint accepts both shapes, so the change is drop-in. Use this filter if your custom webhook receiver requires a different shape or additional headers (e.g. a bearer token).
 
 | Key            | Type     | Default                                                                                                  | Description                                                                                     |
 |----------------|----------|----------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
@@ -1129,7 +1228,7 @@ Since 1.9.1 the Client JSON-encodes the webhook body and sends `Content-Type: ap
 
 ```php
 add_filter( 'trustedlogin/pro-block-builder/webhook/request_args', function ( $args, $webhook_url, $data ) {
-    // Pre-1.9.1 shape: WP form-encodes the array body automatically.
+    // Pre-1.10.0 shape: WP form-encodes the array body automatically.
     return array( 'body' => $data );
 }, 10, 3 );
 ```
@@ -1336,12 +1435,12 @@ menu:
   position:               # optional
 webhook:                  # set to "omit" or fill out the block below
   url:
-  format: form            # form (SDK default) or json (recommended for sites behind WAFs)
   debug_data: false
   create_ticket: false
 terms_of_service_url:     # optional; adds the ToS line under the button
 license_key:              # optional; maps to auth/license_key — only set if you want help-desk widgets to look the user up by license rather than by an opaque hash
-sodium_polyfill: false    # true ONLY if your plugin supports WP 4.1–5.1; see "WordPress 4.1+ support" below
+support_user_locale:      # optional; WordPress locale agents see when their own language can't be used, e.g. en_US (Client 1.12.0+)
+sodium_polyfill: false    # true ONLY if your plugin supports WP 4.5–5.1; see "WordPress 4.5+ support" below
 ```
 
 ## Inputs (with rules and gotchas)
@@ -1380,11 +1479,13 @@ sodium_polyfill: false    # true ONLY if your plugin supports WP 4.1–5.1; see 
     - `null` — adds a new top-level menu (only correct if your plugin has no admin presence of its own).
     - `false` — registers no menu. **Use this when you embed the form inline in your own settings page**, otherwise you'll have two entry points for the same UI.
 
-12. **Webhook (optional).** `webhook.format`: `'form'` is the SDK default (URL-encoded body). `'json'` was added in 1.9.1 and is preferred — JSON request bodies don't trip WAF XSS heuristics on form-encoded payloads. Use `json` unless your endpoint can only parse `application/x-www-form-urlencoded`.
+12. **Webhook (optional).** The SDK sends the data as JSON (Client 1.10.0 or later). There is no setting for the format. If your endpoint can only parse `application/x-www-form-urlencoded`, use the `trustedlogin/{namespace}/webhook/request_args` filter (3 arguments: `$args`, `$webhook_url`, `$data`) to return `array( 'body' => $data )`.
 
 13. **`terms_of_service_url`** — optional. Adds the line "By granting access, you agree to the Terms of Service" under the button.
 
 14. **`license_key`** — optional. Maps to the SDK's `auth/license_key` config. The SaaS uses this as the lookup key when a help-desk widget asks "does this customer have an active grant?". If unset, the SDK generates an opaque hash and uses that instead — which is fine for most integrations. Only set this if your support stack already keys off license keys.
+
+15. **`support_user_locale`** (optional, Client 1.12.0 or later). A WordPress locale such as `en_US` or `de_DE_formal`. The SDK shows each support agent the customer's WordPress admin in their own language when it can. This is the language to use when it can't. If unset, agents see the site's language. `en_US` works on every site.
 
 If the integrator hasn't decided on something optional, omit it entirely — do not pass empty strings.
 
@@ -1496,9 +1597,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
   Audit blocks are only triggered on `install` / `update`, not at runtime, so customers never see them — but they will wedge your build until resolved.
 
-### 2. WordPress 4.1+ support (only if needed)
+### 2. WordPress 4.5+ support (only if needed)
 
-The SDK uses libsodium. WordPress 5.2+ ships sodium natively — if your plugin's minimum WP is 5.2, skip this section. If you support WP 4.1–5.1, add to `require`:
+The SDK uses libsodium. WordPress 5.2+ ships sodium natively — if your plugin's minimum WP is 5.2, skip this section. If you support WP 4.5–5.1, add to `require`:
 
 ```json
 "paragonie/random_compat": "<9.99",
@@ -1506,6 +1607,8 @@ The SDK uses libsodium. WordPress 5.2+ ships sodium natively — if your plugin'
 ```
 
 These also need to be Strauss-namespaced — add them to `extra.strauss.packages`.
+
+Customers can grant access on WP 4.5 or later. On WP 4.1–4.4 the SDK still removes access it granted (at expiry, on revoke and in `Client::uninstall()`), but the Grant Support Access screen asks the customer to update WordPress, and `grant_access()` returns a `WP_Error` with the code `unsupported_wordpress`. If your plugin supports those versions and has its own links to that screen, show them only when `Client::is_wp_supported()` returns `true` (Client 1.12.0 or later).
 
 ### 3. CSS namespacing
 
@@ -1566,7 +1669,7 @@ YAML → PHP mappings worth flagging:
 - YAML `menu.parent` → PHP `menu.slug`. The SDK uses "slug" but it really means "parent admin page slug" — renamed in YAML for clarity.
 - YAML `terms_of_service_url` → PHP `terms_of_service.url`.
 - YAML `license_key` → PHP `auth.license_key` (sibling of `auth.api_key`).
-- YAML `webhook.format` → PHP `webhook.format` (no rename, just nested).
+- YAML `support_user_locale` → PHP `support_user.locale`.
 - Omit any optional block entirely — don't pass empty arrays or empty strings.
 
 Validation rules to know:
@@ -1619,7 +1722,7 @@ The page slug defaults to `grant-{namespace}-access`, so the admin URL is `wp-ad
 
 **Customer-facing URL (independent of menu placement).**
 
-`wp-login.php?action=trustedlogin&ns={namespace}&ref={ticket_id}` works regardless of menu config — it's the SDK's login-screen endpoint, not an admin page. Pair with a Help Scout / Zendesk saved reply that injects `&ref={%conversation.number%}` so each grant ties back to a ticket. This is the URL to give customers in support emails.
+`wp-login.php?action=trustedlogin&ns={namespace}&ref={ticket_id}` works regardless of menu config — it's the SDK's login-screen endpoint, not an admin page. Pair with a Help Scout / Zendesk saved reply that injects `&ref={%conversation.number%}` so each grant ties back to a ticket. This is the URL to give customers in support emails. The exception is a site that hides its login page (WPS Hide Login, or "Rename login page" in All In One WP Security): there, the customer logs in to their site and opens the Grant Support Access page in their dashboard instead.
 
 **Position.**
 
@@ -1642,6 +1745,7 @@ Filters worth knowing about (don't apply unless asked):
 - `trustedlogin/{namespace}/support_role/display_name` — rename the role as shown to admins.
 - `trustedlogin/{namespace}/webhook/request_args` — add auth headers / bearer tokens to webhook calls.
 - `trustedlogin/{namespace}/login_feedback/allowed_referer_urls` — add cross-domain support portals.
+- `trustedlogin/{namespace}/support_user/locale`: choose the language support agents see (Client 1.12.0 or later).
 
 The "advanced internal use" filters (`api_url`, `vendor_public_key`, `meets_ssl_requirement`) are **off-limits** unless I explicitly ask — they exist for the SDK's own tests.
 
@@ -1726,102 +1830,92 @@ Markdown: https://docs.trustedlogin.com/Client/login-feedback-flow.md
 
 # Login-feedback flow
 
-When a support agent clicks a TrustedLogin access-key link, the Client SDK opens the customer's site and either logs them in or blocks the request. Each outcome now shows the agent a clear, actionable message instead of silently landing on the home page — while still refusing to leak anything useful to an attacker probing the login.
-
-This page walks through every outcome an agent or admin can see.
+When a support agent logs in to a customer's site, the Client SDK on that site either logs them in or refuses the login. This page shows what the agent sees in each case, and what to do next.
 
 ---
 
-## 1. Agent grants access
+## 1. The customer grants access {#1-agent-grants-access}
 
-The vendor enters the customer's site URL into the TrustedLogin form and clicks **Grant Access**.
+The customer opens the **Grant Support Access** screen on their own site and clicks the button to grant access. [Using TrustedLogin](/Client/usage) lists the ways to send them there.
 
-![TrustedLogin grant form — before submit](/img/client/login-feedback/01-vendor-grant-form.png)
+![The Grant Support Access screen for Pro Block Builder, with the Grant Pro Block Builder Access button.](/img/client/login-feedback/01-grant-support-access.png)
 
-Once the grant succeeds, the form shows the access key and a **Revoke** affordance.
-
-![TrustedLogin grant form — after grant](/img/client/login-feedback/02-vendor-after-grant.png)
-
-The vendor hands the access key to the agent (or uses the access-key login link themselves). The rest of this page follows the agent as they land on the customer site.
+Your team gets an access key. An agent uses it on the **Access Key Log-In** page of your Connector site, or clicks a login link in your help desk. The rest of this page follows the agent to the customer's site.
 
 ---
 
 ## 2. Success — lands in wp-admin with a banner
 
-When the login succeeds, the agent is dropped into wp-admin with a dismissible success banner above the dashboard.
+When the login succeeds, the agent lands in wp-admin with a success banner above the dashboard. The agent can dismiss it.
 
-![Success banner on wp-admin](/img/client/login-feedback/03-success-banner.png)
+![The WordPress dashboard with a green banner that says you are logged in as a Pro Block Builder support user, and when access expires.](/img/client/login-feedback/03-success-banner.png)
 
 **Banner copy:** "You are logged in as a *\<vendor name\>* support user. Access expires in 7 days."
 
-The banner is only shown to the freshly-logged-in support user — regular admins never see it, even if they construct the URL directly.
+Only the support user sees the banner.
 
 ---
 
 ## 3. Already-logged-in edge case
 
-> **Heads-up:** it's possible to hit a TrustedLogin access link while already signed in to the target site — for example, an admin was testing something, then clicked their own grant link. When this happens, TrustedLogin does **not** swap their session for a support user. The existing login stays put and a calm info notice explains what happened.
+An agent may already be signed in to the customer's site when they use an access key. For example, they tested something as an administrator, then clicked the login link. TrustedLogin does **not** switch them to the support user. They stay signed in as they were, and a notice explains what happened.
 
-![Already-logged-in info notice](/img/client/login-feedback/04-already-logged-in.png)
+![The WordPress dashboard with a blue notice that says the support login was skipped because you were already signed in as Maya Flores.](/img/client/login-feedback/04-already-logged-in.png)
 
 **Notice copy:** "You were already signed in as *\<display name\>*, so the support login was skipped. You can grant or revoke access as usual."
 
 ---
 
-## 4. Security-check failure
+## 4. The customer's site refuses the login {#4-security-check-failure}
 
-If the request fails a security check (unknown identifier, site in lockdown, brute-force threshold tripped), the agent sees a generic failure screen.
+When the site can't complete the login, the agent sees this message:
 
-![Security-check failed](/img/client/login-feedback/05-security-check-failed.png)
+![A page on the customer's site that says Support login could not complete, and to return to your support tool to try again.](/img/client/login-feedback/05-support-login-could-not-complete.png)
 
-**Message copy:** "This login request was blocked for security reasons. If this continues, please contact your support provider."
+**Message copy:** "Support login could not complete. Return to your support tool to try again."
 
-The screen offers three navigation options:
+The usual causes are:
 
-- **← Go back** — sends the agent back to the vendor surface they came from (see [§6 below](#6-the-go-back-link)).
-- **Contact support** — links to the `vendor/support_url` configured in the integrator's setup.
-- A back-to-site link so the agent can exit cleanly.
+- **The site didn't get an answer from TrustedLogin.** The site asks TrustedLogin to confirm each login.
+- **The site is in [lockdown mode](/Client/security#lockdown-mode).** It refuses support logins for 20 minutes.
+- **The support user is no longer on the site.** The customer needs to grant access again.
+- **Access has expired, and the agent can't be sent back to your site.** See [§6](#6-the-go-back-link).
 
-The message is deliberately vague. The exact reason (which check failed, which identifier was tried, what the endpoint was) is never surfaced in the UI, in the URL, or in the page source — an attacker probing the form learns nothing from the response.
-
----
-
-## 5. Login failed (access expired)
-
-Same screen, different cause: the identifier was recognized but the support user's access has expired or was already used.
-
-![Login failed](/img/client/login-feedback/06-login-failed.png)
-
-**Message copy:** "Support access could not be started. The access key may have expired or already been used."
-
-The copy is different from §4 because the real-world cause for this branch is usually expiry or a one-time key that's already been used — both of which the agent can act on by asking for a fresh access key.
+If [logging](/Client/configuration#logging) is on, the Client writes the reason to the log on the customer's site.
 
 ---
 
-## 6. The "Go back" link
+## 5. Login failed (access expired) {#5-login-failed-access-expired}
 
-The **← Go back** link on the failure screens returns the agent to wherever they started the support flow — a vendor dashboard, a help portal, a ticket page. Getting this link right while keeping it safe is why this section exists.
+When access has expired, the customer's site sends the agent back to your site. The **Login Activity** page of the Connector then shows why the login failed and what to do next.
+
+![The Login Activity page with a message that the login to example.com failed. It says to ask the customer to grant access again, then log in with the new access key.](/img/connector/login-activity/failed-login.png)
+
+This needs Client 1.12.0 or later on the customer's site, and version 2.1.0 or later of the [Connector plugin](/Connector/intro) on yours. [The customer's site refuses the login](/Connector/troubleshooting#login-failed) explains the message and who can see it.
+
+---
+
+## 6. Where the agent is sent back {#6-the-go-back-link}
 
 ### Default behavior
 
-By default, a Go-back link is shown whenever the agent arrived from one of three trusted surfaces:
+The Client compares the host of the page the agent came from with the hosts of these URLs:
 
-- the `vendor/website` URL in the integrator's Client config,
-- the `vendor/support_url` URL in the integrator's Client config,
+- the `vendor/website` URL in your Client configuration,
+- the `vendor/support_url` URL in your Client configuration,
 - the customer's own site (`home_url()`).
 
-If the agent arrived from somewhere else — or from nowhere at all (direct URL, email client, automation) — the Go-back link is simply omitted. The rest of the failure screen still works.
+The agent is sent to the first URL that matches, with `?tl_attempt=` added. The Connector on that site uses it to find the failed login.
 
-### 6a. Multi-surface vendors — extending the allowlist
+### 6a. Add more sites {#6a-multi-surface-vendors--extending-the-allowlist}
 
-Vendors that run support from multiple surfaces (marketing site, help portal, white-label domains, staging environments) can add extra trusted URLs using the `login_feedback/allowed_referer_urls` filter:
+If your Connector runs on another site, such as a help portal, add its URL with the `login_feedback/allowed_referer_urls` filter:
 
 ```php
 add_filter(
     'trustedlogin/pro-block-builder/login_feedback/allowed_referer_urls',
     function ( $urls, $config ) {
-        $urls[] = 'https://support.vendor.test/portal';
-        $urls[] = 'https://status.vendor.test';
+        $urls[] = 'https://portal.example.com/support';
         return $urls;
     },
     10,
@@ -1829,37 +1923,21 @@ add_filter(
 );
 ```
 
-Agents arriving from any of those hosts will see a working Go-back link. When the link is rendered, it points to the **configured** URL (e.g. `https://support.vendor.test/portal`) — not whatever deep path or query string the agent's browser actually sent:
-
-![Go-back link points at filter-added URL — deep path and query are discarded](/img/client/login-feedback/08-goback-filter-extended.png)
+Agents who come from `portal.example.com` are then sent back to `https://portal.example.com/support`.
 
 Full reference: [`trustedlogin/{namespace}/login_feedback/allowed_referer_urls`](./hooks.md#trustedloginnamespaceloginfeedbackallowedrefererurls).
 
-### 6b. Spoofed origin — Go-back is quietly omitted
+### When the agent isn't sent back {#6c-no-origin-at-all}
 
-An attacker can forge the header the browser sends to claim the agent came from, say, `evil.example`. TrustedLogin compares the claimed origin against the allowlist, finds no match, and **does not show a Go-back link at all**. The attacker-chosen host appears nowhere on the page, so the attacker can't use the failure screen as a phishing surface.
+The agent sees the message in [§4](#4-security-check-failure) instead when:
 
-![Spoofed origin → Go-back link absent, no leaked attacker host](/img/client/login-feedback/09-goback-spoof-rejected.png)
-
-### 6c. No origin at all
-
-Direct URL, copy/paste, script-driven POST — sometimes there's no origin to go back to. The failure screen renders without the Go-back link; **Contact support** and the back-to-site link remain.
-
-![No origin → Go-back omitted, Contact support still present](/img/client/login-feedback/10-goback-no-referer.png)
+- the page they came from isn't on one of these hosts,
+- the browser didn't say which page they came from, or
+- the customer's site couldn't report the failed login to TrustedLogin.
 
 ### Why host-match, not URL-match
 
-Browsers vary what they send (deep paths, tracking query strings, anchor fragments). Requiring an exact URL match would break the Go-back link for real agents constantly. TrustedLogin matches on **host only** — and then renders the *configured* URL rather than the raw sent value — so legitimate flows always work and attacker-controlled data never reaches the page.
-
----
-
-## 7. Crafted URLs show nothing
-
-Anyone can construct a URL like `wp-login.php?action=trustedlogin&tl_error=login_failed` and paste it into a victim's browser. Without a matching internal signal from an actual failed login, TrustedLogin shows nothing — just the standard WordPress login form.
-
-![Crafted URL shows nothing](/img/client/login-feedback/07-crafted-url-no-message.png)
-
-This blocks the "your support login failed, click here to retry" phishing shape, where an attacker would otherwise craft a convincing fake TrustedLogin error screen.
+Browsers often send only the host of the page the agent came from, without the rest of the address. So the Client compares hosts only, and sends the agent to the URL in your settings. Hosts must match exactly: `www.example.com` and `example.com` are different hosts here.
 
 ---
 
@@ -1867,24 +1945,20 @@ This blocks the "your support login failed, click here to retry" phishing shape,
 
 | Scenario | What the agent sees |
 |---|---|
-| Malformed or probing POST | Plain home page — nothing that hints at TrustedLogin |
-| Valid grant, login succeeds | wp-admin with a green success banner |
-| Agent is already signed in | wp-admin with an info notice explaining the skip |
-| Unknown access key / lockdown | Generic "blocked for security reasons" screen |
-| Expired or already-used access key | Generic "access could not be started" screen |
-| Crafted `?tl_error=…` URL with no real failure behind it | Plain WordPress login form — nothing else |
-| Agent came from a trusted vendor surface | Go-back link points at the matched configured URL |
-| Agent came from an unknown origin | Go-back link is omitted; other actions remain |
+| Login succeeds | wp-admin with a green success banner |
+| Agent is already signed in | wp-admin with a notice that the support login was skipped |
+| Access has expired | Your **Login Activity** page, with the reason and the next step |
+| Access has expired, but the agent can't be sent back | "Support login could not complete" on the customer's site |
+| The site refuses the login for any other reason in [§4](#4-security-check-failure) | "Support login could not complete" on the customer's site |
+| The customer revoked all access before the login | The site's normal page, with no message. Ask the customer to grant access again. |
 
 ---
 
 ## Customizing for integrators
 
-The Client SDK exposes these public hooks for this flow. Full signatures and examples live in the [Client hooks reference](./hooks.md).
+The Client SDK has one public hook for this flow. Its full signature and an example are in the [Client hooks reference](./hooks.md).
 
-- [`trustedlogin/{namespace}/login_feedback/allowed_referer_urls`](./hooks.md#trustedloginnamespaceloginfeedbackallowedrefererurls) — add extra trusted URLs for the Go-back link.
-- [`trustedlogin/{namespace}/template/auth/footer_links`](./hooks.md#trustedloginnamespacetemplateauthfooter_links) — add or modify the footer links shown underneath the failure message.
-- [`trustedlogin/{namespace}/support_url/query_args`](./hooks.md#trustedloginnamespacesupport_urlquery_args) — tweak the URL parameters appended when the agent clicks **Contact support** from a failure screen.
+- [`trustedlogin/{namespace}/login_feedback/allowed_referer_urls`](./hooks.md#trustedloginnamespaceloginfeedbackallowedrefererurls): add sites the agent can be sent back to.
 
 ---
 
@@ -2222,9 +2296,13 @@ After steps 4–6, `vendor/autoload.php` resolves your prefixed classes (via the
 Follow [the directions to configure and instantiate the client](../configuration). Use your prefix:
 
 ```php
-new \ProBlockBuilder\TrustedLogin\Client(
-    new \ProBlockBuilder\TrustedLogin\Config( $config )
-);
+try {
+    new \ProBlockBuilder\TrustedLogin\Client(
+        new \ProBlockBuilder\TrustedLogin\Config( $config )
+    );
+} catch ( \Exception $exception ) {
+    error_log( $exception->getMessage() );
+}
 ```
 
 ---
@@ -2334,9 +2412,13 @@ If your plugin uses Composer for its own dependencies and already loads `vendor/
 Follow [the directions to configure and instantiate the client](../configuration). Use your prefix when referencing the namespaced classes:
 
 ```php
-new \ProBlockBuilder\TrustedLogin\Client(
-    new \ProBlockBuilder\TrustedLogin\Config( $config )
-);
+try {
+    new \ProBlockBuilder\TrustedLogin\Client(
+        new \ProBlockBuilder\TrustedLogin\Config( $config )
+    );
+} catch ( \Exception $exception ) {
+    error_log( $exception->getMessage() );
+}
 ```
 
 ---
@@ -2481,6 +2563,28 @@ First things first: make sure you have the [latest version of TrustedLogin](http
 
 Make sure you are logged in as an administrator and then add `&debug=true` to the end of the URL. That will activate Debug Mode, which shows more information about what's happening behind the scenes.
 
+### The Grant Support Access screen shows "Page not found" {#page-not-found}
+
+The customer's site probably hides its login page. WPS Hide Login does this, and so does All In One WP Security when its "Rename login page" setting is on. `wp-login.php` then shows "Page not found", and the Grant Support Access screen usually opens at that address.
+
+What the customer sees depends on how they open the screen:
+
+| The customer | What they see |
+|---|---|
+| Is logged in as someone who can add users, such as an administrator, and clicks **Grant Access** in a form on your website | The Grant Support Access screen. This needs Client 1.12.0 or later. |
+| Isn't logged in, and clicks **Grant Access** in a form on your website | "Page not found" |
+| Opens a `wp-login.php` link from anywhere else, such as an email | "Page not found", even when they're logged in |
+
+"Your website" is the site in your `vendor/website` setting. `www.` makes no difference, but another subdomain or port counts as a different site.
+
+Ask the customer to do one of these:
+
+- **Log in, then click Grant Access again.** They need to use the same browser for both.
+- **Open the page in their dashboard:** `https://example.com/wp-admin/admin.php?page=grant-YOUR-NAMESPACE-access`. They log in first, then send you the access key.
+- **Use their own login address:** `https://example.com/their-login-page/?action=trustedlogin&ns=YOUR-NAMESPACE`. If they aren't logged in, they log in first and then see the screen.
+
+Developers can change or turn off the redirect to the hidden login page with the [`login_screen/redirect_url` filter](/Client/hooks#trustedloginnamespacelogin_screenredirect_url).
+
 ### Verify the Vendor public encryption key
 
 If access keys are generated, but the keys aren't working to log into a site, it may be a mismatched Vendor public encryption key. This is the key that TrustedLogin uses to encrypt the data sent to the Vendor. If this key is incorrect, the Vendor won't be able to decrypt the data and the Grant Support Access screen won't work.
@@ -2527,7 +2631,7 @@ If those are not the same, the CSS rules will not match the HTML generated and w
 
 ## Security plugins blocking webhook requests {#security-plugins-blocking-webhooks}
 
-Some security plugins like Wordfence may block TrustedLogin webhook POST requests, flagging them as potential XSS attacks. This happens because the form-encoded POST body can trigger false positives in firewall rules.
+Some security plugins like Wordfence may block TrustedLogin webhook POST requests, flagging them as potential XSS attacks. This can happen when the data is sent as a form: a form-encoded POST body can trigger false positives in firewall rules.
 
 ### Symptoms
 
@@ -2537,30 +2641,13 @@ Some security plugins like Wordfence may block TrustedLogin webhook POST request
 
 ### Solution: Use JSON format
 
-Set the `webhook/format` configuration option to `'json'`. This sends the webhook data as JSON with a proper `Content-Type: application/json` header, which is less likely to trigger security plugin false positives.
+Since 1.10.0, the Client sends webhook data as JSON with a `Content-Type: application/json` header, which is less likely to trigger false positives. You don't need to change a setting. Check that:
 
-```php
-$config = [
-    // ...
-    'webhook' => [
-        'url'    => 'https://hooks.example.com/webhook/',
-        'format' => 'json', // Use JSON format to avoid security plugin blocks
-    ],
-];
-```
-
-Alternatively, use the filter:
-
-```php
-add_filter( 'trustedlogin/your-namespace/webhook/request_args', function( $args, $webhook_url, $data, $format ) {
-    $args['body'] = wp_json_encode( $data );
-    $args['headers']['Content-Type'] = 'application/json';
-    return $args;
-}, 10, 4 );
-```
+- your plugin or theme includes Client 1.10.0 or later, and
+- your code doesn't use the [`webhook/request_args` filter](/Client/hooks#trustedloginnamespacewebhookrequest_args) to send form-encoded data.
 
 :::note
-If your webhook endpoint is already configured to receive form-encoded data, you may need to update it to parse JSON instead when switching formats.
+If your webhook endpoint only reads form-encoded data, update it to parse JSON. Or [use the filter to send form-encoded data](/Client/hooks#webhook-form-filter-example).
 :::
 
 ## Composer-related issues with the namespacing setup
@@ -2675,8 +2762,12 @@ try {
 	\ProBlockBuilder\TrustedLogin\Client::uninstall( 'pro-block-builder' );
 } catch ( \Exception $exception ) {
 	error_log( 'TrustedLogin cleanup failed: ' . $exception->getMessage() );
+} catch ( \Error $error ) {
+	error_log( 'TrustedLogin cleanup failed: ' . $error->getMessage() );
 }
 ```
+
+If the cleanup fails, the `catch` blocks log the error and WordPress still deletes your plugin.
 
 The argument is your `vendor/namespace` value. That is enough for the default setup, but it can't tell TrustedLogin the access is gone. For that, pass your Config (next section).
 
@@ -2819,6 +2910,22 @@ Please <a href="https://example.com/wp-login.php?action=trustedlogin&amp;ns=YOUR
 Note: There's currently no way for Help Scout to dynamically insert the customer's URL, so you'll need to manually update the domain in the saved reply. We added an `[UPDATE THE DOMAIN]` reminder: the customer support agent will need to change the URL to match the customer's domain. Once the domain is updated, the agent can remove the `[UPDATE THE DOMAIN]` reminder. 
 
 ![Help Scout Saved Reply](/img/client/saved-reply.png)
+
+#### Sites that hide the login page {#hidden-login-page}
+
+Some security plugins, such as WPS Hide Login and All In One WP Security, move the login page to another address. On these sites, a link to `wp-login.php` shows "Page not found".
+
+Ask the customer to use their WordPress dashboard instead:
+
+1. Log in to the site the usual way.
+2. Open the **Grant Support Access** page: `https://example.com/wp-admin/admin.php?page=grant-YOUR-NAMESPACE-access`
+3. Grant access, then send you the access key.
+
+![The Grant Support Access page in a customer's WordPress dashboard, with the Grant Pro Block Builder Access button.](/img/client/grant-support-access/01-grant-support-access-in-dashboard.png)
+
+You can add `&ref=YOUR-REFERENCE-ID` to this address too. The page isn't there if your configuration sets [`menu/slug`](/Client/configuration) to `false`.
+
+See [The Grant Support Access screen shows "Page not found"](/Client/troubleshooting#page-not-found) for who can open the screen on these sites.
 
 ### 2. Integrating with your support form
 
@@ -3524,7 +3631,7 @@ Type the role's short name, which the box shows you, then click **Grant**.
 | Permission | What people with the role can do |
 | --- | --- |
 | **Sign in to client sites** | Log in to customer sites from the **Access Key Log-In** page. The role also needs to be [picked for your team](#log-in-to-customer-sites). |
-| **View login activity** | Open the **Login Activity** page and see support logins for the teams their role supports. |
+| **View login activity** | Open the **Login Activity** page and see support logins for the teams their role supports. In version 2.1.0 and later, the page also shows [why a login failed](./troubleshooting.md#login-failed). |
 | **Create secrets** | Send [one-time secrets](./secrets.md). They can't see a secret again after they create it. |
 | **Manage secrets** | See the list of secrets and its history, and revoke secrets. To send secrets too, the role also needs **Create secrets**. |
 
@@ -4203,6 +4310,28 @@ Open browser developer tools (F12) and check the Console tab for errors like:
 - `net::ERR_NAME_NOT_RESOLVED` - DNS issue, use hosts file
 - `net::ERR_CONNECTION_REFUSED` - Server not responding on that IP
 - `net::ERR_CONNECTION_TIMED_OUT` - Network timeout, check firewall/routing
+
+## The customer's site refuses the login {#login-failed}
+
+When a customer's site refuses a login because the access has expired, it sends the agent back to your site. The **Login Activity** page then shows why the login failed and what to do next.
+
+![The Login Activity page with a message that the login to example.com failed. It says to ask the customer to grant access again, then log in with the new access key.](/img/connector/login-activity/failed-login.png)
+
+This needs version 2.1.0 or later of the Connector plugin, and version 1.12.0 or later of the [Client SDK](/Client/intro) on the customer's site.
+
+| The message says | What to do |
+| --- | --- |
+| "Try logging in again." | Open **Access Key Log-In** and use the same access key again. |
+| "Ask the customer to grant access again, then log in with the new access key." | Wait for the new access key. The old one no longer works. |
+| "Contact the customer. Their site needs attention before you can log in." | Tell the customer what the message says about their site. |
+
+To see the reason, the agent's role needs the [**View login activity**](./permissions.md#what-each-permission-allows) permission. Agents who can only sign in to client sites go to the **Access Key Log-In** page and see a general message there.
+
+### "Support login could not complete" {#support-login-could-not-complete}
+
+Sometimes the agent stays on the customer's site and sees "Support login could not complete. Return to your support tool to try again." Wait 20 minutes, then try the same access key once more. If it still doesn't work, ask the customer to grant access again.
+
+[Login-feedback flow](/Client/login-feedback-flow#4-security-check-failure) lists what can cause this message.
 
 ## Help Scout integration not working
 
@@ -5700,7 +5829,7 @@ If you built your support form with Gravity Forms, use the [TrustedLogin field f
 
 - The customer's site runs a plugin or theme that includes the [TrustedLogin Client SDK](/Client/intro), version 1.11.0 or later.
 - Your TrustedLogin **namespace**: the `vendor/namespace` value in your [Client SDK configuration](/Client/configuration).
-- **For Revoke Access to be confirmed**, the host of the page with your form must be on the Client SDK's list of allowed hosts. See [Revoke and the allowed hosts](#revoke-and-the-allowed-hosts). Grant Access works from any host with no other change.
+- **For Revoke Access to be confirmed**, the host of the page with your form must be on the Client SDK's list of allowed hosts. See [Revoke and the allowed hosts](#revoke-and-the-allowed-hosts). Grant Access works from any host with no other change, except on [sites that hide the login page](#hidden-login-page).
 
 ## Install {#install}
 
@@ -5984,9 +6113,23 @@ To handle this, the element opens the popup at the address the customer typed an
 
 This does not work when the site blocks its REST API for visitors who are not logged in, as some security plugins do. The popup then shows the site's "Page not found" page. When the customer closes it, the element asks them to open their WordPress dashboard and paste its address from the browser's address bar. The element cuts a dashboard address (anything from `/wp-admin` on) back to the WordPress folder, so `https://example.com/wp/wp-admin/index.php` opens `https://example.com/wp/wp-login.php`.
 
-This cut needs `/wp-admin` in the address. On a site where a security plugin renamed the admin folder, the pasted address keeps the renamed path and the grant window shows "Page not found" again. The customer then needs to type the address of the folder WordPress is in, such as `https://example.com/wp`. Sites that hide `wp-login.php` itself (WPS Hide Login, or the "Rename login page" setting in All In One WP Security) show the grant screen only when the vendor's plugin bundles a TrustedLogin client SDK released after 1.11.0, the customer is already logged in to their site in the same browser, and the element runs on the vendor's website (the host set as `vendor/website` in the SDK). Otherwise the grant window shows "Page not found", whatever address is typed.
+This cut needs `/wp-admin` in the address. On a site where a security plugin renamed the admin folder, the pasted address keeps the renamed path and the grant window shows "Page not found" again. The customer then needs to type the address of the folder WordPress is in, such as `https://example.com/wp`.
 
 :::
+
+### Sites that hide the login page {#hidden-login-page}
+
+Some security plugins move the login page to another address: WPS Hide Login, and All In One WP Security when its "Rename login page" setting is on. On these sites, `wp-login.php` shows "Page not found".
+
+The popup shows the Grant Support Access screen when all of these are true:
+
+- The plugin or theme on the customer's site includes Client SDK 1.12.0 or later.
+- The customer is already logged in to their site in the same browser, as someone who can add users, such as an administrator.
+- Your form is on the website set as `vendor/website` in the Client SDK. `www.` makes no difference, but another subdomain or port counts as a different site.
+
+Otherwise the popup shows "Page not found", whatever address the customer types. Ask the customer to log in to their site, then click **Grant Access** again.
+
+They can also grant access in their WordPress dashboard, at `https://example.com/wp-admin/admin.php?page=grant-{ns}-access` (replace `{ns}` with your namespace). When they close the popup, the element shows a box where they can paste the access key.
 
 ## How replies are checked {#how-replies-are-checked}
 

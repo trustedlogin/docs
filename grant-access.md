@@ -23,7 +23,7 @@ If you built your support form with Gravity Forms, use the [TrustedLogin field f
 
 - The customer's site runs a plugin or theme that includes the [TrustedLogin Client SDK](/Client/intro), version 1.11.0 or later.
 - Your TrustedLogin **namespace**: the `vendor/namespace` value in your [Client SDK configuration](/Client/configuration).
-- **For Revoke Access to be confirmed**, the host of the page with your form must be on the Client SDK's list of allowed hosts. See [Revoke and the allowed hosts](#revoke-and-the-allowed-hosts). Grant Access works from any host with no other change.
+- **For Revoke Access to be confirmed**, the host of the page with your form must be on the Client SDK's list of allowed hosts. See [Revoke and the allowed hosts](#revoke-and-the-allowed-hosts). Grant Access works from any host with no other change, except on [sites that hide the login page](#hidden-login-page).
 
 ## Install {#install}
 
@@ -307,9 +307,23 @@ To handle this, the element opens the popup at the address the customer typed an
 
 This does not work when the site blocks its REST API for visitors who are not logged in, as some security plugins do. The popup then shows the site's "Page not found" page. When the customer closes it, the element asks them to open their WordPress dashboard and paste its address from the browser's address bar. The element cuts a dashboard address (anything from `/wp-admin` on) back to the WordPress folder, so `https://example.com/wp/wp-admin/index.php` opens `https://example.com/wp/wp-login.php`.
 
-This cut needs `/wp-admin` in the address. On a site where a security plugin renamed the admin folder, the pasted address keeps the renamed path and the grant window shows "Page not found" again. The customer then needs to type the address of the folder WordPress is in, such as `https://example.com/wp`. Sites that hide `wp-login.php` itself (WPS Hide Login, or the "Rename login page" setting in All In One WP Security) show the grant screen only when the vendor's plugin bundles a TrustedLogin client SDK released after 1.11.0, the customer is already logged in to their site in the same browser, and the element runs on the vendor's website (the host set as `vendor/website` in the SDK). Otherwise the grant window shows "Page not found", whatever address is typed.
+This cut needs `/wp-admin` in the address. On a site where a security plugin renamed the admin folder, the pasted address keeps the renamed path and the grant window shows "Page not found" again. The customer then needs to type the address of the folder WordPress is in, such as `https://example.com/wp`.
 
 :::
+
+### Sites that hide the login page {#hidden-login-page}
+
+Some security plugins move the login page to another address: WPS Hide Login, and All In One WP Security when its "Rename login page" setting is on. On these sites, `wp-login.php` shows "Page not found".
+
+The popup shows the Grant Support Access screen when all of these are true:
+
+- The plugin or theme on the customer's site includes Client SDK 1.12.0 or later.
+- The customer is already logged in to their site in the same browser, as someone who can add users, such as an administrator.
+- Your form is on the website set as `vendor/website` in the Client SDK. `www.` makes no difference, but another subdomain or port counts as a different site.
+
+Otherwise the popup shows "Page not found", whatever address the customer types. Ask the customer to log in to their site, then click **Grant Access** again.
+
+They can also grant access in their WordPress dashboard, at `https://example.com/wp-admin/admin.php?page=grant-{ns}-access` (replace `{ns}` with your namespace). When they close the popup, the element shows a box where they can paste the access key.
 
 ## How replies are checked {#how-replies-are-checked}
 

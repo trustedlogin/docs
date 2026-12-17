@@ -77,6 +77,28 @@ Open browser developer tools (F12) and check the Console tab for errors like:
 - `net::ERR_CONNECTION_REFUSED` - Server not responding on that IP
 - `net::ERR_CONNECTION_TIMED_OUT` - Network timeout, check firewall/routing
 
+## The customer's site refuses the login {#login-failed}
+
+When a customer's site refuses a login because the access has expired, it sends the agent back to your site. The **Login Activity** page then shows why the login failed and what to do next.
+
+![The Login Activity page with a message that the login to example.com failed. It says to ask the customer to grant access again, then log in with the new access key.](/img/connector/login-activity/failed-login.png)
+
+This needs version 2.1.0 or later of the Connector plugin, and version 1.12.0 or later of the [Client SDK](/Client/intro) on the customer's site.
+
+| The message says | What to do |
+| --- | --- |
+| "Try logging in again." | Open **Access Key Log-In** and use the same access key again. |
+| "Ask the customer to grant access again, then log in with the new access key." | Wait for the new access key. The old one no longer works. |
+| "Contact the customer. Their site needs attention before you can log in." | Tell the customer what the message says about their site. |
+
+To see the reason, the agent's role needs the [**View login activity**](./permissions.md#what-each-permission-allows) permission. Agents who can only sign in to client sites go to the **Access Key Log-In** page and see a general message there.
+
+### "Support login could not complete" {#support-login-could-not-complete}
+
+Sometimes the agent stays on the customer's site and sees "Support login could not complete. Return to your support tool to try again." Wait 20 minutes, then try the same access key once more. If it still doesn't work, ask the customer to grant access again.
+
+[Login-feedback flow](/Client/login-feedback-flow#4-security-check-failure) lists what can cause this message.
+
 ## Help Scout integration not working
 
 See [Help Scout integration documentation](./help-scout) for specific troubleshooting steps.

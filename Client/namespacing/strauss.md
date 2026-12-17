@@ -102,7 +102,11 @@ If your plugin uses Composer for its own dependencies and already loads `vendor/
 Follow [the directions to configure and instantiate the client](../configuration). Use your prefix when referencing the namespaced classes:
 
 ```php
-new \ProBlockBuilder\TrustedLogin\Client(
-    new \ProBlockBuilder\TrustedLogin\Config( $config )
-);
+try {
+    new \ProBlockBuilder\TrustedLogin\Client(
+        new \ProBlockBuilder\TrustedLogin\Config( $config )
+    );
+} catch ( \Exception $exception ) {
+    error_log( $exception->getMessage() );
+}
 ```

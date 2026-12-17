@@ -50,6 +50,9 @@ $config = [
     ],
     'role' => 'editor',
     'clone_role' => false,
+    'support_user' => [
+        'locale' => 'en_US', // The language agents see when their own can't be used.
+    ],
     'menu' => [
         'slug' => 'example', // This is the `page` attribute of top-level menu item (eg: `admin.php?page=example`).
         'title' => esc_html__( 'Grant Site Access', 'pro-block-builder' ),
@@ -58,7 +61,6 @@ $config = [
         'url' => 'https://hooks.zapier.com/hooks/catch/12345/example/silent/', // Zapier webhook URL.
         'debug_data' => true,
         'create_ticket' => true,
-        'format' => 'json', // Use 'json' to send JSON-formatted requests instead of form-encoded.
     ],
 ];
 ```
@@ -94,11 +96,11 @@ $config = [
 | `paths/js`              | `string`                | Where to load JS assets from. By default, the bundled TrustedLogin JS file will be used. Must be local to comply with WordPress.org.                                                                                                                                                                                                                                                                                                                                                                               | `{plugin_dir_url() to Config.php}/assets/trustedlogin.js`                                                                                                |           |
 | `reassign_posts`        | `bool`                  | When the Support User is revoked, should posts & pages be re-assigned to a site administrator? If `false`, posts and pages created by the user will be deleted. Passed as the second argument to [the `wp_delete_user()` function](https://developer.wordpress.org/reference/functions/wp_delete_user/). <br/><br/>When `reassign_posts` setting is enabled, TrustedLogin will attempt to assign posts created by the user to the best-guess administrator: the user with the longest-active `administrator` role. | `true`                                                                                                                                                   |           |
 | `require_ssl`           | `bool`                  | Whether to use TrustedLogin when the site isn't served over HTTPS. TrustedLogin will still work, but the requests may not be secure. If `false`, the TrustedLogin "Grant Access" button will take users to the `vendor/support_url` URL directly.                                                                                                                                                                                                                                                                  | `true`                                                                                                                                                   |           |
+| `support_user/locale`   | `string`                | The language support agents see in the customer's WordPress admin when their own language can't be used. A WordPress locale such as `en_US` or `de_DE_formal`. An empty string uses the site's language. See [Support user language](#support-user-language). Added in 1.12.0.                                                                                                                                                                                                                                     | `''` (empty string)                                                                                                                                      |           |
 | `terms_of_service/url`  | `null`,`string`         | The URL to the vendor's Terms of Service. If defined, a message "By granting access, you agree to the Terms of Service." will be added below the Grant Access button. Added in 1.6.0.                                                                                                                                                                                                                                                                                                                              | `null`                                                                                                                                                   |           |
 | `webhook/url`           | `string`                | If defined, TrustedLogin will send a `POST` request to the defined URL. Must be a valid URL if defined. See the Webhooks section below.                                                                                                                                                                                                                                                                                                                                                                            | `null`                                                                                                                                                   |           |
 | `webhook/debug_data`    | `bool`                  | Whether to show the user an opt-in consent checkbox to send debugging data (the Site Health report) to the Webhook. Only relevant if `webhook/url` is defined and a valid URL.                                                                                                                                                                                                                                                                                                                                     | `false`                                                                                                                                                  |           |
 | `webhook/create_ticket` | `bool`                  | Whether to show the user a form to send a message to support via the Webhook. Only relevant if `webhook/url` is defined and a valid URL.                                                                                                                                                                                                                                                                                                                                                                           | `false`                                                                                                                                                  |           |
-| `webhook/format`        | `string`                | The format to use when sending webhook data: `'form'` (default) for form-encoded data, or `'json'` for JSON-encoded data with `Content-Type: application/json` header. JSON format is useful for endpoints expecting JSON payloads and also helps avoid false positive XSS blocks from security plugins. Added in 1.9.1.                                                                                                                                                                                            | `'form'`                                                                                                                                                 |           |
 
 
 ## Logging {#logging}
@@ -243,6 +245,41 @@ The following capabilities are never allowed when creating users through Trusted
 
 A goal for TrustedLogin is to instill confidence in the end user that they are not creating security holes when granting
 support access to their site.
+
+## Support user language {#support-user-language}
+
+Use the `support_user/locale` setting to choose the language your support agents see in the customer's WordPress admin. Added in 1.12.0.
+
+```php
+'support_user' => [
+    'locale' => 'en_US',
+],
+```
+
+Each time an agent logs in, the Client uses the first of these it can:
+
+1. **The agent's own language**, when the customer's site has it. Your site sends this language if it runs TrustedLogin Connector 2.2.0 or later. If the site only has another version of the language, the agent sees that one: an agent who uses German (Austria) sees German (Germany). English is always available.
+2. **The `support_user/locale` setting.**
+3. **The site's language.**
+
+With an earlier version of the Connector, the setting decides the language for every agent.
+
+![The WordPress dashboard of a bakery whose site is in German. The menu and the message for the support agent are in English.](/img/client/support-user-language/01-english-admin-on-german-site.png)
+
+Use a locale that WordPress knows, such as `en_US`, `fr_FR` or `ja`. Two things to know about the value:
+
+- The Client doesn't check whether the customer's site has the language. If it doesn't, WordPress shows English.
+- A value that isn't written like a WordPress locale, such as `en-US`, is ignored. An agent whose own language isn't available then sees the site's language, and the Client writes a warning to its [log](#logging).
+
+Agents who log in to the same customer site share one support user, so each login sets the language again.
+
+Everything an agent does in the customer's WordPress admin runs in the agent's language. If a plugin saves text or sends an email while the agent works, that text can be in the agent's language too. To have agents work in the site's language instead, [return an empty string from the filter](/Client/hooks#trustedloginnamespacesupport_userlocale).
+
+The Client doesn't include translations, so its own messages, such as the notice after login, stay in English.
+
+This needs WordPress 4.7 or later on the customer's site. Earlier versions always show the site's language.
+
+To choose the language with code, use the [`trustedlogin/{namespace}/support_user/locale` filter](/Client/hooks#trustedloginnamespacesupport_userlocale).
 
 ## Webhooks {#webhooks}
 
