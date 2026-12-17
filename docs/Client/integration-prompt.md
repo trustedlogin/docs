@@ -238,6 +238,8 @@ The SDK uses libsodium. WordPress 5.2+ ships sodium natively — if your plugin'
 
 These also need to be Strauss-namespaced — add them to `extra.strauss.packages`.
 
+Customers can grant access on WP 4.5 or later. On WP 4.1–4.4 the SDK still removes access it granted (at expiry, on revoke and in `Client::uninstall()`), but the Grant Support Access screen asks the customer to update WordPress, and `grant_access()` returns a `WP_Error` with the code `unsupported_wordpress`. If your plugin supports those versions and has its own links to that screen, show them only when `Client::is_wp_supported()` returns `true` (Client 1.12.0 or later).
+
 ### 3. CSS namespacing
 
 The SDK's bundled CSS uses generic class names. The `bin/build-sass --namespace={{prefix}}` step (wired into `post-install-cmd` above) emits `tl-<prefix lowercased>-*` class names (e.g. `--namespace=ProBlockBuilder` → `tl-problockbuilder-*`) so two TrustedLogin installs don't fight over the same selectors. `build-sass` lowercases the prefix; CSS class names are case-insensitive in HTML but lowercase is the convention.
