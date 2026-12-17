@@ -61,6 +61,24 @@ add_filter( 'trustedlogin/connector/envelope/allowed-return-hosts', function () 
 } );
 ```
 
+### Choose the language an agent sees on customer sites<br/>`trustedlogin/connector/login/locale` {#login-locale}
+
+The language sent to a customer's site when a team member logs in with an access key, including from a help desk link. The customer's WordPress admin opens in this language if the site has it. Return an empty string to send no language.
+
+This needs TrustedLogin Client 1.12.0 or later and WordPress 4.7 or later on the customer's site. [Support user language](/Client/configuration#support-user-language) explains what the agent sees when the site doesn't have the language, or when none is sent.
+
+| Parameter | Type | Description | Default | Since |
+| --- | --- | --- | --- | --- |
+| `$locale` | `string` | A WordPress locale, such as `en_US` or `de_DE_formal`. A value that isn't written like a WordPress locale sends no language. | The language the user sees in your WordPress admin | `2.2.0` |
+| `$user_id` | `int` | The ID of the signed-in user. | — | `2.2.0` |
+
+```php
+add_filter( 'trustedlogin/connector/login/locale', function ( $locale, $user_id ) {
+    // Open every customer site in English.
+    return 'en_US';
+}, 10, 2 );
+```
+
 ### Signature checks {#signature-checks}
 
 Four filters control how the Connector checks that login details came from TrustedLogin. See [Signature Checks](./signature-checks.md#filters) for what they do and when to use them:

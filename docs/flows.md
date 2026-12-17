@@ -500,9 +500,12 @@ The form submits the following to the Client Site URL:
   method: 'POST',
   action: 'trustedlogin',
   endpoint: {endpoint},
-  identifier: {identifier}
+  identifier: {identifier},
+  tl_locale: {locale}
 ]
 ```
+
+`tl_locale` is the language the support agent uses on the Vendor website, such as `de_DE`. Connector 2.2.0 and later send it. The [`trustedlogin/connector/login/locale` filter](./Connector/hooks#login-locale) can change it. If the filter returns an empty string, the form doesn't send `tl_locale`.
 
 When the form submits, the user on the Vendor website is automatically redirected to the Client site.
 
@@ -548,6 +551,8 @@ Possible error responses are indicated using the HTTP status codes `423` and `40
 ### Step 10: Client Logs User In {#step-10-client-logs-user-in}
 
 If the security checks pass in Step 8 and 9, the SDK calls `{Client}\TrustedLogin\Endpoint::login()` to log the support user in. 
+
+In Client 1.12.0 and later, the SDK first sets the support user's language. It uses `tl_locale` from [Step 7](#step-7-connector-plugin-posts-to-client-site) if the Client site has that language. If not, it uses the `support_user/locale` setting, then the site's language. See [Support user language](./Client/configuration#support-user-language).
 
 The user is logged-in by calling `wp_set_current_user()`, `wp_set_auth_cookie()` and `do_action( 'wp_login' )`.
 
