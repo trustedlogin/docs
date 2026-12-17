@@ -38,6 +38,8 @@ try {
 }
 ```
 
+If the cleanup fails, the `catch` blocks log the error and WordPress still deletes your plugin.
+
 The argument is your `vendor/namespace` value. That is enough for the default setup, but it can't tell TrustedLogin the access is gone. For that, pass your Config (next section).
 
 `uninstall()` doesn't start a `Client`, so it also runs when `TRUSTEDLOGIN_DISABLE` or `TRUSTEDLOGIN_DISABLE_{NAMESPACE}` is defined, and on sites without sodium. It is safe to call when nothing is stored and safe to call more than once. It throws only when the namespace is empty.

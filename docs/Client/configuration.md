@@ -271,7 +271,7 @@ With an earlier version of the Connector, the setting decides the language for e
 Use a locale that WordPress knows, such as `en_US`, `fr_FR` or `ja`. Two things to know about the value:
 
 - The Client doesn't check whether the customer's site has the language. If it doesn't, WordPress shows English.
-- A value that isn't written like a WordPress locale, such as `en-US`, is ignored. The agent sees the site's language, and the Client writes a warning to its [log](#logging).
+- A value that isn't written like a WordPress locale, such as `en-US`, is ignored. An agent whose own language isn't available then sees the site's language, and the Client writes a warning to its [log](#logging).
 
 Agents who log in to the same customer site share one support user, so each login sets the language again.
 
