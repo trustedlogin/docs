@@ -65,12 +65,12 @@ menu:
   position:               # optional
 webhook:                  # set to "omit" or fill out the block below
   url:
-  format: form            # form (SDK default) or json (recommended for sites behind WAFs)
   debug_data: false
   create_ticket: false
 terms_of_service_url:     # optional; adds the ToS line under the button
 license_key:              # optional; maps to auth/license_key — only set if you want help-desk widgets to look the user up by license rather than by an opaque hash
-sodium_polyfill: false    # true ONLY if your plugin supports WP 4.1–5.1; see "WordPress 4.1+ support" below
+support_user_locale:      # optional; WordPress locale agents see when their own language can't be used, e.g. en_US (Client 1.12.0+)
+sodium_polyfill: false    # true ONLY if your plugin supports WP 4.5–5.1; see "WordPress 4.5+ support" below
 ```
 
 ## Inputs (with rules and gotchas)
@@ -109,11 +109,13 @@ sodium_polyfill: false    # true ONLY if your plugin supports WP 4.1–5.1; see 
     - `null` — adds a new top-level menu (only correct if your plugin has no admin presence of its own).
     - `false` — registers no menu. **Use this when you embed the form inline in your own settings page**, otherwise you'll have two entry points for the same UI.
 
-12. **Webhook (optional).** `webhook.format`: `'form'` is the SDK default (URL-encoded body). `'json'` was added in 1.9.1 and is preferred — JSON request bodies don't trip WAF XSS heuristics on form-encoded payloads. Use `json` unless your endpoint can only parse `application/x-www-form-urlencoded`.
+12. **Webhook (optional).** The SDK sends the data as JSON (Client 1.10.0 or later). There is no setting for the format. If your endpoint can only parse `application/x-www-form-urlencoded`, use the `trustedlogin/{namespace}/webhook/request_args` filter (3 arguments: `$args`, `$webhook_url`, `$data`) to return `array( 'body' => $data )`.
 
 13. **`terms_of_service_url`** — optional. Adds the line "By granting access, you agree to the Terms of Service" under the button.
 
 14. **`license_key`** — optional. Maps to the SDK's `auth/license_key` config. The SaaS uses this as the lookup key when a help-desk widget asks "does this customer have an active grant?". If unset, the SDK generates an opaque hash and uses that instead — which is fine for most integrations. Only set this if your support stack already keys off license keys.
+
+15. **`support_user_locale`** (optional, Client 1.12.0 or later). A WordPress locale such as `en_US` or `de_DE_formal`. The SDK shows each support agent the customer's WordPress admin in their own language when it can. This is the language to use when it can't. If unset, agents see the site's language. `en_US` works on every site.
 
 If the integrator hasn't decided on something optional, omit it entirely — do not pass empty strings.
 
@@ -225,9 +227,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
   Audit blocks are only triggered on `install` / `update`, not at runtime, so customers never see them — but they will wedge your build until resolved.
 
-### 2. WordPress 4.1+ support (only if needed)
+### 2. WordPress 4.5+ support (only if needed)
 
-The SDK uses libsodium. WordPress 5.2+ ships sodium natively — if your plugin's minimum WP is 5.2, skip this section. If you support WP 4.1–5.1, add to `require`:
+The SDK uses libsodium. WordPress 5.2+ ships sodium natively — if your plugin's minimum WP is 5.2, skip this section. If you support WP 4.5–5.1, add to `require`:
 
 ```json
 "paragonie/random_compat": "<9.99",
@@ -235,6 +237,8 @@ The SDK uses libsodium. WordPress 5.2+ ships sodium natively — if your plugin'
 ```
 
 These also need to be Strauss-namespaced — add them to `extra.strauss.packages`.
+
+Customers can grant access on WP 4.5 or later. On WP 4.1–4.4 the SDK still removes access it granted (at expiry, on revoke and in `Client::uninstall()`), but the Grant Support Access screen asks the customer to update WordPress, and `grant_access()` returns a `WP_Error` with the code `unsupported_wordpress`. If your plugin supports those versions and has its own links to that screen, show them only when `Client::is_wp_supported()` returns `true` (Client 1.12.0 or later).
 
 ### 3. CSS namespacing
 
@@ -295,7 +299,7 @@ YAML → PHP mappings worth flagging:
 - YAML `menu.parent` → PHP `menu.slug`. The SDK uses "slug" but it really means "parent admin page slug" — renamed in YAML for clarity.
 - YAML `terms_of_service_url` → PHP `terms_of_service.url`.
 - YAML `license_key` → PHP `auth.license_key` (sibling of `auth.api_key`).
-- YAML `webhook.format` → PHP `webhook.format` (no rename, just nested).
+- YAML `support_user_locale` → PHP `support_user.locale`.
 - Omit any optional block entirely — don't pass empty arrays or empty strings.
 
 Validation rules to know:
@@ -348,7 +352,7 @@ The page slug defaults to `grant-{namespace}-access`, so the admin URL is `wp-ad
 
 **Customer-facing URL (independent of menu placement).**
 
-`wp-login.php?action=trustedlogin&ns={namespace}&ref={ticket_id}` works regardless of menu config — it's the SDK's login-screen endpoint, not an admin page. Pair with a Help Scout / Zendesk saved reply that injects `&ref={%conversation.number%}` so each grant ties back to a ticket. This is the URL to give customers in support emails.
+`wp-login.php?action=trustedlogin&ns={namespace}&ref={ticket_id}` works regardless of menu config — it's the SDK's login-screen endpoint, not an admin page. Pair with a Help Scout / Zendesk saved reply that injects `&ref={%conversation.number%}` so each grant ties back to a ticket. This is the URL to give customers in support emails. The exception is a site that hides its login page (WPS Hide Login, or "Rename login page" in All In One WP Security): there, the customer logs in to their site and opens the Grant Support Access page in their dashboard instead.
 
 **Position.**
 
@@ -371,6 +375,7 @@ Filters worth knowing about (don't apply unless asked):
 - `trustedlogin/{namespace}/support_role/display_name` — rename the role as shown to admins.
 - `trustedlogin/{namespace}/webhook/request_args` — add auth headers / bearer tokens to webhook calls.
 - `trustedlogin/{namespace}/login_feedback/allowed_referer_urls` — add cross-domain support portals.
+- `trustedlogin/{namespace}/support_user/locale`: choose the language support agents see (Client 1.12.0 or later).
 
 The "advanced internal use" filters (`api_url`, `vendor_public_key`, `meets_ssl_requirement`) are **off-limits** unless I explicitly ask — they exist for the SDK's own tests.
 

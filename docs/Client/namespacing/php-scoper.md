@@ -149,7 +149,11 @@ After steps 4–6, `vendor/autoload.php` resolves your prefixed classes (via the
 Follow [the directions to configure and instantiate the client](../configuration). Use your prefix:
 
 ```php
-new \ProBlockBuilder\TrustedLogin\Client(
-    new \ProBlockBuilder\TrustedLogin\Config( $config )
-);
+try {
+    new \ProBlockBuilder\TrustedLogin\Client(
+        new \ProBlockBuilder\TrustedLogin\Config( $config )
+    );
+} catch ( \Exception $exception ) {
+    error_log( $exception->getMessage() );
+}
 ```

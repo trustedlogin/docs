@@ -125,6 +125,26 @@ Wrapping the instantiation in a try/catch block ensures that the site won't cras
 
 ------
 
+## WordPress versions {#wordpress-versions}
+
+| The customer's WordPress | Granting and using access | Removing access |
+|---|---|---|
+| 5.2 or later | Works | Works |
+| 4.5 to 5.1 | Works if your plugin includes [two extra Composer packages](/Client/integration-prompt#2-wordpress-45-support-only-if-needed) | Works, with the same packages |
+| 4.1 to 4.4 | The Grant Support Access screen asks the customer to update WordPress | Works, with the same packages |
+
+Access is removed when it expires, when someone revokes it, and when your plugin calls [`Client::uninstall()`](/Client/uninstall).
+
+Since Client 1.12.0, you can check the version before you show your own link to the Grant Support Access screen:
+
+```php
+if ( \ProBlockBuilder\TrustedLogin\Client::is_wp_supported() ) {
+    // Show your "Grant support access" link.
+}
+```
+
+If your code calls `grant_access()` on a version earlier than 4.5, it gets a `WP_Error` with the code `unsupported_wordpress`.
+
 ## Advanced
 
 ### Testing on local environments {#testing-on-local-environments}

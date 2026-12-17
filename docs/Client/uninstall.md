@@ -33,8 +33,12 @@ try {
 	\ProBlockBuilder\TrustedLogin\Client::uninstall( 'pro-block-builder' );
 } catch ( \Exception $exception ) {
 	error_log( 'TrustedLogin cleanup failed: ' . $exception->getMessage() );
+} catch ( \Error $error ) {
+	error_log( 'TrustedLogin cleanup failed: ' . $error->getMessage() );
 }
 ```
+
+If the cleanup fails, the `catch` blocks log the error and WordPress still deletes your plugin.
 
 The argument is your `vendor/namespace` value. That is enough for the default setup, but it can't tell TrustedLogin the access is gone. For that, pass your Config (next section).
 
