@@ -39,9 +39,9 @@ You'll go back to the **Billing** page and see a **Credits on the way** message.
 
 To see past purchases, open **Subscription history** on the **Billing** page.
 
-## When credits expire
+## Credits don't expire
 
-Credits expire after 24 months. Each time you buy more, your whole balance gets a new 24 months. The expiration date is at the bottom of the **Billing** page.
+Credits stay in your balance until you use them.
 
 The plans we sell now don't use credits. If you leave your plan with credits you paid for, [ask for a refund](#refunds).
 
