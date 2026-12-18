@@ -23,7 +23,7 @@ The message about new access also says when the access ends, and has:
 
 The access key stops working when the access ends. If TrustedLogin can't read the key when it sends the message, the message arrives without the button and the key.
 
-Team **owners** and **admins** can set this up.
+Team **owners** and **admins** can set this up. Slack notifications come with the Growth, Scale, and Enterprise [plans](change-plan.md#what-each-plan-includes). [Older plans](change-plan.md#if-youre-on-an-older-plan) have them too.
 
 ## 1. Open Slack notifications
 

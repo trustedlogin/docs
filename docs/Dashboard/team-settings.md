@@ -56,7 +56,11 @@ The address must start with `https://`. Click **Save webhook URL** to turn it on
 
 This section is optional. Connect Slack to get a message in your channel when a customer grants support access, when your team first logs in, and when access ends.
 
-Follow [Get Slack notifications for support access](slack-notifications.md) to set it up.
+Follow [Get Slack notifications for support access](slack-notifications.md) to set it up. It needs the Growth plan or higher.
+
+## Activity emails
+
+Choose whether TrustedLogin emails your team about support logins and lockdowns, and whether those emails hide your customers' site addresses. [Choose your email notifications](email-notifications.md#change-emails-for-your-whole-team) explains each setting.
 
 ## Team status
 

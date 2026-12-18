@@ -30,7 +30,7 @@ Your role can be different on each team. Your role on the current team shows und
 
 ## When to create a second team
 
-One team is enough for most companies. Create another one when:
+One team is enough for most companies. To own more than one, you need the Growth, Scale, or Enterprise [plan](change-plan.md#what-each-plan-includes), or an [older plan](change-plan.md#if-youre-on-an-older-plan). Create another team when:
 
 - You support products with different names. Each team has its own name, so customers see the right one when they grant access.
 - You provide support for clients. Each client can have their own team, with its own name and billing.

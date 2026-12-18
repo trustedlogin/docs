@@ -1,71 +1,59 @@
 ---
-unlisted: true
 sidebar_label: Buy credits
-sidebar_position: 6
+sidebar_position: 10
+description: Buy credits to pay for support logins over your limit on a Solo, Team, or Agency plan.
 ---
 
 # Buy credits
 
-One-time credit purchases — useful when a specific week needs extra headroom and you don't want to commit to a recurring top-up.
+Credits pay for support logins over your plan's monthly limit. They work with plans we no longer sell, such as Solo, Team, and Agency.
 
-## 1. Open your Billing page
+If you don't see **Buy credits** on your **Billing** page, your plan doesn't use credits. [Upgrade your plan](change-plan.md#upgrade-or-switch-plans) to get more logins.
 
-Click **Billing** in the sidebar. Your current credit balance shows at the top of the page; the bundle grid sits below the plan card.
+## What a login costs
 
-![Open your Billing page](/img/guides/buy-credits/01-open-your-billing-page.png)
+Each login over your limit takes this much from your balance:
 
-<!-- Captured from http://localhost:8090/admin/team-subscription -->
+| Plan | Cost per extra login |
+| --- | --- |
+| **Solo** | $0.25 |
+| **Team** | $0.20 |
+| **Agency** | $0.15 |
 
-## 2. Pick a bundle
+## Buy a bundle
 
-There are six bundle sizes, from $10 (covers the occasional overage) through $1,000 (Commit-tier teams who want to pay up front). Bigger bundles get bonus credits:
+1. Click **Billing** in the sidebar, then click **Buy credits** under **Need a one-time top-up?**
+2. Pick a bundle and click its **Buy** button. Each one shows how many logins it covers on your plan.
+3. Pay on Stripe's checkout page.
 
-- **Starter** ($10) — 10 credits, no bonus. Good for topping up after a one-off spike.
-- **Standard** ($25) — 25 credits, no bonus. The recommended default.
-- **Plus** ($50) — 55 credits (+10% bonus).
-- **Growth** ($100) — 115 credits (+15% bonus).
-- **Scale** ($250) — 300 credits (+20% bonus).
-- **Commit** ($1,000) — 1,250 credits (+25% bonus).
+You'll go back to the **Billing** page and see a **Credits on the way** message. The credits show up in your balance within a few seconds.
 
-The bigger the bundle, the better the value, and credits never expire while your team is active — so there's no rush to use them.
+| Bundle | You pay | You get |
+| --- | --- | --- |
+| **Starter** | $10 | $10 |
+| **Standard** | $25 | $25 |
+| **Plus** | $50 | $55 |
+| **Growth** | $100 | $115 |
+| **Scale** | $250 | $300 |
+| **Commit** | $1,000 | $1,250 |
 
-![Pick a bundle](/img/guides/buy-credits/02-pick-a-bundle.png)
+To see past purchases, open **Subscription history** on the **Billing** page.
 
-<!-- Captured from http://localhost:8090/admin/buy-credits -->
+## Credits don't expire
 
-## 3. Watch for the overage callout
+Credits stay in your balance until you use them.
 
-If you're currently over your plan's login cap, a yellow banner appears above the bundle grid: **You're N logins over your cap this period.** The number tells you exactly which bundle covers the overage with some headroom — usually the Standard ($25) bundle does the job.
+The plans we sell now don't use credits. If you leave your plan with credits you paid for, [ask for a refund](#refunds).
 
-![Watch for the overage callout](/img/guides/buy-credits/03-watch-for-the-overage-callout.png)
+## Refunds
 
-<!-- Captured from http://localhost:8090/admin/buy-credits -->
+[Contact us](mailto:hello@trustedlogin.com) to ask for a refund:
 
-## 4. Buy for $X → Stripe Checkout
+- **You changed your mind:** within 14 days of buying a bundle, if you haven't used it.
+- **You're leaving a Solo, Team, or Agency plan:** at any time, for the credits you paid for and didn't use.
 
-Clicking **Buy for $X** on any bundle card opens Stripe Checkout in the same tab. Use the card on file (or enter a new one) and confirm — Stripe handles the charge, we handle the credit.
+We don't refund bonus credits, such as the extra $15 in the Growth bundle.
 
-On a successful payment you bounce back to TrustedLogin with a **Credits on the way** toast. Your balance updates within a few seconds of the Stripe webhook arriving. If you cancel Stripe Checkout instead, you're returned to the same page with a **Checkout canceled** toast and no charge.
+## Buy credits automatically
 
-![Buy for $X → Stripe Checkout](/img/guides/buy-credits/04-buy-for-x-stripe-checkout.png)
-
-<!-- Captured from http://localhost:8090/admin/buy-credits -->
-
-## 5. Confirm the credits landed
-
-Back on the Billing page, your balance reflects the new total. Scroll to **Subscription history** to see the transaction — it includes the bundle name, the Stripe payment ID, and the timestamp. Stripe also emails a receipt to your billing address.
-
-If you'd rather have this happen automatically from now on, set up [auto-reload](auto-reload.md) — same charge, same bundle, fired when your balance dips below a threshold you pick.
-
-![Confirm the credits landed](/img/guides/buy-credits/05-confirm-the-credits-landed.png)
-
-<!-- Captured from http://localhost:8090/admin/team-subscription -->
-
-## Which bundle should I buy?
-
-Count your team's typical weekly login burn and multiply by four to six weeks. That's the bundle that keeps you from thinking about top-ups for a while without leaving money on the table. Smaller teams usually land on **Standard** ($25) or **Plus** ($50); larger teams buying ahead of a busy season often go straight to **Growth** ($100) or higher for the bonus credits.
-
-## Refund policy
-
-Credit bundles are refundable inside 14 days as long as the credits haven't been spent. Contact support to request a refund.
-
+To top up without coming back to this page, [set up auto-reload](auto-reload.md).
