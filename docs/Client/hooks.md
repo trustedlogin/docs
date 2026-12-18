@@ -373,7 +373,10 @@ Since 1.10.0 the Client JSON-encodes the webhook body and sends `Content-Type: a
 ```php
 add_filter( 'trustedlogin/pro-block-builder/webhook/request_args', function ( $args, $webhook_url, $data ) {
     // Pre-1.10.0 shape: WP form-encodes the array body automatically.
-    return array( 'body' => $data );
+    $args['body'] = $data;
+    unset( $args['headers']['Content-Type'] );
+
+    return $args;
 }, 10, 3 );
 ```
 

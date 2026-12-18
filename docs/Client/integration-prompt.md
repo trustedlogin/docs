@@ -108,7 +108,7 @@ sodium_polyfill: false    # true ONLY if your plugin supports WP 4.5–5.1; see 
     - `null` — adds a new top-level menu (only correct if your plugin has no admin presence of its own).
     - `false` — registers no menu. **Use this when you embed the form inline in your own settings page**, otherwise you'll have two entry points for the same UI.
 
-12. **Webhook (optional).** Set the URL in the TrustedLogin dashboard under Team settings. Omit `webhook/url` from new integrations. It has been deprecated since 1.10.0 and overrides the dashboard value. The SDK sends the data as JSON (Client 1.10.0 or later). There is no setting for the format. If your endpoint can only parse `application/x-www-form-urlencoded`, use the `trustedlogin/{namespace}/webhook/request_args` filter (3 arguments: `$args`, `$webhook_url`, `$data`) to return `array( 'body' => $data )`.
+12. **Webhook (optional).** Set the URL in the TrustedLogin dashboard under Team settings. Omit `webhook/url` from new integrations. It has been deprecated since 1.10.0 and overrides the dashboard value. The SDK sends the data as JSON (Client 1.10.0 or later). There is no setting for the format. If your endpoint can only parse `application/x-www-form-urlencoded`, use the `trustedlogin/{namespace}/webhook/request_args` filter (3 arguments: `$args`, `$webhook_url`, `$data`) to set `$args['body'] = $data`, unset `$args['headers']['Content-Type']` and return `$args`.
 
 13. **`terms_of_service_url`** — optional. Adds the line "By granting access, you agree to the Terms of Service" under the button.
 

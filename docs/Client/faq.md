@@ -30,7 +30,7 @@ By default, Site Health information does not include any personally-identifiable
 
 To stop new grants and support logins for all integrations, add `define( 'TRUSTEDLOGIN_DISABLE', true );` to `wp-config.php`. For a single integration, use `TRUSTEDLOGIN_DISABLE_{NAMESPACE}` with the plugin's namespace in uppercase.
 
-To end existing access immediately, revoke it on your site before disabling TrustedLogin. In Client 1.13.0 and later, as long as the plugin still loads the Client, expired access is cleaned up even when a constant disables TrustedLogin. An agent who is already signed in can keep working until access expires.
+To end existing access immediately, revoke it on your site before disabling TrustedLogin. In Client 1.13.0 and later, as long as the plugin still loads the Client, expired access is cleaned up even when a constant disables TrustedLogin. An agent who is already signed in keeps access until WordPress runs the scheduled cleanup. If WP-Cron does not run, that access continues after expiry.
 
 ## Is TrustedLogin WordPress.org compliant? {#is-trustedlogin-wordpressorg-compliant}
 
