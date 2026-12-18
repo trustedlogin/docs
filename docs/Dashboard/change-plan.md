@@ -73,7 +73,7 @@ Click **Billing portal** on the **Billing** page. Stripe's billing page opens, w
 
 ## If you're on an older plan
 
-Some plans are no longer sold. If you're on one, the **Billing** page shows a **Grandfathered** label next to your plan's name, and you keep your price and limits.
+Some plans are no longer sold. If you're on one, the **Billing** page shows a **Legacy Plan** label next to your plan's name, and you keep your price and limits.
 
 - **Solo, Team, and Agency**: logins over your limit are paid for with [credits](buy-credits.md).
 - **Free**, if you joined before the current plans: you keep 3 sites and 10 logins per month.
