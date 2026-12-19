@@ -68,7 +68,7 @@ sudo nginx -t && sudo nginx -s reload
 
 - Enable [logging in the configuration array](/Client/configuration) by setting `logging/enabled` to `true` and `logging/threshold` to `debug`.
 - Attempt a login.
-- Check the log file (the default location of the log is located at `wp-content/uploads/trustedlogin-logs/trustedlogin-client-debug-{date}-{hash}-.log`)
+- Check the log file (the default location of the log is located at `wp-content/uploads/trustedlogin-logs/client-debug-{date}-{hash}.log`)
 
 If there are no new log items, then the Client SDK is not being initialized, likely due to the initialization hook not being early enough in the process or not running on the front-end.
 
@@ -138,6 +138,7 @@ $config = [
 	'vendor' => [
 	    // highlight-next-line
 		'namespace' => 'example-namespace',
+	],
     // ...
 ];
 ```

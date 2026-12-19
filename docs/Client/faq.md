@@ -2,11 +2,17 @@
 
 ## What user data does TrustedLogin collect? {#what-user-data-does-trustedlogin-collect}
 
-The only user data TrustedLogin stores is the website URL. The website URL is stored unencrypted in our database.
+When you grant access, TrustedLogin stores your site's URL, the WordPress ID of the person who granted access, and any metadata the vendor adds, such as a ticket number. These details are outside the [encrypted login credentials](/security#encryption).
 
-Other than that, we do not collect any user data.
+When the site verifies a support login, it sends TrustedLogin the site URL, time, IP address and browser information for that request. The vendor's site records the agent's WordPress ID. If a login fails, the Client can also report the reason, time, site URL, IP address and browser information to TrustedLogin. See the [privacy policy](https://www.trustedlogin.com/privacy-policy/).
 
-When a support user logs into the website, we store the user's WordPress ID on the Vendor's website.
+To turn off failed-login reports for one integration, set `TRUSTEDLOGIN_DISABLE_AUDIT_{NAMESPACE}` to `true` in `wp-config.php`. Use the plugin's namespace in uppercase and keep any dashes. For example, for `pro-block-builder`:
+
+```php
+define( 'TRUSTEDLOGIN_DISABLE_AUDIT_PRO-BLOCK-BUILDER', true );
+```
+
+The site still verifies support logins with TrustedLogin.
 
 ## What data is in the troubleshooting report shared with Vendors? {#what-data-is-in-the-troubleshooting-report-shared-with-vendors}
 
@@ -22,9 +28,9 @@ By default, Site Health information does not include any personally-identifiable
 
 ## What happens if I don't want to use TrustedLogin on my website? {#what-happens-if-i-dont-want-to-use-trustedlogin-on-my-website}
 
-To disable TrustedLogin globally, define a `TRUSTEDLOGIN_DISABLE` constant in the site's `wp-config.php` file. That will prevent all code that uses TrustedLogin from loading TrustedLogin.
+To stop new grants and support logins for all integrations, add `define( 'TRUSTEDLOGIN_DISABLE', true );` to `wp-config.php`. For a single integration, use `TRUSTEDLOGIN_DISABLE_{NAMESPACE}` with the plugin's namespace in uppercase.
 
-To prevent a single TrustedLogin installation, you will need to know the namespace. Once you have the namespace,  define a `TRUSTEDLOGIN_DISABLE_{NAMESPACE}` constant in the site's `wp-config.php` file. The namespace must be in all caps.
+To end existing access immediately, revoke it on your site before disabling TrustedLogin. In Client 1.13.0 and later, as long as the plugin still loads the Client, expired access is cleaned up even when a constant disables TrustedLogin. An agent who is already signed in keeps access until WordPress runs the scheduled cleanup. If WP-Cron does not run, that access continues after expiry.
 
 ## Is TrustedLogin WordPress.org compliant? {#is-trustedlogin-wordpressorg-compliant}
 

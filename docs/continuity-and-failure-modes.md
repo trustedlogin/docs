@@ -16,9 +16,9 @@ That separation is what determines what keeps working, and what doesn't, if any 
 
 The button's link defaults to the vendor's own configured support URL (`vendor/support_url`), not to anything TrustedLogin operates ([`Form::get_button()`](https://github.com/trustedlogin/client/blob/main/src/Form.php#L1428)). If the AJAX grant request itself fails — including because the SaaS can't be reached — the client JS's `remote_error()` handler ([`assets/trustedlogin.js#L264`](https://github.com/trustedlogin/client/blob/main/src/assets/trustedlogin.js#L264)) surfaces a message asking the user to click through to the vendor's support site instead of failing silently, using copy built in [`Form::translations()`](https://github.com/trustedlogin/client/blob/main/src/Form.php#L1549).
 
-### A grant that's already been issued keeps working
+### A grant that's already been issued can't be used to log in
 
-Logging in with an existing grant never calls out to the SaaS. [`Endpoint::maybe_login_support()`](https://github.com/trustedlogin/client/blob/main/src/Endpoint.php#L163) verifies the incoming request entirely on the customer's own site — a local `hash_equals()` comparison against a hash stored in WordPress user meta. Nothing about completing a login depends on TrustedLogin being reachable.
+Each support login needs TrustedLogin's approval. After the customer's site checks the incoming request, [`SecurityChecks::check_approved_identifier()`](https://github.com/trustedlogin/client/blob/v1.12.0/src/SecurityChecks.php#L293) sends the request's IP address and browser information to TrustedLogin and waits for the answer. If TrustedLogin can't be reached or returns an error, the login is refused. The support account stays on the customer's site until it expires or is revoked.
 
 ### Expiry still fires
 
@@ -27,20 +27,18 @@ Access windows are enforced by the customer's own site, on its own WP-Cron — n
 ### What doesn't work while the SaaS is down
 
 - **Obtaining a new grant through the normal vendor-side flow.** Creating a grant involves the Client syncing the encrypted envelope to the SaaS Vault, and a support agent retrieving it from there to log in ([see steps 2–6 of the Support Access Flow](/flows#support-access-flow)). Both legs need the SaaS reachable.
+- **Logging in with an existing grant.** The Client refuses a login that TrustedLogin hasn't approved.
 - **The hosted dashboard.** The Sites list, site records, and "Log in to site" button are served by app.trustedlogin.com itself.
-
-:::note
-The Connector also exposes a **"Login as support"** entry directly inside the *customer's* wp-admin, for a grant that's already been issued and already sitting on that site — this path doesn't touch the SaaS at all and keeps working under the same conditions as any other already-issued grant above.
-:::
 
 ## If TrustedLogin the company shut down {#if-trustedlogin-the-company-shut-down}
 
 ### What keeps working
 
-Nothing above is time-limited to "until TrustedLogin comes back." A grant already issued keeps behaving exactly as described in the previous section — local login verification, local WP-Cron expiry — for as long as it's valid, with no dependency on the SaaS ever being reachable again. And customers can revoke access themselves at any time, from their own site (see below), whether or not TrustedLogin's service exists.
+Expiry and revocation happen on the customer's site. WP-Cron removes the support account when the grant expires, and customers can revoke access at any time (see below), whether or not TrustedLogin's service exists.
 
 ### What you'd lose
 
+- **Support logins** — including logins with grants that were already issued.
 - **The hosted dashboard** — the Sites list, per-site records, and one-click "Log in to site" affordance are all served by the SaaS.
 - **The cross-site, cross-customer audit log.** TrustedLogin's servers keep their own record of who logged in to which site and when, independent of the Connector's local record on each individual site — that's what lets an agent see "every log-in to this particular site" in one dashboard view across every customer they support. That aggregate record only exists on TrustedLogin's servers.
 - **Help-desk integrations that round-trip through the SaaS.** The Help Scout and FreeScout ticket-sidebar login affordances work by having the Connector ask the SaaS for the Secret IDs matching a customer's email address; without the SaaS, that lookup has nothing to answer it. Team-level notifications (e.g. Slack) are configured and delivered entirely inside the SaaS as well.
@@ -73,6 +71,6 @@ Per [Security: Encryption](/security#encryption), the following is stored **unen
 Also visible to the SaaS, separately from the encrypted envelope itself:
 
 - Login-attempt records — who logged in, to which site, and when — retained for a 90-day window by default, then pruned nightly
-- The IP address of the person logging in with a Site Access Key, in application logs
+- The IP address and browser information sent during login verification and in [failed-login reports](/Client/faq#what-user-data-does-trustedlogin-collect)
 
 **Not visible at any point:** the plaintext login credential itself. There's no step in the flow where it passes through anything TrustedLogin operates — decryption happens only inside the Connector plugin, on the vendor's own site.
