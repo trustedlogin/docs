@@ -7,7 +7,7 @@ description: Set up your team, your settings, and your account in the TrustedLog
 
 # Using the TrustedLogin Dashboard
 
-You manage your team, your API keys, and your account in the TrustedLogin Dashboard. Sign in at [app.trustedlogin.com](https://app.trustedlogin.com).
+You manage your team, your plan, your API keys, and your account in the TrustedLogin Dashboard. Sign in at [app.trustedlogin.com](https://app.trustedlogin.com).
 
 ## Getting set up
 
@@ -29,6 +29,14 @@ You manage your team, your API keys, and your account in the TrustedLogin Dashbo
 - [Invite a teammate](invite-teammate.md)
 - [Switch between teams](switch-team.md)
 - [Reset two-factor authentication](reset-2fa.md)
+- [Choose your email notifications](email-notifications.md)
+
+## Plans and billing
+
+- [Change or cancel your plan](change-plan.md)
+- [Request Enterprise access](request-enterprise-access.md)
+- [Buy credits](buy-credits.md) (Solo, Team, and Agency plans)
+- [Set up auto-reload](auto-reload.md) (Solo, Team, and Agency plans)
 
 ## Find a page or setting
 
