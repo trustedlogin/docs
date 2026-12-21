@@ -38,7 +38,7 @@ When staging uses a production domain but runs on a different IP than DNS points
 
 ## Access key not working
 
-If you enter an access key but receive an error like "Invalid access key" or "No matching sites found":
+If the Connector says “The provided key is not the correct length,” copy the full key again. If it says “There were no sites found that match that Access Key,” check the team and confirm that access is still active.
 
 ### Check the team/account selection
 
