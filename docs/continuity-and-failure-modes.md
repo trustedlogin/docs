@@ -34,7 +34,7 @@ Access windows are enforced by the customer's own site, on its own WP-Cron — n
 
 ### What keeps working
 
-Expiry and revocation happen on the customer's site. WP-Cron removes the support account when the grant expires, and customers can revoke access at any time (see below), whether or not TrustedLogin's service exists.
+Expiry and revocation happen on the customer's site, whether TrustedLogin's service exists or not. WP-Cron removes the support account the first time it runs after the grant expires. WP-Cron runs when someone loads a page, so on a quiet site the removal can come later than the expiry time. Customers can also revoke access at any time (see below).
 
 ### What you'd lose
 
