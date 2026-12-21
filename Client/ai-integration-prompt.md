@@ -29,7 +29,7 @@ role: editor              # WP role to clone
 clone_role: true          # true creates {namespace}-support, false uses role as-is
 caps_add: {}              # { capability: "human reason shown to customer" }
 caps_remove: {}           # { capability: "human reason shown to customer" }
-decay: default            # default | seconds | null (null = never expire — confirm with me first)
+decay: default            # default | seconds (86400–2592000)
 menu:
   parent:                 # admin slug, "null" for top-level, "false" for no menu, or "edit.php?post_type=foo" for CPT submenu
   title: Grant Support Access
@@ -37,7 +37,6 @@ menu:
   priority:               # optional, default 100
   position:               # optional
 webhook:                  # set to "omit" or fill out the block below
-  url:
   debug_data: false
   create_ticket: false
 terms_of_service_url:     # optional; adds the ToS line under the button
@@ -74,7 +73,7 @@ sodium_polyfill: false    # true ONLY if your plugin supports WP 4.5–5.1; see 
 
 9. **`caps_add` / `caps_remove`** — capability => human reason. **The reasons are shown verbatim to the customer in the Grant Access UI**, so write them in plain English. Bad: `"need this"`. Good: `"Support needs to view your forms and entries to diagnose the issue."`.
 
-10. **`decay`** — seconds support access lives. Default 604800 (1 week). Min 86400 (1 day), max 2592000 (30 days). `null` disables expiry — only use if I explicitly confirm.
+10. **`decay`** — seconds support access lives. Default 604800 (1 week). Min 86400 (1 day), max 2592000 (30 days). Omit the setting for the default.
 
 11. **Menu placement.** See the "Admin menu integration" architecture section below for the decision tree. `menu.parent` is what gets passed to `add_submenu_page`:
     - String slug (e.g. `"options-general.php"`) — submenu of an existing admin page.
@@ -82,7 +81,7 @@ sodium_polyfill: false    # true ONLY if your plugin supports WP 4.5–5.1; see 
     - `null` — adds a new top-level menu (only correct if your plugin has no admin presence of its own).
     - `false` — registers no menu. **Use this when you embed the form inline in your own settings page**, otherwise you'll have two entry points for the same UI.
 
-12. **Webhook (optional).** The SDK sends the data as JSON (Client 1.10.0 or later). There is no setting for the format. If your endpoint can only parse `application/x-www-form-urlencoded`, use the `trustedlogin/{namespace}/webhook/request_args` filter (3 arguments: `$args`, `$webhook_url`, `$data`) to return `array( 'body' => $data )`.
+12. **Webhook (optional).** Set the URL in the TrustedLogin dashboard under Team settings (Client 1.11.0 or later). Omit `webhook/url` from new integrations. It has been deprecated since 1.10.0 and overrides the dashboard value. For an existing integration on Client 1.10.x, upgrade to 1.11.0 or later, save the URL in the dashboard, then remove `webhook/url`. The SDK sends the data as JSON (Client 1.10.0 or later). There is no setting for the format. If your endpoint can only parse `application/x-www-form-urlencoded`, use the `trustedlogin/{namespace}/webhook/request_args` filter (3 arguments: `$args`, `$webhook_url`, `$data`) to set `$args['body'] = $data`, unset `$args['headers']['Content-Type']` and return `$args`.
 
 13. **`terms_of_service_url`** — optional. Adds the line "By granting access, you agree to the Terms of Service" under the button.
 
@@ -211,7 +210,7 @@ The SDK uses libsodium. WordPress 5.2+ ships sodium natively — if your plugin'
 
 These also need to be Strauss-namespaced — add them to `extra.strauss.packages`.
 
-Customers can grant access on WP 4.5 or later. On WP 4.1–4.4 the SDK still removes access it granted (at expiry, on revoke and in `Client::uninstall()`), but the Grant Support Access screen asks the customer to update WordPress, and `grant_access()` returns a `WP_Error` with the code `unsupported_wordpress`. If your plugin supports those versions and has its own links to that screen, show them only when `Client::is_wp_supported()` returns `true` (Client 1.12.0 or later).
+Customers can grant access on WP 4.5 or later. On WP 4.1–4.4 the SDK still removes access it granted (at expiry, on revoke and in `Client::uninstall()`), but the Grant Support Access screen asks the customer to update WordPress, and `grant_access()` returns a `WP_Error` with the code `unsupported_wordpress`. If your plugin supports those versions and has its own links to that screen, use `Client::is_available( $config )` in 1.13.0 or later. For 1.12.0, check `Client::is_wp_supported()` after the Client starts successfully.
 
 ### 3. CSS namespacing
 
@@ -226,8 +225,8 @@ Create one file (e.g. `includes/class-trustedlogin-bootstrap.php`) that:
 - **Loads `vendor-namespaced/autoload.php` and only that.** Do NOT `require_once vendor/autoload.php` for the SDK — that autoloader points at `vendor/trustedlogin/` (deleted by Strauss) and serves no purpose for the integration. If your plugin uses Composer for other things, that's fine — host code can still include `vendor/autoload.php` separately, but the TrustedLogin glue must use the namespaced one.
 - Loads on **every** page load — admin and front-end. The SDK self-registers on `init:100`, `admin_init:100`, and `template_redirect:99`; if your bootstrap doesn't fire by then, lockdown checks and the login endpoint silently break.
 - Hooks instantiation on `plugins_loaded`.
-- **Wraps `new Client( new Config( $config ) )` in `try { } catch ( \Exception $e ) { }`.** The SDK throws on invalid config, global disable, namespace disable, or missing sodium. An uncaught exception white-screens the host. Log via `error_log()` (or your logger) and return — never re-throw.
-- Short-circuits on `TRUSTEDLOGIN_DISABLE` and `TRUSTEDLOGIN_DISABLE_{NAMESPACE_UPPER}` — but the SDK already does this, so prefer just letting Config throw and the catch swallow it.
+- Construct `Config` and `Client` inside a `try` block. Catch `\Exception`, log the error and return. Invalid configuration throws in all versions. In 1.x, a disable constant or missing sodium also throws.
+- Always construct the Client so it can remove expired access. From Client 1.13.0, check `Client::is_available( $config )` before displaying your own Grant Access links. In 2.0, a disabled integration or missing sodium leaves only cleanup running, so a successful constructor call alone doesn't tell you whether to show a link.
 - Uses the **namespaced** class names: `\{{prefix}}\TrustedLogin\Client` and `\{{prefix}}\TrustedLogin\Config`. Never reference `\TrustedLogin\Client`.
 
 **Heads up:** `Config::__construct` reaches into WordPress globals (`WEEK_IN_SECONDS`, `wp_kses_bad_protocol`, `is_ssl`, `current_time`, `is_wp_error`, `WP_Error`, `shortcode_atts`, `sanitize_title_with_dashes`, `plugin_dir_url`). It is not safe to construct outside a WordPress request. Anyone trying to unit-test the bootstrap from a non-WP CLI script needs a substantial WP shim.
@@ -277,7 +276,7 @@ YAML → PHP mappings worth flagging:
 
 Validation rules to know:
 
-- URLs (`vendor.website`, `vendor.support_url`, `vendor.logo_url`, `webhook.url`) must be valid http(s) or `Config` throws.
+- URLs (`vendor.website`, `vendor.support_url`, `vendor.logo_url`) must be valid http(s) or `Config` throws.
 - `decay` outside [86400, 2592000] is rejected (omit to use the 604800 default).
 - `vendor.namespace` collisions don't break security but produce broken UI; pick something unique to the vendor company, not the plugin (multiple plugins from one vendor can share a namespace).
 - Never log `auth.api_key` or any secret — SDK exception messages don't include it, so logging `$e->getMessage()` is safe.
@@ -419,7 +418,7 @@ The "advanced internal use" filters (`api_url`, `vendor_public_key`, `meets_ssl_
 - [ ] Visiting `wp-login.php?action=trustedlogin&ns={namespace}` renders the Grant Access screen with the vendor's title, logo, and capability reasons.
 - [ ] `define( 'TRUSTEDLOGIN_DISABLE_{NS_UPPER}', true );` in `wp-config.php` removes the menu and disables the endpoint.
 - [ ] Defining a deliberately bad `auth/api_key` (or invalid URL) results in a logged exception, not a fatal.
-- [ ] PHP 5.3 / WP 5.2 minimums are respected in any glue code you write (no arrow fns, no typed properties, no `??`, no `match`).
+- [ ] Glue code supports PHP 5.3 and WordPress 4.5 for granting access. Keep cleanup compatible with WordPress 4.1–4.4 (no arrow fns, no typed properties, no `??`, no `match`).
 - [ ] PHPCS (WPCS) and PHPStan, if configured, pass on your new files.
 
 If any item fails, fix the underlying cause — do not relax the check.

@@ -112,14 +112,23 @@ Instantiating the Client after any of these hooks are called will cause TrustedL
 **Always wrap TrustedLogin Client instantiation in a try/catch block!**
 :::
 
-TrustedLogin Client instantiation must be wrapped in a try/catch block. The TrustedLogin Client throws Exceptions when:
+Catch configuration errors so a mistake in the settings doesn't interrupt the customer's site. In Client 1.x, the constructor also throws if a constant disables TrustedLogin or the site lacks the required encryption functions.
 
-- The configuration is invalid.
-- TrustedLogin is globally disabled.
-- TrustedLogin is disabled for the namespace.
-- The current website lacks expected encryption functions (these _should_ be included in WordPress 5.2+ and PHP 7.2+).
+### Upgrading to Client 2.0
 
-Wrapping the instantiation in a try/catch block ensures that the site won't crash if TrustedLogin fails to initialize.
+In 2.0, the constructor throws only for invalid configuration. If TrustedLogin is disabled or encryption is unavailable, the Client still removes expired access. Leave the constructor call in place on every request.
+
+If your plugin adds its own Grant Access link, decide whether to show it with `Client::is_available( $config )` instead of relying on the `catch` block. You can make this change starting in 1.13.0. Pass the same `Config` object to both calls.
+
+```php
+try {
+    $client_config = new \ProBlockBuilder\TrustedLogin\Config( $config );
+    new \ProBlockBuilder\TrustedLogin\Client( $client_config );
+    $show_grant_link = \ProBlockBuilder\TrustedLogin\Client::is_available( $client_config );
+} catch ( \Exception $exception ) {
+    $show_grant_link = false;
+}
+```
 
 ------
 

@@ -15,7 +15,7 @@ Append `.md` to any URL on this site to fetch the raw Markdown source instead of
 
 | Rendered HTML | Raw Markdown |
 | --- | --- |
-| [`/Client/intro`](/Client/intro) | [`/Client/intro.md`](/Client/intro.md) |
+| [`/Client/intro`](/Client/intro) | [`/Client/01-intro.md`](/Client/01-intro.md) |
 | [`/Client/integration-prompt`](/Client/integration-prompt) | [`/Client/integration-prompt.md`](/Client/integration-prompt.md) |
 | [`/Client/troubleshooting`](/Client/troubleshooting) | [`/Client/troubleshooting.md`](/Client/troubleshooting.md) |
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Security Details | TrustedLogin Docs</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://docs.trustedlogin.com/Client/security"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Security Details | TrustedLogin Docs"><meta data-rh="true" name="description" content="Logging in"><meta data-rh="true" property="og:description" content="Logging in"><link data-rh="true" rel="icon" href="/img/favicon.png"><link data-rh="true" rel="canonical" href="https://docs.trustedlogin.com/Client/security"><link data-rh="true" rel="alternate" href="https://docs.trustedlogin.com/Client/security" hreflang="en"><link data-rh="true" rel="alternate" href="https://docs.trustedlogin.com/Client/security" hreflang="x-default"><link data-rh="true" rel="preconnect" href="https://UTXW57X3MV-dsn.algolia.net" crossorigin="anonymous"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Security Details","item":"https://docs.trustedlogin.com/Client/security"}]}</script><link rel="search" type="application/opensearchdescription+xml" title="TrustedLogin Docs" href="/opensearch.xml"><link rel="stylesheet" href="/assets/css/styles.75d2ef5c.css">
-<script src="/assets/js/runtime~main.679208d3.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ead1ef0f.js" defer="defer"></script>
 <script src="/assets/js/main.d441c30a.js" defer="defer"></script>
 </head>
 <body>
@@ -32,7 +32,7 @@
 <p>At any time, a website administrator may revoke TrustedLogin access. When access is revoked locally, the secret is also deleted from the SaaS.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="lockdown-mode">Lockdown mode<a href="#lockdown-mode" class="hash-link" aria-label="Direct link to Lockdown mode" title="Direct link to Lockdown mode" translate="no">​</a></h2>
 <p>TrustedLogin should not generate multiple User Identifiers in frequent succession. If many User Identifiers are being used to attempt a login, it may be the sign of a brute force attack on the website.</p>
-<p>When TrustedLogin identifies more than 3 User Identifiers have been used in 10 minutes, TrustedLogin enables lockdown mode for the plugin for 20 minutes.</p>
+<p>When the same IP address uses three distinct User Identifiers within 10 minutes, the third triggers lockdown for that plugin for 20 minutes.</p>
 <p><strong>Lockdown mode:</strong></p>
 <ul>
 <li class="">Prevents all site access using the plugin&#x27;s TrustedLogin link</li>

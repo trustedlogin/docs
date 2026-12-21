@@ -42,7 +42,7 @@ successful login, use [`trustedlogin/{namespace}/login/after`](#trustedloginname
 
 | Key                | Type     | Description                         |
 |--------------------|----------|-------------------------------------|
-| `$user_identifier` | `string` | Unique identifier for support user. 
+| `$user_identifier` | `string` | Unique identifier for support user. |
 
 ### `trustedlogin/{namespace}/login/refused` {#trustedloginnamespaceloginrefused}
 
@@ -50,8 +50,8 @@ The identifier fails security checks.
 
 | Key                | Type       | Description                                          |
 |--------------------|------------|------------------------------------------------------|
-| `$user_identifier` | `string`   | Unique identifier for support user.                  
-| `$is_verified`     | `WP_Error` | The error encountered when verifying the identifier. 
+| `$user_identifier` | `string`   | Unique identifier for support user. |
+| `$is_verified`     | `WP_Error` | The error encountered when verifying the identifier. |
 
 Can be triggered with the following error codes:
 
@@ -64,8 +64,8 @@ A support user fails to log in.
 
 | Key                | Type       | Description                                          |
 |--------------------|------------|------------------------------------------------------|
-| `$user_identifier` | `string`   | Unique identifier for support user.                  
-| `$is_verified`     | `WP_Error` | The error encountered when verifying the identifier. 
+| `$user_identifier` | `string`   | Unique identifier for support user. |
+| `$is_verified`     | `WP_Error` | The error encountered when verifying the identifier. |
 
 Can be triggered with the following error codes:
 
@@ -99,7 +99,7 @@ Existing access has been extended.
 |-----------|-----------------|------------------------------------------------------------------------------------|
 | `$url`    | `string`        | The site URL from where the webhook was triggered, as returned by `get_site_url()` |
 | `$action` | `string`        | The type of trigger: `created`, `extended`, or `revoked`                           |
-| `$ref`    | `string`,`null` | A sanitized reference ID, if passed. Otherwise, null.                              
+| `$ref`    | `string`,`null` | A sanitized reference ID, if passed. Otherwise, null. |
 
 ### `trustedlogin/{namespace}/access/revoked` {#trustedloginnamespaceaccessrevoked}
 
@@ -117,7 +117,7 @@ A support user has logged-in to a site.
 | Key       | Type     | Description                                                                        |
 |-----------|----------|------------------------------------------------------------------------------------|
 | `$url`    | `string` | The site URL from where the webhook was triggered, as returned by `get_site_url()` |
-| `$action` | `string` | Set to `logged_in`                                                                 
+| `$action` | `string` | Set to `logged_in` |
 
 ### `trustedlogin/{namespace}/logging/log_{level}` {#trustedloginnamespaceloggingloglevel}
 
@@ -373,7 +373,10 @@ Since 1.10.0 the Client JSON-encodes the webhook body and sends `Content-Type: a
 ```php
 add_filter( 'trustedlogin/pro-block-builder/webhook/request_args', function ( $args, $webhook_url, $data ) {
     // Pre-1.10.0 shape: WP form-encodes the array body automatically.
-    return array( 'body' => $data );
+    $args['body'] = $data;
+    unset( $args['headers']['Content-Type'] );
+
+    return $args;
 }, 10, 3 );
 ```
 

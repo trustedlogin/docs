@@ -6,6 +6,8 @@ title: Using TrustedLogin
 
 Now that you've installed the TrustedLogin SDK into your plugin or theme, you can start requesting access from your customers. There are a few ways to do this:
 
+If you add your own Grant Support Access link, show it only when `Client::is_available( $config )` returns `true` (Client 1.13.0 or later). Pass the same `Config` object you use to start the Client.
+
 ### 1. Point customers to the Grant Support Access page on their own site
 
 There's an easy way to do this: point them to their own login screen, with extra parameters that turns the login screen into a TrustedLogin "Grant Support Access" screen:
@@ -48,21 +50,9 @@ See [The Grant Support Access screen shows "Page not found"](/Client/troubleshoo
 
 ### 2. Integrating with your support form
 
-If you have a support form on your website, you can add a TrustedLogin field to proactively request access support while customers are creating their support ticket. This is a great way to streamline the process and make it easier for customers to grant access.
+With Connector 2.1.0 or later, add the [TrustedLogin field](../Connector/gravity-forms.md) to your Gravity Forms support form. Customers can grant access when they submit a ticket, and agents can log in from the entry.
 
-We are in the process of creating TrustedLogin integrations with the following WordPress form plugins: 
-
-- Gravity Forms
-- WS Form
-- Ninja Forms
-- WPForms
-- Formidable Forms
-- Contact Form 7
-- Forminator
-- Fluent Forms
-- Elementor Forms
-
-If you are using one of these form plugins, you can expect an update soon that will allow you to add a TrustedLogin field to your support form.
+For other forms, use the [Grant Access button](/grant-access).
 
 ## Adding reference IDs to Grant Access requests {#reference-ids}
 

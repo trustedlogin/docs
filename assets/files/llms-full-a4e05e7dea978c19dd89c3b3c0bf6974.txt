@@ -149,14 +149,23 @@ Instantiating the Client after any of these hooks are called will cause TrustedL
 **Always wrap TrustedLogin Client instantiation in a try/catch block!**
 :::
 
-TrustedLogin Client instantiation must be wrapped in a try/catch block. The TrustedLogin Client throws Exceptions when:
+Catch configuration errors so a mistake in the settings doesn't interrupt the customer's site. In Client 1.x, the constructor also throws if a constant disables TrustedLogin or the site lacks the required encryption functions.
 
-- The configuration is invalid.
-- TrustedLogin is globally disabled.
-- TrustedLogin is disabled for the namespace.
-- The current website lacks expected encryption functions (these _should_ be included in WordPress 5.2+ and PHP 7.2+).
+### Upgrading to Client 2.0
 
-Wrapping the instantiation in a try/catch block ensures that the site won't crash if TrustedLogin fails to initialize.
+In 2.0, the constructor throws only for invalid configuration. If TrustedLogin is disabled or encryption is unavailable, the Client still removes expired access. Leave the constructor call in place on every request.
+
+If your plugin adds its own Grant Access link, decide whether to show it with `Client::is_available( $config )` instead of relying on the `catch` block. You can make this change starting in 1.13.0. Pass the same `Config` object to both calls.
+
+```php
+try {
+    $client_config = new \ProBlockBuilder\TrustedLogin\Config( $config );
+    new \ProBlockBuilder\TrustedLogin\Client( $client_config );
+    $show_grant_link = \ProBlockBuilder\TrustedLogin\Client::is_available( $client_config );
+} catch ( \Exception $exception ) {
+    $show_grant_link = false;
+}
+```
 
 ------
 
@@ -255,7 +264,8 @@ $config = [
         'title' => esc_html__( 'Grant Site Access', 'pro-block-builder' ),
     ],
     'webhook' => [
-        'url' => 'https://hooks.zapier.com/hooks/catch/12345/example/silent/', // Zapier webhook URL.
+        // Set the destination URL in Team settings in your TrustedLogin dashboard (Client 1.11.0 or later).
+        // On Client 1.10.x, also keep `webhook/url` here, or these options do not appear.
         'debug_data' => true,
         'create_ticket' => true,
     ],
@@ -279,7 +289,7 @@ $config = [
 | `vendor/logo_url`       | `string`                | Optional. URL to the vendor logo. Displayed in the Grant Access form. May be inline SVG. Must be local to comply with WordPress.org.                                                                                                                                                                                                                                                                                                                                                                               | `null`                                                                                                                                                   |           |
 | `caps/add`              | `array`                 | An array of additional capabilities to be granted to the Support User after their user role is cloned based on the `role` setting.<br/><br/>The key is the capability slug and the value is the reason why it is needed. Example: `[ 'gf_full_access' => 'Support will need to see and edit the forms, entries, and Gravity Forms settings on your site.' ]`                                                                                                                                                       | `[]`                                                                                                                                                     |           |
 | `caps/remove`           | `array`                 | An array of capabilities you want to _remove_ from Support User. If you want to remove access to WooCommerce, for example, you could remove the `manage_woocommerce` cap by using this setting: `[ 'manage_woocommerce' => 'We don\'t need to manage your shop!' ]`.                                                                                                                                                                                                                                               | `[]`                                                                                                                                                     |           |
-| `decay`                 | `int`                   | If defined, how long should support be granted access to the site? Defaults to a week in seconds (`604800`). Minimum: 1 day (`86400`). Maximum: 30 days (`2592000`). If `decay` is not defined, support access will not expire.                                                                                                                                                                                                                                                                                    | `604800`                                                                                                                                                 |           |
+| `decay`                 | `int`                   | How long support access lasts, in seconds. If you omit `decay`, access expires after one week. Set a value from 86400 (one day) to 2592000 (30 days). | `604800`                                                                                                                                                 |           |
 | `menu/slug`             | `string`,`null`,`false` | TrustedLogin adds a submenu item to the sidebar in the Dashboard. The `menu/slug` setting is the slug name for the parent menu (or the file name of a standard WordPress admin page). If `null`, the a top-level menu will be added. If `false`, a menu item will not be added. If a string, it will be used as the `$parent_slug` argument passed to the [`add_submenu_page()` function](https://developer.wordpress.org/reference/functions/add_submenu_page/).                                                  | `null`                                                                                                                                                   |           |
 | `menu/title`            | `string`                | The title of the submenu in the sidebar menu.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `Grant Support Access`                                                                                                                                   |           |
 | `menu/icon_url`         | `string`                | The URL to the icon to be used for this menu. The value is passed as `$icon_url` to the [`add_menu_page()` function](https://developer.wordpress.org/reference/functions/add_menu_page/).                                                                                                                                                                                                                                                                                                                          | `''` (empty string)                                                                                                                                      |           |
@@ -295,9 +305,9 @@ $config = [
 | `require_ssl`           | `bool`                  | Whether to use TrustedLogin when the site isn't served over HTTPS. TrustedLogin will still work, but the requests may not be secure. If `false`, the TrustedLogin "Grant Access" button will take users to the `vendor/support_url` URL directly.                                                                                                                                                                                                                                                                  | `true`                                                                                                                                                   |           |
 | `support_user/locale`   | `string`                | The language support agents see in the customer's WordPress admin when their own language can't be used. A WordPress locale such as `en_US` or `de_DE_formal`. An empty string uses the site's language. See [Support user language](#support-user-language). Added in 1.12.0.                                                                                                                                                                                                                                     | `''` (empty string)                                                                                                                                      |           |
 | `terms_of_service/url`  | `null`,`string`         | The URL to the vendor's Terms of Service. If defined, a message "By granting access, you agree to the Terms of Service." will be added below the Grant Access button. Added in 1.6.0.                                                                                                                                                                                                                                                                                                                              | `null`                                                                                                                                                   |           |
-| `webhook/url`           | `string`                | If defined, TrustedLogin will send a `POST` request to the defined URL. Must be a valid URL if defined. See the Webhooks section below.                                                                                                                                                                                                                                                                                                                                                                            | `null`                                                                                                                                                   |           |
-| `webhook/debug_data`    | `bool`                  | Whether to show the user an opt-in consent checkbox to send debugging data (the Site Health report) to the Webhook. Only relevant if `webhook/url` is defined and a valid URL.                                                                                                                                                                                                                                                                                                                                     | `false`                                                                                                                                                  |           |
-| `webhook/create_ticket` | `bool`                  | Whether to show the user a form to send a message to support via the Webhook. Only relevant if `webhook/url` is defined and a valid URL.                                                                                                                                                                                                                                                                                                                                                                           | `false`                                                                                                                                                  |           |
+| `webhook/url`           | `string`                | **Deprecated since 1.10.0.** Set the [webhook URL](#webhooks) in your TrustedLogin dashboard.                                                                                                                                                                                                                                                                                                                                                                            | `null`                                                                                                                                                   |           |
+| `webhook/debug_data`    | `bool`                  | Whether to show the user an opt-in consent checkbox to send debugging data (the Site Health report) to the Webhook. Requires a configured webhook URL. A URL set only in the TrustedLogin dashboard counts from Client 1.11.0; on 1.10.x, keep `webhook/url` in the configuration.                                                                                                                                                                                                                                                                                                                                     | `false`                                                                                                                                                  |           |
+| `webhook/create_ticket` | `bool`                  | Whether to show the user a form to send a message to support via the Webhook. Requires a configured webhook URL. A URL set only in the TrustedLogin dashboard counts from Client 1.11.0; on 1.10.x, keep `webhook/url` in the configuration.                                                                                                                                                                                                                                                                                                                                                                           | `false`                                                                                                                                                  |           |
 
 
 ## Logging {#logging}
@@ -308,10 +318,7 @@ When logging is enabled, TrustedLogin logs to the `wp-content/uploads/trustedlog
 
 1. TrustedLogin creates a `trustedlogin-logs` directory inside the `wp-content/uploads/` directory.
 2. An empty `index.html` file is placed inside the directory to prevent browsing.
-3. New log files are created daily for each TrustedLogin namespace. The default log `filename` format is `client-debug-{Y-m-d}-{hash}.log`
-    - `{namespace}` is the namespace of your business, plugin, or theme name
-    - `{date}` is `YYYY-MM-DD` format
-    - The hash is generated using `wp_hash()` using on the `vendor/namespace`, site `home_url()`, and the day of the year (`date('z')`). The point of the hash is to make log names harder to guess (security by obscurity).
+3. The Client creates a [daily log file](#log-file-names) for each namespace.
 
 ### Using your own logging library {#using-your-own-logging-library}
 
@@ -322,7 +329,7 @@ If you add an action for `trustedlogin/{namespace}/logging/log`, TrustedLogin wi
 'logging' => [
     'enabled' => false,
     'directory' => null,
-    'threshold' => 'debug',
+    'threshold' => 'notice',
     'options' => [],
 ],
 ```
@@ -350,11 +357,9 @@ If `null`, TrustedLogin will generate its own directory inside the `wp-content/u
 
 ### `logging/threshold` {#loggingthreshold}
 
-_Optional._ Default: `debug`
+_Optional._ Default: `notice`
 
-This setting defines the level of logging that should be recorded.
-
-The default setting if logging is to record all logs (`debug`).
+The Client records messages at the selected level and above. Set the threshold to `debug` to record all messages.
 
 The available options include the logging levels defined in
 [PSR-3 `Psr\Log\LogLevel`](https://www.php-fig.org/psr/psr-3/#5-psrlogloglevel):
@@ -380,10 +385,7 @@ for more information](https://github.com/katzgrau/KLogger#additional-options).
 
 ### Log file names {#log-file-names}
 
-There is one log file generated per day. Log file names use a hash to make them more secure by obscurity, in this format:
-`trustedlogin-debug-{{Date in Y-m-d format}}-{{hash}}.log`
-
-Example: `trustedlogin-debug-2020-07-27-39dabe12636f200938bbe8790c0aef94.log`
+The default filename is `client-debug-{date}-{hash}.log`. The date uses `YYYY-MM-DD` format. The hash distinguishes logs from different integrations on the same site.
 
 ## Vendor namespaces {#vendor-namespace}
 
@@ -425,7 +427,7 @@ In order to prevent email address collision, we recommend using "plus addresses"
 Rather than `support@example.com`, use `support+{hash}@example.com`. `{hash}` will be dynamically replaced when used in
 the email address.
 
-This is supported by many email providers, including [Gmail](https://docs.microsoft.com/en-us/exchange/recipients-in-exchange-online/plus-addressing-in-exchange-online), [Microsoft](https://docs.microsoft.com/en-us/exchange/recipients-in-exchange-online/plus-addressing-in-exchange-online), [Fastmail](https://www.fastmail.com/help/receive/addressing.html), and [ProtonMail](https://protonmail.com/support/knowledge-base/creating-aliases/).
+This is supported by many email providers, including [Gmail](https://support.google.com/a/users/answer/9282734#email-address-variation), [Microsoft](https://docs.microsoft.com/en-us/exchange/recipients-in-exchange-online/plus-addressing-in-exchange-online), [Fastmail](https://www.fastmail.com/help/receive/addressing.html), and [ProtonMail](https://protonmail.com/support/knowledge-base/creating-aliases/).
 
 ## Invalid capabilities {#invalid-capabilities}
 
@@ -470,6 +472,8 @@ Use a locale that WordPress knows, such as `en_US`, `fr_FR` or `ja`. Two things 
 
 Agents who log in to the same customer site share one support user, so each login sets the language again.
 
+If you roll back from Client 1.12.0 to 1.11.0, the support user keeps the last agent's language. The next agent sees that language too. To reset it, revoke access on the customer's site and grant it again.
+
 Everything an agent does in the customer's WordPress admin runs in the agent's language. If a plugin saves text or sends an email while the agent works, that text can be in the agent's language too. To have agents work in the site's language instead, [return an empty string from the filter](/Client/hooks#trustedloginnamespacesupport_userlocale).
 
 The Client doesn't include translations, so its own messages, such as the notice after login, stay in English.
@@ -480,7 +484,9 @@ To choose the language with code, use the [`trustedlogin/{namespace}/support_use
 
 ## Webhooks {#webhooks}
 
-If the `webhook_url` setting is set and is a valid URL, the URL will be sent a `POST` request when creating a Support User, extending access, or revoking access.
+Set the [webhook URL in Team settings](../Dashboard/team-settings.md#webhook-url). The Client sends a `POST` request when access is granted, extended or revoked, and when a support agent logs in.
+
+Since Client 1.10.0, `webhook/url` and its older alias `webhook_url` are deprecated. Both override the dashboard URL. Upgrade to Client 1.11.0 or later, save the URL in the dashboard, then remove the setting from your configuration. Client 1.10.0 can skip the first grant webhook after the setting is removed on a site with no cached dashboard URL.
 
 | Key          | Type            | Description                                                                                                                                                                      |
 |--------------|-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -817,11 +823,17 @@ Markdown: https://docs.trustedlogin.com/Client/faq.md
 
 ## What user data does TrustedLogin collect? {#what-user-data-does-trustedlogin-collect}
 
-The only user data TrustedLogin stores is the website URL. The website URL is stored unencrypted in our database.
+When you grant access, TrustedLogin stores your site's URL, the WordPress ID of the person who granted access, and any metadata the vendor adds, such as a ticket number. These details are outside the [encrypted login credentials](/security#encryption).
 
-Other than that, we do not collect any user data.
+When the site verifies a support login, it sends TrustedLogin the site URL, time, IP address and browser information for that request. The vendor's site records the agent's WordPress ID. If a login fails, the Client can also report the reason, time, site URL, IP address and browser information to TrustedLogin. See the [privacy policy](https://www.trustedlogin.com/privacy-policy/).
 
-When a support user logs into the website, we store the user's WordPress ID on the Vendor's website.
+To turn off failed-login reports for one integration, set `TRUSTEDLOGIN_DISABLE_AUDIT_{NAMESPACE}` to `true` in `wp-config.php`. Use the plugin's namespace in uppercase and keep any dashes. For example, for `pro-block-builder`:
+
+```php
+define( 'TRUSTEDLOGIN_DISABLE_AUDIT_PRO-BLOCK-BUILDER', true );
+```
+
+The site still verifies support logins with TrustedLogin.
 
 ## What data is in the troubleshooting report shared with Vendors? {#what-data-is-in-the-troubleshooting-report-shared-with-vendors}
 
@@ -837,9 +849,9 @@ By default, Site Health information does not include any personally-identifiable
 
 ## What happens if I don't want to use TrustedLogin on my website? {#what-happens-if-i-dont-want-to-use-trustedlogin-on-my-website}
 
-To disable TrustedLogin globally, define a `TRUSTEDLOGIN_DISABLE` constant in the site's `wp-config.php` file. That will prevent all code that uses TrustedLogin from loading TrustedLogin.
+To stop new grants and support logins for all integrations, add `define( 'TRUSTEDLOGIN_DISABLE', true );` to `wp-config.php`. For a single integration, use `TRUSTEDLOGIN_DISABLE_{NAMESPACE}` with the plugin's namespace in uppercase.
 
-To prevent a single TrustedLogin installation, you will need to know the namespace. Once you have the namespace,  define a `TRUSTEDLOGIN_DISABLE_{NAMESPACE}` constant in the site's `wp-config.php` file. The namespace must be in all caps.
+To end existing access immediately, revoke it on your site before disabling TrustedLogin. In Client 1.13.0 and later, as long as the plugin still loads the Client, expired access is cleaned up even when a constant disables TrustedLogin. An agent who is already signed in keeps access until WordPress runs the scheduled cleanup. If WP-Cron does not run, that access continues after expiry.
 
 ## Is TrustedLogin WordPress.org compliant? {#is-trustedlogin-wordpressorg-compliant}
 
@@ -898,7 +910,7 @@ successful login, use [`trustedlogin/{namespace}/login/after`](#trustedloginname
 
 | Key                | Type     | Description                         |
 |--------------------|----------|-------------------------------------|
-| `$user_identifier` | `string` | Unique identifier for support user. 
+| `$user_identifier` | `string` | Unique identifier for support user. |
 
 ### `trustedlogin/{namespace}/login/refused` {#trustedloginnamespaceloginrefused}
 
@@ -906,8 +918,8 @@ The identifier fails security checks.
 
 | Key                | Type       | Description                                          |
 |--------------------|------------|------------------------------------------------------|
-| `$user_identifier` | `string`   | Unique identifier for support user.                  
-| `$is_verified`     | `WP_Error` | The error encountered when verifying the identifier. 
+| `$user_identifier` | `string`   | Unique identifier for support user. |
+| `$is_verified`     | `WP_Error` | The error encountered when verifying the identifier. |
 
 Can be triggered with the following error codes:
 
@@ -920,8 +932,8 @@ A support user fails to log in.
 
 | Key                | Type       | Description                                          |
 |--------------------|------------|------------------------------------------------------|
-| `$user_identifier` | `string`   | Unique identifier for support user.                  
-| `$is_verified`     | `WP_Error` | The error encountered when verifying the identifier. 
+| `$user_identifier` | `string`   | Unique identifier for support user. |
+| `$is_verified`     | `WP_Error` | The error encountered when verifying the identifier. |
 
 Can be triggered with the following error codes:
 
@@ -955,7 +967,7 @@ Existing access has been extended.
 |-----------|-----------------|------------------------------------------------------------------------------------|
 | `$url`    | `string`        | The site URL from where the webhook was triggered, as returned by `get_site_url()` |
 | `$action` | `string`        | The type of trigger: `created`, `extended`, or `revoked`                           |
-| `$ref`    | `string`,`null` | A sanitized reference ID, if passed. Otherwise, null.                              
+| `$ref`    | `string`,`null` | A sanitized reference ID, if passed. Otherwise, null. |
 
 ### `trustedlogin/{namespace}/access/revoked` {#trustedloginnamespaceaccessrevoked}
 
@@ -973,7 +985,7 @@ A support user has logged-in to a site.
 | Key       | Type     | Description                                                                        |
 |-----------|----------|------------------------------------------------------------------------------------|
 | `$url`    | `string` | The site URL from where the webhook was triggered, as returned by `get_site_url()` |
-| `$action` | `string` | Set to `logged_in`                                                                 
+| `$action` | `string` | Set to `logged_in` |
 
 ### `trustedlogin/{namespace}/logging/log_{level}` {#trustedloginnamespaceloggingloglevel}
 
@@ -1229,7 +1241,10 @@ Since 1.10.0 the Client JSON-encodes the webhook body and sends `Content-Type: a
 ```php
 add_filter( 'trustedlogin/pro-block-builder/webhook/request_args', function ( $args, $webhook_url, $data ) {
     // Pre-1.10.0 shape: WP form-encodes the array body automatically.
-    return array( 'body' => $data );
+    $args['body'] = $data;
+    unset( $args['headers']['Content-Type'] );
+
+    return $args;
 }, 10, 3 );
 ```
 
@@ -1426,7 +1441,7 @@ role: editor              # WP role to clone
 clone_role: true          # true creates {namespace}-support, false uses role as-is
 caps_add: {}              # { capability: "human reason shown to customer" }
 caps_remove: {}           # { capability: "human reason shown to customer" }
-decay: default            # default | seconds | null (null = never expire — confirm with me first)
+decay: default            # default | seconds (86400–2592000)
 menu:
   parent:                 # admin slug, "null" for top-level, "false" for no menu, or "edit.php?post_type=foo" for CPT submenu
   title: Grant Support Access
@@ -1434,7 +1449,6 @@ menu:
   priority:               # optional, default 100
   position:               # optional
 webhook:                  # set to "omit" or fill out the block below
-  url:
   debug_data: false
   create_ticket: false
 terms_of_service_url:     # optional; adds the ToS line under the button
@@ -1471,7 +1485,7 @@ sodium_polyfill: false    # true ONLY if your plugin supports WP 4.5–5.1; see 
 
 9. **`caps_add` / `caps_remove`** — capability => human reason. **The reasons are shown verbatim to the customer in the Grant Access UI**, so write them in plain English. Bad: `"need this"`. Good: `"Support needs to view your forms and entries to diagnose the issue."`.
 
-10. **`decay`** — seconds support access lives. Default 604800 (1 week). Min 86400 (1 day), max 2592000 (30 days). `null` disables expiry — only use if I explicitly confirm.
+10. **`decay`** — seconds support access lives. Default 604800 (1 week). Min 86400 (1 day), max 2592000 (30 days). Omit the setting for the default.
 
 11. **Menu placement.** See the "Admin menu integration" architecture section below for the decision tree. `menu.parent` is what gets passed to `add_submenu_page`:
     - String slug (e.g. `"options-general.php"`) — submenu of an existing admin page.
@@ -1479,7 +1493,7 @@ sodium_polyfill: false    # true ONLY if your plugin supports WP 4.5–5.1; see 
     - `null` — adds a new top-level menu (only correct if your plugin has no admin presence of its own).
     - `false` — registers no menu. **Use this when you embed the form inline in your own settings page**, otherwise you'll have two entry points for the same UI.
 
-12. **Webhook (optional).** The SDK sends the data as JSON (Client 1.10.0 or later). There is no setting for the format. If your endpoint can only parse `application/x-www-form-urlencoded`, use the `trustedlogin/{namespace}/webhook/request_args` filter (3 arguments: `$args`, `$webhook_url`, `$data`) to return `array( 'body' => $data )`.
+12. **Webhook (optional).** Set the URL in the TrustedLogin dashboard under Team settings (Client 1.11.0 or later). Omit `webhook/url` from new integrations. It has been deprecated since 1.10.0 and overrides the dashboard value. For an existing integration on Client 1.10.x, upgrade to 1.11.0 or later, save the URL in the dashboard, then remove `webhook/url`. The SDK sends the data as JSON (Client 1.10.0 or later). There is no setting for the format. If your endpoint can only parse `application/x-www-form-urlencoded`, use the `trustedlogin/{namespace}/webhook/request_args` filter (3 arguments: `$args`, `$webhook_url`, `$data`) to set `$args['body'] = $data`, unset `$args['headers']['Content-Type']` and return `$args`.
 
 13. **`terms_of_service_url`** — optional. Adds the line "By granting access, you agree to the Terms of Service" under the button.
 
@@ -1608,7 +1622,7 @@ The SDK uses libsodium. WordPress 5.2+ ships sodium natively — if your plugin'
 
 These also need to be Strauss-namespaced — add them to `extra.strauss.packages`.
 
-Customers can grant access on WP 4.5 or later. On WP 4.1–4.4 the SDK still removes access it granted (at expiry, on revoke and in `Client::uninstall()`), but the Grant Support Access screen asks the customer to update WordPress, and `grant_access()` returns a `WP_Error` with the code `unsupported_wordpress`. If your plugin supports those versions and has its own links to that screen, show them only when `Client::is_wp_supported()` returns `true` (Client 1.12.0 or later).
+Customers can grant access on WP 4.5 or later. On WP 4.1–4.4 the SDK still removes access it granted (at expiry, on revoke and in `Client::uninstall()`), but the Grant Support Access screen asks the customer to update WordPress, and `grant_access()` returns a `WP_Error` with the code `unsupported_wordpress`. If your plugin supports those versions and has its own links to that screen, use `Client::is_available( $config )` in 1.13.0 or later. For 1.12.0, check `Client::is_wp_supported()` after the Client starts successfully.
 
 ### 3. CSS namespacing
 
@@ -1623,8 +1637,8 @@ Create one file (e.g. `includes/class-trustedlogin-bootstrap.php`) that:
 - **Loads `vendor-namespaced/autoload.php` and only that.** Do NOT `require_once vendor/autoload.php` for the SDK — that autoloader points at `vendor/trustedlogin/` (deleted by Strauss) and serves no purpose for the integration. If your plugin uses Composer for other things, that's fine — host code can still include `vendor/autoload.php` separately, but the TrustedLogin glue must use the namespaced one.
 - Loads on **every** page load — admin and front-end. The SDK self-registers on `init:100`, `admin_init:100`, and `template_redirect:99`; if your bootstrap doesn't fire by then, lockdown checks and the login endpoint silently break.
 - Hooks instantiation on `plugins_loaded`.
-- **Wraps `new Client( new Config( $config ) )` in `try { } catch ( \Exception $e ) { }`.** The SDK throws on invalid config, global disable, namespace disable, or missing sodium. An uncaught exception white-screens the host. Log via `error_log()` (or your logger) and return — never re-throw.
-- Short-circuits on `TRUSTEDLOGIN_DISABLE` and `TRUSTEDLOGIN_DISABLE_{NAMESPACE_UPPER}` — but the SDK already does this, so prefer just letting Config throw and the catch swallow it.
+- Construct `Config` and `Client` inside a `try` block. Catch `\Exception`, log the error and return. Invalid configuration throws in all versions. In 1.x, a disable constant or missing sodium also throws.
+- Always construct the Client so it can remove expired access. From Client 1.13.0, check `Client::is_available( $config )` before displaying your own Grant Access links. In 2.0, a disabled integration or missing sodium leaves only cleanup running, so a successful constructor call alone doesn't tell you whether to show a link.
 - Uses the **namespaced** class names: `\{{prefix}}\TrustedLogin\Client` and `\{{prefix}}\TrustedLogin\Config`. Never reference `\TrustedLogin\Client`.
 
 **Heads up:** `Config::__construct` reaches into WordPress globals (`WEEK_IN_SECONDS`, `wp_kses_bad_protocol`, `is_ssl`, `current_time`, `is_wp_error`, `WP_Error`, `shortcode_atts`, `sanitize_title_with_dashes`, `plugin_dir_url`). It is not safe to construct outside a WordPress request. Anyone trying to unit-test the bootstrap from a non-WP CLI script needs a substantial WP shim.
@@ -1674,7 +1688,7 @@ YAML → PHP mappings worth flagging:
 
 Validation rules to know:
 
-- URLs (`vendor.website`, `vendor.support_url`, `vendor.logo_url`, `webhook.url`) must be valid http(s) or `Config` throws.
+- URLs (`vendor.website`, `vendor.support_url`, `vendor.logo_url`) must be valid http(s) or `Config` throws.
 - `decay` outside [86400, 2592000] is rejected (omit to use the 604800 default).
 - `vendor.namespace` collisions don't break security but produce broken UI; pick something unique to the vendor company, not the plugin (multiple plugins from one vendor can share a namespace).
 - Never log `auth.api_key` or any secret — SDK exception messages don't include it, so logging `$e->getMessage()` is safe.
@@ -1816,7 +1830,7 @@ The "advanced internal use" filters (`api_url`, `vendor_public_key`, `meets_ssl_
 - [ ] Visiting `wp-login.php?action=trustedlogin&ns={namespace}` renders the Grant Access screen with the vendor's title, logo, and capability reasons.
 - [ ] `define( 'TRUSTEDLOGIN_DISABLE_{NS_UPPER}', true );` in `wp-config.php` removes the menu and disables the endpoint.
 - [ ] Defining a deliberately bad `auth/api_key` (or invalid URL) results in a logged exception, not a fatal.
-- [ ] PHP 5.3 / WP 5.2 minimums are respected in any glue code you write (no arrow fns, no typed properties, no `??`, no `match`).
+- [ ] Glue code supports PHP 5.3 and WordPress 4.5 for granting access. Keep cleanup compatible with WordPress 4.1–4.4 (no arrow fns, no typed properties, no `??`, no `match`).
 - [ ] PHPCS (WPCS) and PHPStan, if configured, pass on your new files.
 
 If any item fails, fix the underlying cause — do not relax the check.
@@ -2461,7 +2475,7 @@ At any time, a website administrator may revoke TrustedLogin access. When access
 
 TrustedLogin should not generate multiple User Identifiers in frequent succession. If many User Identifiers are being used to attempt a login, it may be the sign of a brute force attack on the website.
 
-When TrustedLogin identifies more than 3 User Identifiers have been used in 10 minutes, TrustedLogin enables lockdown mode for the plugin for 20 minutes.
+When the same IP address uses three distinct User Identifiers within 10 minutes, the third triggers lockdown for that plugin for 20 minutes.
 
 **Lockdown mode:**
 
@@ -2553,7 +2567,7 @@ sudo nginx -t && sudo nginx -s reload
 
 - Enable [logging in the configuration array](/Client/configuration) by setting `logging/enabled` to `true` and `logging/threshold` to `debug`.
 - Attempt a login.
-- Check the log file (the default location of the log is located at `wp-content/uploads/trustedlogin-logs/trustedlogin-client-debug-{date}-{hash}-.log`)
+- Check the log file (the default location of the log is located at `wp-content/uploads/trustedlogin-logs/client-debug-{date}-{hash}.log`)
 
 If there are no new log items, then the Client SDK is not being initialized, likely due to the initialization hook not being early enough in the process or not running on the front-end.
 
@@ -2623,6 +2637,7 @@ $config = [
 	'vendor' => [
 	    // highlight-next-line
 		'namespace' => 'example-namespace',
+	],
     // ...
 ];
 ```
@@ -2821,6 +2836,8 @@ The site data is deleted either way. Revokes that weren't sent are listed in the
 ]
 ```
 
+Starting in Client 1.13.0, `support_users` counts only users removed from the site. If a user remains, check the site's Users screen before assuming cleanup is complete.
+
 ## What gets deleted
 
 Only data stored for **your** namespace. Other plugins that use TrustedLogin on the same site keep theirs.
@@ -2887,6 +2904,8 @@ Markdown: https://docs.trustedlogin.com/Client/usage.md
 
 Now that you've installed the TrustedLogin SDK into your plugin or theme, you can start requesting access from your customers. There are a few ways to do this:
 
+If you add your own Grant Support Access link, show it only when `Client::is_available( $config )` returns `true` (Client 1.13.0 or later). Pass the same `Config` object you use to start the Client.
+
 ### 1. Point customers to the Grant Support Access page on their own site
 
 There's an easy way to do this: point them to their own login screen, with extra parameters that turns the login screen into a TrustedLogin "Grant Support Access" screen:
@@ -2929,21 +2948,9 @@ See [The Grant Support Access screen shows "Page not found"](/Client/troubleshoo
 
 ### 2. Integrating with your support form
 
-If you have a support form on your website, you can add a TrustedLogin field to proactively request access support while customers are creating their support ticket. This is a great way to streamline the process and make it easier for customers to grant access.
+With Connector 2.1.0 or later, add the [TrustedLogin field](../Connector/gravity-forms.md) to your Gravity Forms support form. Customers can grant access when they submit a ticket, and agents can log in from the entry.
 
-We are in the process of creating TrustedLogin integrations with the following WordPress form plugins: 
-
-- Gravity Forms
-- WS Form
-- Ninja Forms
-- WPForms
-- Formidable Forms
-- Contact Form 7
-- Forminator
-- Fluent Forms
-- Elementor Forms
-
-If you are using one of these form plugins, you can expect an update soon that will allow you to add a TrustedLogin field to your support form.
+For other forms, use the [Grant Access button](/grant-access).
 
 ## Adding reference IDs to Grant Access requests {#reference-ids}
 
@@ -4271,7 +4278,7 @@ When staging uses a production domain but runs on a different IP than DNS points
 
 ## Access key not working
 
-If you enter an access key but receive an error like "Invalid access key" or "No matching sites found":
+If the Connector says “The provided key is not the correct length,” copy the full key again. If it says “There were no sites found that match that Access Key,” check the team and confirm that access is still active.
 
 ### Check the team/account selection
 
@@ -4997,9 +5004,9 @@ That separation is what determines what keeps working, and what doesn't, if any 
 
 The button's link defaults to the vendor's own configured support URL (`vendor/support_url`), not to anything TrustedLogin operates ([`Form::get_button()`](https://github.com/trustedlogin/client/blob/main/src/Form.php#L1428)). If the AJAX grant request itself fails — including because the SaaS can't be reached — the client JS's `remote_error()` handler ([`assets/trustedlogin.js#L264`](https://github.com/trustedlogin/client/blob/main/src/assets/trustedlogin.js#L264)) surfaces a message asking the user to click through to the vendor's support site instead of failing silently, using copy built in [`Form::translations()`](https://github.com/trustedlogin/client/blob/main/src/Form.php#L1549).
 
-### A grant that's already been issued keeps working
+### A grant that's already been issued can't be used to log in
 
-Logging in with an existing grant never calls out to the SaaS. [`Endpoint::maybe_login_support()`](https://github.com/trustedlogin/client/blob/main/src/Endpoint.php#L163) verifies the incoming request entirely on the customer's own site — a local `hash_equals()` comparison against a hash stored in WordPress user meta. Nothing about completing a login depends on TrustedLogin being reachable.
+Each support login needs TrustedLogin's approval. After the customer's site checks the incoming request, [`SecurityChecks::check_approved_identifier()`](https://github.com/trustedlogin/client/blob/v1.12.0/src/SecurityChecks.php#L293) sends the request's IP address and browser information to TrustedLogin and waits for the answer. If TrustedLogin can't be reached or returns an error, the login is refused. The support account stays on the customer's site until it expires or is revoked.
 
 ### Expiry still fires
 
@@ -5008,20 +5015,18 @@ Access windows are enforced by the customer's own site, on its own WP-Cron — n
 ### What doesn't work while the SaaS is down
 
 - **Obtaining a new grant through the normal vendor-side flow.** Creating a grant involves the Client syncing the encrypted envelope to the SaaS Vault, and a support agent retrieving it from there to log in ([see steps 2–6 of the Support Access Flow](/flows#support-access-flow)). Both legs need the SaaS reachable.
+- **Logging in with an existing grant.** The Client refuses a login that TrustedLogin hasn't approved.
 - **The hosted dashboard.** The Sites list, site records, and "Log in to site" button are served by app.trustedlogin.com itself.
-
-:::note
-The Connector also exposes a **"Login as support"** entry directly inside the *customer's* wp-admin, for a grant that's already been issued and already sitting on that site — this path doesn't touch the SaaS at all and keeps working under the same conditions as any other already-issued grant above.
-:::
 
 ## If TrustedLogin the company shut down {#if-trustedlogin-the-company-shut-down}
 
 ### What keeps working
 
-Nothing above is time-limited to "until TrustedLogin comes back." A grant already issued keeps behaving exactly as described in the previous section — local login verification, local WP-Cron expiry — for as long as it's valid, with no dependency on the SaaS ever being reachable again. And customers can revoke access themselves at any time, from their own site (see below), whether or not TrustedLogin's service exists.
+Expiry and revocation happen on the customer's site, whether TrustedLogin's service exists or not. WP-Cron removes the support account the first time it runs after the grant expires. WP-Cron runs when someone loads a page, so on a quiet site the removal can come later than the expiry time. Customers can also revoke access at any time (see below).
 
 ### What you'd lose
 
+- **Support logins** — including logins with grants that were already issued.
 - **The hosted dashboard** — the Sites list, per-site records, and one-click "Log in to site" affordance are all served by the SaaS.
 - **The cross-site, cross-customer audit log.** TrustedLogin's servers keep their own record of who logged in to which site and when, independent of the Connector's local record on each individual site — that's what lets an agent see "every log-in to this particular site" in one dashboard view across every customer they support. That aggregate record only exists on TrustedLogin's servers.
 - **Help-desk integrations that round-trip through the SaaS.** The Help Scout and FreeScout ticket-sidebar login affordances work by having the Connector ask the SaaS for the Secret IDs matching a customer's email address; without the SaaS, that lookup has nothing to answer it. Team-level notifications (e.g. Slack) are configured and delivered entirely inside the SaaS as well.
@@ -5054,7 +5059,7 @@ Per [Security: Encryption](/security#encryption), the following is stored **unen
 Also visible to the SaaS, separately from the encrypted envelope itself:
 
 - Login-attempt records — who logged in, to which site, and when — retained for a 90-day window by default, then pruned nightly
-- The IP address of the person logging in with a Site Access Key, in application logs
+- The IP address and browser information sent during login verification and in [failed-login reports](/Client/faq#what-user-data-does-trustedlogin-collect)
 
 **Not visible at any point:** the plaintext login credential itself. There's no step in the flow where it passes through anything TrustedLogin operates — decryption happens only inside the Connector plugin, on the vendor's own site.
 
@@ -5068,7 +5073,7 @@ Markdown: https://docs.trustedlogin.com/flows.md
 # Support Access Diagrams
 
 :::note Snapshot
-Connector code snippets on this page are inlined from **trustedlogin-connector 2.0.2** (August 19, 2026). The Connector source repo is private; these snippets are the citable record going forward and won't auto-update — if the referenced function changes materially in a later release, this page should be refreshed alongside it.
+The Connector examples below use version 2.1.1. Some methods are shortened to show the steps involved in a login.
 :::
 
 TrustedLogin is designed to be simple, secure, and easy way for users to grant access to a support team. Thanks to the design of the service, **login credentials are end-to-end encrypted** and unable to be accessed by TrustedLogin.
@@ -5095,9 +5100,7 @@ User grants access to Vendor via the Client SDK.
 
 ![Grant Access form](/img/flows/grant-access/step-01.png)
 
-This creates a user in WordPress with the defined roles. A "User Identifier" is created and a hash is stored in the WordPress user meta (see [`\TrustedLogin\Client\SupportUser::setup()`](https://github.com/trustedlogin/client/blob/main/src/SupportUser.php#L534)). The User Identifier will be used when the Vendor logs in.
-
-In addition, a `Secret ID` is generated and added to the usermeta. This hash is used as the storage ID when the site is added to the SaaS Vault.
+The Client creates a temporary WordPress user with the configured role. [SupportUser::setup()](https://github.com/trustedlogin/client/blob/main/src/SupportUser.php) stores a hash of the user identifier in WordPress user metadata. The secret ID identifies the grant when the Client contacts TrustedLogin.
 
 ### Step 2: Public Key is Requested {#step-2-public-key-is-requested}
 
@@ -5169,33 +5172,15 @@ private function generateKeys( $update = true ) {
 
 ### Step 4: Envelope Created & Encrypted {#step-4-envelope-created--encrypted}
 
-The envelope is generated and encrypted using Vendor public keys.
-
-The Client [`\TrustedLogin\Client\Envelope::get()`](https://github.com/trustedlogin/client/blob/main/src/Envelope.php#L60) uses [`\TrustedLogin\Client\Encryption::generate_keys()`](https://github.com/trustedlogin/client/blob/main/src/Encryption.php#L351), [`\TrustedLogin\Client\Encryption::encrypt()`](https://github.com/trustedlogin/client/blob/main/src/Encryption.php#L273), [`\TrustedLogin\Client\Encryption::get_vendor_public_key()`](https://github.com/trustedlogin/client/blob/main/src/Encryption.php#L176).
-
-The Vendor's public key is stored in the Client using the WordPress options table. The key expires after 10 minutes and will be re-fetched.
+[Envelope::get()](https://github.com/trustedlogin/client/blob/main/src/Envelope.php) encrypts the login identifier with the vendor's public key. The Client caches the vendor's public key for 10 minutes.
 
 ### Step 5: Client `POST`s Envelope to SaaS {#step-5-client-posts-envelope-to-saas}
 
-The Client SDK, using, [`\TrustedLogin\SiteAccess::sync_secret()`](https://github.com/trustedlogin/client/blob/main/src/SiteAccess.php#L51) makes a `POST` request to `https://app.trustedlogin.com/api/v1/sites`. This is handled by [`\App\Http\Controllers\SiteController::createSite()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Controllers/SiteController.php#L89). [See endpoint documentation](https://app.trustedlogin.com/docs/#sites-api-POSTapi-v1-sites).
+[SiteAccess::sync_secret()](https://github.com/trustedlogin/client/blob/main/src/SiteAccess.php) sends the envelope to `https://app.trustedlogin.com/api/v1/sites` in a `POST` request.
 
-### Step 6: SaaS Stores Envelope in Vault {#step-6-saas-stores-envelope-in-vault}
+### Step 6: TrustedLogin stores the encrypted envelope {#step-6-saas-stores-envelope-in-vault}
 
-In the SaaS, [`SiteController::createSite()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Controllers/SiteController.php#89) generates Vault tokens to create a secret and stores the envelope in the Vault.
-
-The [`SiteCreatedEvent()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Controllers/SiteController.php#L129) event is triggered in Laravel. This logs the event to Elasticsearch.
-
-The successful response from the SaaS to the Client is:
-
-```json
-{ "success": true }
-```
-
-The **unsuccessful** response is:
-
-```json
-{ "message": "'Error', or \Exception::getMessage() value." }
-```
+TrustedLogin stores the encrypted envelope with the grant and returns HTTP `201` with `success` set to `true`. If the team has configured a webhook URL, the response also includes `webhookUrl`.
 
 ## Support Logging Into a Customer/Client Website {#support-logging-into-website}
 
@@ -5207,15 +5192,17 @@ The **unsuccessful** response is:
 
 The form submits a `POST` HTTP request via AJAX that is received by the `TrustedLogin\Vendor\AccessKeyLogin::handle()` method.
 
-Receiving that request, `TrustedLogin\Vendor\AccessKeyLogin::verifyGrantAccessRequest()` verifies that the nonce is valid and that the request is coming from inside the site.
-
-In addition, `TrustedLogin\Vendor\Traits\VerifyUser::verifyUserRole()` checks to make sure the user is logged-in and has one or more of the roles that are required to access the site.
+The Connector requires a signed-in WordPress browser session. For the access key form, it checks the nonce and verifies that the agent has both an approved role for this team and permission to use access key login.
 
 <details>
 <summary><code>AccessKeyLogin.php</code> — <code>handle()</code> (request verification + role gate, trimmed)</summary>
 
 ```php
 public function handle( array $args = array(), bool $trusted = false ) {
+	$is_interactive = Session::is_interactive();
+	if ( ! $is_interactive ) {
+		// … returns a WP_Error requiring a signed-in browser session.
+	}
 	if ( ! $trusted ) {
 		$verified = $this->verifyGrantAccessRequest();
 
@@ -5317,33 +5304,18 @@ The request includes an `Authorization: Bearer {hashed private key}` header as w
 
 ### Step 3: SaaS Verifies Request and Returns Site IDs {#step-3-saas-verifies-request-and-returns-site-ids}
 
-The SaaS verifies the hashed Bearer token passed in the `Authorization` header using [`\App\Http\Middleware\CheckPrivateKey::handle()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Middleware/CheckPrivateKey.php#L36).
-
-Then the SaaS checks to make sure the Vendor account isn't in "Pause Mode", which is triggered by brute force attempts. When Pause Mode is enabled, new access may be granted, but site login and lookups are restricted. See [`/Http/Middleware/CheckPauseMode.php`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Middleware/CheckPauseMode.php#L20).
-
-`\App\Http\Controllers\SiteController::siteByLicenseOrAccessKeys()` is called to retrieve a list of sites stored in the Vault. [Read the endpoint documentation](https://app.trustedlogin.com/docs/#sites-api-POSTapi-v1-accounts--accountId--sites).
-
-An array of Secret IDs is returned. These are not the envelope itself; Secret IDs refer to the IDs of Vault secrets.
+TrustedLogin verifies the team's credentials and checks whether the team is paused. It returns the secret IDs of matching grants, grouped by access key. For example:
 
 ```json
 {
-  "accessKey1": [
-    "secretId1"
-  ],
-  "accessKey2": [
-    "secretId2",
-    "secretId3"
-  ]
-  "accessKey3": [
-    "secretId2",
-    "secretId3"
-  ]
+  "accessKey1": ["secretId1"],
+  "accessKey2": ["secretId2", "secretId3"]
 }
 ```
 
 ### Step 4: Connector Plugin Requests Matching Envelope(s) from SaaS {#step-4-connector-plugin-requests-matching-envelopes-from-saas}
 
-The Connector plugin uses the Secret IDs to retrieve the envelopes from the Vault.
+The Connector requests each matching envelope by secret ID.
 
 In addition to the Bearer token, the request generates a signed nonce in `TrustedLogin\Vendor\Encryption::createIdentityNonce()`. The method:
 
@@ -5432,19 +5404,11 @@ private function sign( $data, $key ) {
 
 </details>
 
-A `POST` request is made to `sites/{account_id}/{secret_id}/get-envelope` to retrieve the envelope from the Vault. The Bearer token is passed in the `Authorization` header, and a `X-TL-TOKEN` header is also sent. The `X-TL-TOKEN` header is a hash of the Vendor private and public keys.
+The Connector sends a `POST` request to `sites/{account_id}/{secret_id}/get-envelope` with the team's authorization header, nonce and signature.
 
 ### Step 5: SaaS Verifies Request and Returns Envelope(s) {#step-5-saas-verifies-request-and-returns-envelopes}
 
-The SaaS verifies the hashed Bearer token and ensures that the Vendor account isn't in Pause Mode (see Step 3).
-
-The SaaS verifies the signed nonce using [`\App\Http\Middleware\CheckSignedNonce::handle()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Middleware/CheckSignedNonce.php#L35).
-
-The request is handled by [`\App\Http\Controllers\SiteController::getEnvelope()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Controllers/SiteController.php#L293), which retrieves the envelope from the Vault.
-
-Inside `getEnvelope()`, the `X-TL-TOKEN` token is verified against the Vendor's account information.
-
-The envelope with encrypted credentials is returned to the Vendor.
+TrustedLogin verifies the team's credentials and checks the signed nonce against the public signing key from the vendor's site. If the team can access the grant, TrustedLogin returns the encrypted envelope.
 
 ### Step 6: Connector Plugin Receives & Decrypts Envelope {#step-6-connector-plugin-receives--decrypts-envelope}
 
@@ -5576,75 +5540,29 @@ The login request is received by the Client in `{Client}\TrustedLogin\Endpoint::
 
 The SDK performs security checks, including:
 
-1. The raw User Identifier value is found (using [`{Client}\TrustedLogin\Endpoint::get_user_identifier_from_request()`](https://github.com/trustedlogin/client/blob/main/src/Endpoint.php#L277)) and then verified (using `{Client}\TrustedLogin\SecurityChecks::verify()`).
-2. The SDK checks whether a brute-force attack is underway (via `{Client}\TrustedLogin\SecurityChecks::do_lockdown()`). If an attack is determined, the code prevents login and enters Lockdown Mode. [See the Security doc](./Client/security#lockdown-mode) for more information about Lockdown Mode.
-3. The SDK determines whether the user access period has expired. If it has, the user is deleted and the login is prevented.
-4. The SDK sends a request to the SaaS to confirm that the validity of the request.
-
-The following information is sent to `sites/{secret_id}/verify-identifier` using a HTTP `POST` request:
-
-:::note
-`{secret_id}` Refers to the Secret ID stored in user meta. It is returned using `{Client}\TrustedLogin\SupportUser::get_secret_id()`.
-:::
-
-```json
-{
-  'timestamp': time(),
-  'user_agent': $_SERVER['HTTP_USER_AGENT'],
-  'user_ip': $this->get_ip(),
-  'site_url': get_site_url(),
-}
-```
+1. `Endpoint::get_trustedlogin_request()` reads and sanitizes the form fields. The Client checks that the endpoint matches the one on this site.
+2. `SecurityChecks::verify()` checks for [lockdown](./Client/security#lockdown-mode) and repeated login attempts.
+3. The Client looks up the secret ID and sends a `POST` request to `sites/{secret_id}/verify-identifier` with the timestamp, browser information, IP address and site URL.
 
 ### Step 9: SaaS Also Verifies Login Request {#step-9-saas-also-verifies-login-request}
 
-The SaaS receives the `verify-identifier` request and processes it using `App\Http\Controllers\VerifyIdentifierController::handle()`.
-
-The method verifies that the secret still exists in the Vault (it hasn't been deleted), and that the Vendor account is not in Pause Mode.
-
-If success, the SaaS returns an empty JSON response `[]` with a `204` HTTP status code.
-
-Possible error responses are indicated using the HTTP status codes `423` and `404`:
-
-- `423`: The Vendor account is in Pause Mode
-- `404`: The Secret ID does not match any secrets in the Vault
+TrustedLogin checks whether the grant still exists and whether the team can use it. A successful check returns HTTP `204`. A paused team receives `423`, and a missing grant returns `404`.
 
 ### Step 10: Client Logs User In {#step-10-client-logs-user-in}
 
-If the security checks pass in Step 8 and 9, the SDK calls `{Client}\TrustedLogin\Endpoint::login()` to log the support user in. 
+After verification, `Endpoint::maybe_login_support()` calls `SupportUser::maybe_login()`. The Client checks that the support user exists and that access hasn't expired. If access has expired, the Client removes the support user and refuses the login.
 
-The user is logged-in by calling `wp_set_current_user()`, `wp_set_auth_cookie()` and `do_action( 'wp_login' )`.
-
-Yay! 🎉 The user's now logged-in.
+For an active grant, the Client calls `wp_set_current_user()`, sets the authentication cookie with `wp_set_auth_cookie()`, and runs the WordPress `wp_login` action.
 
 ### Step 11: Action Is Triggered {#step-11-action-is-triggered}
 
 After login, the SDK triggers the following WordPress action: `trustedlogin/{namespace}/logged_in`. This allows other plugins to perform actions and to trigger webhooks.
 
-The SDK hooks into the action to run any webhooks configured in the [Config array](./Client/configuration#webhooks).
+The Client uses this action to send the [login webhook](./Client/configuration#webhooks).
 
 ### Revoke Login {#revoke-login}
 
-At any time, a website administrator may revoke TrustedLogin access. When access is revoked, the Client sends a HTTP `DELETE` request to the `sites/{secret_id}` endpoint along with a `X-TL-TOKEN` header.
-
-The body of the request is:
-
-```json
-{
-  'publicKey': {Client SDK API Key}
-}  
-```
-
-If the public key has been cycled, the request will fail.
-
-Handled by [`\App\Http\Controllers\SiteController::deleteSite()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Controllers/SiteController.php#L378).
-
-Possible responses are indicated using the HTTP status codes:
-
-- `201`: Secret successfully deleted
-- `200`: Secret failed to be deleted in [`\App\Http/Clients/Vault::deleteSite()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/522ac00bcfc02926604e852cd372571873d91710/app/Http/Clients/Vault.php#L91)
-- `404`: The Secret ID does not match any secrets in the Vault or there 
-- `500`: An exception occurred
+A site administrator can revoke access on the customer's site at any time. The Client removes the support user locally and sends a `DELETE` request to `sites/{secret_id}` to revoke the grant on TrustedLogin. A successful deletion returns HTTP `201`.
 
 ---
 
@@ -5663,7 +5581,7 @@ Append `.md` to any URL on this site to fetch the raw Markdown source instead of
 
 | Rendered HTML | Raw Markdown |
 | --- | --- |
-| [`/Client/intro`](/Client/intro) | [`/Client/intro.md`](/Client/intro.md) |
+| [`/Client/intro`](/Client/intro) | [`/Client/01-intro.md`](/Client/01-intro.md) |
 | [`/Client/integration-prompt`](/Client/integration-prompt) | [`/Client/integration-prompt.md`](/Client/integration-prompt.md) |
 | [`/Client/troubleshooting`](/Client/troubleshooting) | [`/Client/troubleshooting.md`](/Client/troubleshooting.md) |
 

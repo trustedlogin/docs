@@ -31,7 +31,7 @@ At any time, a website administrator may revoke TrustedLogin access. When access
 
 TrustedLogin should not generate multiple User Identifiers in frequent succession. If many User Identifiers are being used to attempt a login, it may be the sign of a brute force attack on the website.
 
-When TrustedLogin identifies more than 3 User Identifiers have been used in 10 minutes, TrustedLogin enables lockdown mode for the plugin for 20 minutes.
+When the same IP address uses three distinct User Identifiers within 10 minutes, the third triggers lockdown for that plugin for 20 minutes.
 
 **Lockdown mode:**
 

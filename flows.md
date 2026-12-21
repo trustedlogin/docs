@@ -1,7 +1,7 @@
 # Support Access Diagrams
 
 :::note Snapshot
-Connector code snippets on this page are inlined from **trustedlogin-connector 2.0.2** (August 19, 2026). The Connector source repo is private; these snippets are the citable record going forward and won't auto-update — if the referenced function changes materially in a later release, this page should be refreshed alongside it.
+The Connector examples below use version 2.1.1. Some methods are shortened to show the steps involved in a login.
 :::
 
 TrustedLogin is designed to be simple, secure, and easy way for users to grant access to a support team. Thanks to the design of the service, **login credentials are end-to-end encrypted** and unable to be accessed by TrustedLogin.
@@ -28,9 +28,7 @@ User grants access to Vendor via the Client SDK.
 
 ![Grant Access form](/img/flows/grant-access/step-01.png)
 
-This creates a user in WordPress with the defined roles. A "User Identifier" is created and a hash is stored in the WordPress user meta (see [`\TrustedLogin\Client\SupportUser::setup()`](https://github.com/trustedlogin/client/blob/main/src/SupportUser.php#L534)). The User Identifier will be used when the Vendor logs in.
-
-In addition, a `Secret ID` is generated and added to the usermeta. This hash is used as the storage ID when the site is added to the SaaS Vault.
+The Client creates a temporary WordPress user with the configured role. [SupportUser::setup()](https://github.com/trustedlogin/client/blob/main/src/SupportUser.php) stores a hash of the user identifier in WordPress user metadata. The secret ID identifies the grant when the Client contacts TrustedLogin.
 
 ### Step 2: Public Key is Requested {#step-2-public-key-is-requested}
 
@@ -102,33 +100,15 @@ private function generateKeys( $update = true ) {
 
 ### Step 4: Envelope Created & Encrypted {#step-4-envelope-created--encrypted}
 
-The envelope is generated and encrypted using Vendor public keys.
-
-The Client [`\TrustedLogin\Client\Envelope::get()`](https://github.com/trustedlogin/client/blob/main/src/Envelope.php#L60) uses [`\TrustedLogin\Client\Encryption::generate_keys()`](https://github.com/trustedlogin/client/blob/main/src/Encryption.php#L351), [`\TrustedLogin\Client\Encryption::encrypt()`](https://github.com/trustedlogin/client/blob/main/src/Encryption.php#L273), [`\TrustedLogin\Client\Encryption::get_vendor_public_key()`](https://github.com/trustedlogin/client/blob/main/src/Encryption.php#L176).
-
-The Vendor's public key is stored in the Client using the WordPress options table. The key expires after 10 minutes and will be re-fetched.
+[Envelope::get()](https://github.com/trustedlogin/client/blob/main/src/Envelope.php) encrypts the login identifier with the vendor's public key. The Client caches the vendor's public key for 10 minutes.
 
 ### Step 5: Client `POST`s Envelope to SaaS {#step-5-client-posts-envelope-to-saas}
 
-The Client SDK, using, [`\TrustedLogin\SiteAccess::sync_secret()`](https://github.com/trustedlogin/client/blob/main/src/SiteAccess.php#L51) makes a `POST` request to `https://app.trustedlogin.com/api/v1/sites`. This is handled by [`\App\Http\Controllers\SiteController::createSite()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Controllers/SiteController.php#L89). [See endpoint documentation](https://app.trustedlogin.com/docs/#sites-api-POSTapi-v1-sites).
+[SiteAccess::sync_secret()](https://github.com/trustedlogin/client/blob/main/src/SiteAccess.php) sends the envelope to `https://app.trustedlogin.com/api/v1/sites` in a `POST` request.
 
-### Step 6: SaaS Stores Envelope in Vault {#step-6-saas-stores-envelope-in-vault}
+### Step 6: TrustedLogin stores the encrypted envelope {#step-6-saas-stores-envelope-in-vault}
 
-In the SaaS, [`SiteController::createSite()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Controllers/SiteController.php#89) generates Vault tokens to create a secret and stores the envelope in the Vault.
-
-The [`SiteCreatedEvent()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Controllers/SiteController.php#L129) event is triggered in Laravel. This logs the event to Elasticsearch.
-
-The successful response from the SaaS to the Client is:
-
-```json
-{ "success": true }
-```
-
-The **unsuccessful** response is:
-
-```json
-{ "message": "'Error', or \Exception::getMessage() value." }
-```
+TrustedLogin stores the encrypted envelope with the grant and returns HTTP `201` with `success` set to `true`. If the team has configured a webhook URL, the response also includes `webhookUrl`.
 
 ## Support Logging Into a Customer/Client Website {#support-logging-into-website}
 
@@ -140,15 +120,17 @@ The **unsuccessful** response is:
 
 The form submits a `POST` HTTP request via AJAX that is received by the `TrustedLogin\Vendor\AccessKeyLogin::handle()` method.
 
-Receiving that request, `TrustedLogin\Vendor\AccessKeyLogin::verifyGrantAccessRequest()` verifies that the nonce is valid and that the request is coming from inside the site.
-
-In addition, `TrustedLogin\Vendor\Traits\VerifyUser::verifyUserRole()` checks to make sure the user is logged-in and has one or more of the roles that are required to access the site.
+The Connector requires a signed-in WordPress browser session. For the access key form, it checks the nonce and verifies that the agent has both an approved role for this team and permission to use access key login.
 
 <details>
 <summary><code>AccessKeyLogin.php</code> — <code>handle()</code> (request verification + role gate, trimmed)</summary>
 
 ```php
 public function handle( array $args = array(), bool $trusted = false ) {
+	$is_interactive = Session::is_interactive();
+	if ( ! $is_interactive ) {
+		// … returns a WP_Error requiring a signed-in browser session.
+	}
 	if ( ! $trusted ) {
 		$verified = $this->verifyGrantAccessRequest();
 
@@ -250,33 +232,18 @@ The request includes an `Authorization: Bearer {hashed private key}` header as w
 
 ### Step 3: SaaS Verifies Request and Returns Site IDs {#step-3-saas-verifies-request-and-returns-site-ids}
 
-The SaaS verifies the hashed Bearer token passed in the `Authorization` header using [`\App\Http\Middleware\CheckPrivateKey::handle()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Middleware/CheckPrivateKey.php#L36).
-
-Then the SaaS checks to make sure the Vendor account isn't in "Pause Mode", which is triggered by brute force attempts. When Pause Mode is enabled, new access may be granted, but site login and lookups are restricted. See [`/Http/Middleware/CheckPauseMode.php`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Middleware/CheckPauseMode.php#L20).
-
-`\App\Http\Controllers\SiteController::siteByLicenseOrAccessKeys()` is called to retrieve a list of sites stored in the Vault. [Read the endpoint documentation](https://app.trustedlogin.com/docs/#sites-api-POSTapi-v1-accounts--accountId--sites).
-
-An array of Secret IDs is returned. These are not the envelope itself; Secret IDs refer to the IDs of Vault secrets.
+TrustedLogin verifies the team's credentials and checks whether the team is paused. It returns the secret IDs of matching grants, grouped by access key. For example:
 
 ```json
 {
-  "accessKey1": [
-    "secretId1"
-  ],
-  "accessKey2": [
-    "secretId2",
-    "secretId3"
-  ]
-  "accessKey3": [
-    "secretId2",
-    "secretId3"
-  ]
+  "accessKey1": ["secretId1"],
+  "accessKey2": ["secretId2", "secretId3"]
 }
 ```
 
 ### Step 4: Connector Plugin Requests Matching Envelope(s) from SaaS {#step-4-connector-plugin-requests-matching-envelopes-from-saas}
 
-The Connector plugin uses the Secret IDs to retrieve the envelopes from the Vault.
+The Connector requests each matching envelope by secret ID.
 
 In addition to the Bearer token, the request generates a signed nonce in `TrustedLogin\Vendor\Encryption::createIdentityNonce()`. The method:
 
@@ -365,19 +332,11 @@ private function sign( $data, $key ) {
 
 </details>
 
-A `POST` request is made to `sites/{account_id}/{secret_id}/get-envelope` to retrieve the envelope from the Vault. The Bearer token is passed in the `Authorization` header, and a `X-TL-TOKEN` header is also sent. The `X-TL-TOKEN` header is a hash of the Vendor private and public keys.
+The Connector sends a `POST` request to `sites/{account_id}/{secret_id}/get-envelope` with the team's authorization header, nonce and signature.
 
 ### Step 5: SaaS Verifies Request and Returns Envelope(s) {#step-5-saas-verifies-request-and-returns-envelopes}
 
-The SaaS verifies the hashed Bearer token and ensures that the Vendor account isn't in Pause Mode (see Step 3).
-
-The SaaS verifies the signed nonce using [`\App\Http\Middleware\CheckSignedNonce::handle()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Middleware/CheckSignedNonce.php#L35).
-
-The request is handled by [`\App\Http\Controllers\SiteController::getEnvelope()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Controllers/SiteController.php#L293), which retrieves the envelope from the Vault.
-
-Inside `getEnvelope()`, the `X-TL-TOKEN` token is verified against the Vendor's account information.
-
-The envelope with encrypted credentials is returned to the Vendor.
+TrustedLogin verifies the team's credentials and checks the signed nonce against the public signing key from the vendor's site. If the team can access the grant, TrustedLogin returns the encrypted envelope.
 
 ### Step 6: Connector Plugin Receives & Decrypts Envelope {#step-6-connector-plugin-receives--decrypts-envelope}
 
@@ -509,72 +468,26 @@ The login request is received by the Client in `{Client}\TrustedLogin\Endpoint::
 
 The SDK performs security checks, including:
 
-1. The raw User Identifier value is found (using [`{Client}\TrustedLogin\Endpoint::get_user_identifier_from_request()`](https://github.com/trustedlogin/client/blob/main/src/Endpoint.php#L277)) and then verified (using `{Client}\TrustedLogin\SecurityChecks::verify()`).
-2. The SDK checks whether a brute-force attack is underway (via `{Client}\TrustedLogin\SecurityChecks::do_lockdown()`). If an attack is determined, the code prevents login and enters Lockdown Mode. [See the Security doc](./Client/security#lockdown-mode) for more information about Lockdown Mode.
-3. The SDK determines whether the user access period has expired. If it has, the user is deleted and the login is prevented.
-4. The SDK sends a request to the SaaS to confirm that the validity of the request.
-
-The following information is sent to `sites/{secret_id}/verify-identifier` using a HTTP `POST` request:
-
-:::note
-`{secret_id}` Refers to the Secret ID stored in user meta. It is returned using `{Client}\TrustedLogin\SupportUser::get_secret_id()`.
-:::
-
-```json
-{
-  'timestamp': time(),
-  'user_agent': $_SERVER['HTTP_USER_AGENT'],
-  'user_ip': $this->get_ip(),
-  'site_url': get_site_url(),
-}
-```
+1. `Endpoint::get_trustedlogin_request()` reads and sanitizes the form fields. The Client checks that the endpoint matches the one on this site.
+2. `SecurityChecks::verify()` checks for [lockdown](./Client/security#lockdown-mode) and repeated login attempts.
+3. The Client looks up the secret ID and sends a `POST` request to `sites/{secret_id}/verify-identifier` with the timestamp, browser information, IP address and site URL.
 
 ### Step 9: SaaS Also Verifies Login Request {#step-9-saas-also-verifies-login-request}
 
-The SaaS receives the `verify-identifier` request and processes it using `App\Http\Controllers\VerifyIdentifierController::handle()`.
-
-The method verifies that the secret still exists in the Vault (it hasn't been deleted), and that the Vendor account is not in Pause Mode.
-
-If success, the SaaS returns an empty JSON response `[]` with a `204` HTTP status code.
-
-Possible error responses are indicated using the HTTP status codes `423` and `404`:
-
-- `423`: The Vendor account is in Pause Mode
-- `404`: The Secret ID does not match any secrets in the Vault
+TrustedLogin checks whether the grant still exists and whether the team can use it. A successful check returns HTTP `204`. A paused team receives `423`, and a missing grant returns `404`.
 
 ### Step 10: Client Logs User In {#step-10-client-logs-user-in}
 
-If the security checks pass in Step 8 and 9, the SDK calls `{Client}\TrustedLogin\Endpoint::login()` to log the support user in. 
+After verification, `Endpoint::maybe_login_support()` calls `SupportUser::maybe_login()`. The Client checks that the support user exists and that access hasn't expired. If access has expired, the Client removes the support user and refuses the login.
 
-The user is logged-in by calling `wp_set_current_user()`, `wp_set_auth_cookie()` and `do_action( 'wp_login' )`.
-
-Yay! 🎉 The user's now logged-in.
+For an active grant, the Client calls `wp_set_current_user()`, sets the authentication cookie with `wp_set_auth_cookie()`, and runs the WordPress `wp_login` action.
 
 ### Step 11: Action Is Triggered {#step-11-action-is-triggered}
 
 After login, the SDK triggers the following WordPress action: `trustedlogin/{namespace}/logged_in`. This allows other plugins to perform actions and to trigger webhooks.
 
-The SDK hooks into the action to run any webhooks configured in the [Config array](./Client/configuration#webhooks).
+The Client uses this action to send the [login webhook](./Client/configuration#webhooks).
 
 ### Revoke Login {#revoke-login}
 
-At any time, a website administrator may revoke TrustedLogin access. When access is revoked, the Client sends a HTTP `DELETE` request to the `sites/{secret_id}` endpoint along with a `X-TL-TOKEN` header.
-
-The body of the request is:
-
-```json
-{
-  'publicKey': {Client SDK API Key}
-}  
-```
-
-If the public key has been cycled, the request will fail.
-
-Handled by [`\App\Http\Controllers\SiteController::deleteSite()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/master/app/Http/Controllers/SiteController.php#L378).
-
-Possible responses are indicated using the HTTP status codes:
-
-- `201`: Secret successfully deleted
-- `200`: Secret failed to be deleted in [`\App\Http/Clients/Vault::deleteSite()`](https://github.com/trustedlogin/trustedlogin-ecommerce/blob/522ac00bcfc02926604e852cd372571873d91710/app/Http/Clients/Vault.php#L91)
-- `404`: The Secret ID does not match any secrets in the Vault or there 
-- `500`: An exception occurred
+A site administrator can revoke access on the customer's site at any time. The Client removes the support user locally and sends a `DELETE` request to `sites/{secret_id}` to revoke the grant on TrustedLogin. A successful deletion returns HTTP `201`.

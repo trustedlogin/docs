@@ -89,6 +89,8 @@ The site data is deleted either way. Revokes that weren't sent are listed in the
 ]
 ```
 
+Starting in Client 1.13.0, `support_users` counts only users removed from the site. If a user remains, check the site's Users screen before assuming cleanup is complete.
+
 ## What gets deleted
 
 Only data stored for **your** namespace. Other plugins that use TrustedLogin on the same site keep theirs.
